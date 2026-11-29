@@ -626,7 +626,7 @@ export interface paths {
                 content: {
                     "application/json": {
                         name: string;
-                        value: number;
+                        amount: number;
                         kind: components["schemas"]["TransactionKind"];
                         date: components["schemas"]["CalendarDate"];
                     };
@@ -809,7 +809,7 @@ export interface paths {
                 content: {
                     "application/json": {
                         name: string;
-                        value: number;
+                        amount: number;
                         kind: components["schemas"]["TransactionKind"];
                         date: components["schemas"]["CalendarDate"];
                     };
@@ -1088,7 +1088,7 @@ export interface components {
             id: string;
             userId: string;
             name: string;
-            value: number;
+            amount: number;
             kind: components["schemas"]["TransactionKindOutput"];
             date: components["schemas"]["CalendarDateOutput"];
             /** Format: date-time */

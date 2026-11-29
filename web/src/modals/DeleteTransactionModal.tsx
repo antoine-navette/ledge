@@ -31,7 +31,7 @@ const DeleteTransactionModal = ({ onClose, transaction, onDelete }: Props) => {
     return (
         <Modal onClose={onClose} title="Delete transaction">
             <p className="mb-6 text-gray-600">
-                Are you sure you want to delete <strong>{transaction.name}</strong> ({transaction.value} €)?
+                Are you sure you want to delete <strong>{transaction.name}</strong> ({transaction.amount / 100} €)?
                 <br />
                 <span className="text-xs text-red-500">This action cannot be undone.</span>
             </p>

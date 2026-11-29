@@ -4,7 +4,8 @@ export type Transaction = Readonly<{
     id: string;
     userId: string;
     name: string;
-    value: number;
+    // In cents, as the API stores it: only converted when typed and when displayed
+    amount: number;
     // Income or expense, with what only applies to each: an income has no category
     kind:
         | { readonly type: 'income' }

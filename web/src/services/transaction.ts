@@ -3,10 +3,15 @@ import type { Transaction } from '../entities/Transaction.ts';
 import type { CalendarDate } from '../entities/CalendarDate.ts';
 import { TransactionMapper } from '../mappers/TransactionMapper.ts';
 
-export const createTransaction = async (name: string, value: number, kind: Transaction['kind'], date: CalendarDate) => {
+export const createTransaction = async (
+    name: string,
+    amount: number,
+    kind: Transaction['kind'],
+    date: CalendarDate,
+) => {
     const response = await http
         .POST('/transactions', {
-            body: { name, value, kind, date },
+            body: { name, amount, kind, date },
         })
         .catch(() => null);
     if (!response) return [null, 'NETWORK_ERROR'] as const;
@@ -34,14 +39,14 @@ export const getTransaction = async (id: Transaction['id']) => {
 export const updateTransaction = async (
     id: Transaction['id'],
     name: string,
-    value: number,
+    amount: number,
     kind: Transaction['kind'],
     date: CalendarDate,
 ) => {
     const response = await http
         .PUT('/transactions/{id}', {
             params: { path: { id } },
-            body: { name, value, kind, date },
+            body: { name, amount, kind, date },
         })
         .catch(() => null);
     if (!response) return [null, 'NETWORK_ERROR'] as const;

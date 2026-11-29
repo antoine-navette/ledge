@@ -27,7 +27,7 @@ const UpsertTransactionModal = ({ onClose, transaction, type, year, month, onUps
 
     const [form, setForm] = useState({
         name: transaction ? transaction.name : '',
-        value: transaction ? String(transaction.value) : '',
+        amount: transaction ? String(transaction.amount / 100) : '',
         category: transaction && transaction.kind.type === 'expense' ? transaction.kind.category : null,
         day: transaction ? String(transaction.date.day) : '',
     });
@@ -40,11 +40,13 @@ const UpsertTransactionModal = ({ onClose, transaction, type, year, month, onUps
         const date = { year, month, day: Number(form.day) };
         // The API refuses surrounding spaces, which mobile keyboards often add after the last word
         const name = form.name.trim();
-        const value = Number(form.value);
+        // Typed in euros, with at most 2 decimals. Rounded since the product is computed in binary: 542.42 * 100 gives
+        // 54241.99999999999
+        const amount = Math.round(Number(form.amount) * 100);
         const kind = type === 'income' ? { type } : { type, category: form.category };
         const [upserted, code] = transaction
-            ? await updateTransaction(transaction.id, name, value, kind, date)
-            : await createTransaction(name, value, kind, date);
+            ? await updateTransaction(transaction.id, name, amount, kind, date)
+            : await createTransaction(name, amount, kind, date);
         if (code) {
             setState({ status: 'error', code });
             return;
@@ -106,23 +108,23 @@ const UpsertTransactionModal = ({ onClose, transaction, type, year, month, onUps
                 <div>
                     <label
                         className="block text-sm font-medium mb-1 text-gray-700 cursor-pointer select-none"
-                        htmlFor="value"
+                        htmlFor="amount"
                     >
-                        Value (€)
+                        Amount (€)
                     </label>
                     <input
-                        id="value"
+                        id="amount"
                         // A text input, since a number input lets letters through and can't limit the decimals as
                         // they are typed. Mobile keyboards still show digits
                         type="text"
                         inputMode="decimal"
-                        value={form.value}
+                        value={form.amount}
                         onChange={(e) => {
                             const value = e.target.value;
-                            // Digits only, with a dot and at most 2 decimals. 9 digits before it keep the value within
+                            // Digits only, with a dot and at most 2 decimals. 9 digits before it keep the amount within
                             // the API's maximum (999999999.99). Any other keystroke is ignored
                             if (!/^\d{0,9}(\.\d{0,2})?$/.test(value)) return;
-                            setForm((prev) => ({ ...prev, value }));
+                            setForm((prev) => ({ ...prev, amount: value }));
                         }}
                         className="w-full border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors border-gray-300"
                         required

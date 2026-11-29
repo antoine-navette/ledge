@@ -42,7 +42,7 @@ const MonthPage = () => {
     const [hideInvestments, setHideInvestments] = useState(false);
 
     // A short confirmation of the last action. A new one replaces it, rather than piling up
-    // The transaction is shown whole, enough to spot a typo in the value or the day
+    // The transaction is shown whole, enough to spot a typo in the amount or the day
     const [toast, setToast] = useState<{
         id: number;
         action: 'added' | 'updated' | 'deleted';
@@ -130,12 +130,12 @@ const MonthPage = () => {
 
     // Empty until the month is loaded: only shown on success anyway
     const transactions = state.status === 'success' ? state.transactions : [];
-    const incomes = transactions.filter((t) => t.kind.type === 'income').sort((a, b) => b.value - a.value);
+    const incomes = transactions.filter((t) => t.kind.type === 'income').sort((a, b) => b.amount - a.amount);
     const expenses = transactions
         .filter((t) => t.kind.type === 'expense' && !(hideInvestments && t.kind.category === 'investment'))
-        .sort((a, b) => b.value - a.value);
-    const totalIncomes = incomes.reduce((acc, t) => acc + t.value, 0);
-    const totalExpenses = expenses.reduce((acc, t) => acc + t.value, 0);
+        .sort((a, b) => b.amount - a.amount);
+    const totalIncomes = incomes.reduce((acc, t) => acc + t.amount, 0);
+    const totalExpenses = expenses.reduce((acc, t) => acc + t.amount, 0);
     const total = totalIncomes - totalExpenses;
 
     return (
@@ -163,7 +163,7 @@ const MonthPage = () => {
                         <p
                             className={`text-2xl font-bold select-none ${total > 0 ? 'text-green-900' : total < 0 ? 'text-red-900' : 'text-black'}`}
                         >
-                            {total.toFixed(2)} €
+                            {(total / 100).toFixed(2)} €
                         </p>
                     </div>
 
@@ -222,7 +222,7 @@ const MonthPage = () => {
                                                 {styles.title}
                                             </h3>
                                             <p className={`font-semibold ${styles.total} select-none`}>
-                                                {section.total.toFixed(2)} €
+                                                {(section.total / 100).toFixed(2)} €
                                             </p>
                                         </div>
 
@@ -258,7 +258,7 @@ const MonthPage = () => {
 
                                                             <div className="flex flex-col items-end">
                                                                 <p className={`font-bold ${styles.value} select-none`}>
-                                                                    {styles.sign} {transaction.value} €
+                                                                    {styles.sign} {transaction.amount / 100} €
                                                                 </p>
 
                                                                 {transaction.kind.type === 'expense' &&
@@ -361,7 +361,8 @@ const MonthPage = () => {
                                         toast.transaction.kind.type === 'income' ? 'text-green-700' : 'text-red-700'
                                     }
                                 >
-                                    {toast.transaction.kind.type === 'income' ? '+' : '-'} {toast.transaction.value} €
+                                    {toast.transaction.kind.type === 'income' ? '+' : '-'}{' '}
+                                    {toast.transaction.amount / 100} €
                                 </span>{' '}
                                 on {formatDate(toast.transaction.date)}
                                 {/* Same badge as in the list, so the category can be checked without looking for the

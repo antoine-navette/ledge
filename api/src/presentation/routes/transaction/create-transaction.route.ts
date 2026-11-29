@@ -32,7 +32,7 @@ export const createTransactionRoute: FastifyPluginAsync<Options> = async (
             tags: ['Transaction'],
             body: z.object({
                 name: z.string(),
-                value: z.number(),
+                amount: z.int(),
                 kind: transactionKindSchema,
                 date: calendarDateSchema,
             }),
@@ -49,19 +49,19 @@ export const createTransactionRoute: FastifyPluginAsync<Options> = async (
         } satisfies FastifyZodOpenApiSchema,
         preHandler: isAuthenticated(authenticateUseCase),
         handler: async (request, reply) => {
-            const { name, value, kind, date } = request.body;
+            const { name, amount, kind, date } = request.body;
 
             const [transaction, code] = await createTransactionUseCase.execute(
                 request.session.userId,
                 name,
-                value,
+                amount,
                 kind,
                 date,
             );
             if (code) {
                 if (
                     code === 'TRANSACTION_NAME_INVALID' ||
-                    code === 'TRANSACTION_VALUE_INVALID' ||
+                    code === 'TRANSACTION_AMOUNT_INVALID' ||
                     code === 'TRANSACTION_DATE_INVALID' ||
                     code === 'CALENDAR_DATE_INVALID'
                 ) {

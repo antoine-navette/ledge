@@ -6,7 +6,7 @@ export const TransactionMapper = {
         id: schema.id,
         userId: schema.userId,
         name: schema.name,
-        value: schema.value,
+        amount: schema.amount,
         kind: schema.kind,
         date: { year: schema.date.year, month: schema.date.month, day: schema.date.day },
         createdAt: new Date(schema.createdAt),
