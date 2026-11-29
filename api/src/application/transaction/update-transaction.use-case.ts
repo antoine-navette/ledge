@@ -10,7 +10,7 @@ export class UpdateTransactionUseCase {
         id: Transaction['id'],
         userId: User['id'],
         name: string,
-        value: number,
+        amount: number,
         kind: Transaction['kind'],
         date: { year: number; month: number; day: number },
     ) => {
@@ -23,7 +23,7 @@ export class UpdateTransactionUseCase {
         if (!transaction) return [null, 'TRANSACTION_NOT_FOUND'] as const;
         if (transaction.userId !== userId) return [null, 'TRANSACTION_NOT_OWNED'] as const;
 
-        const [updated, code] = transaction.update(name, value, kind, calendarDate, now);
+        const [updated, code] = transaction.update(name, amount, kind, calendarDate, now);
         if (code) return [null, code] as const;
 
         await this.transactionRepository.save(updated);

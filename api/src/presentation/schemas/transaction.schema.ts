@@ -7,7 +7,7 @@ export const transactionSchema = z
         id: z.string(),
         userId: z.string(),
         name: z.string(),
-        value: z.number(),
+        amount: z.int(),
         kind: transactionKindSchema,
         date: calendarDateSchema,
         createdAt: z.iso.datetime(),

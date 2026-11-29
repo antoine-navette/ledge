@@ -41,6 +41,8 @@ Dans cet ordre, une étape par branche ou par commit :
   migration) : un utilisateur de test et quelques mois de transactions variées (revenus, dépenses de chaque catégorie,
   plusieurs « Courses » le même mois). Passe par les entités, donc les données respectent les règles, et refuse de
   tourner hors développement. Avec une option pour vider ce qu'il a créé.
+- **Supprimer la route `GET /transactions/:id`**, son use case et le service `getTransaction` du front : le front ne
+  s'en sert pas, la modale d'édition se remplit avec la transaction déjà chargée dans la liste.
 - **Rendre la catégorie obligatoire pour une dépense** : le `null` ne sert qu'aux dépenses saisies avant l'arrivée des
   catégories. Il faut d'abord classer ces anciennes dépenses en prod (à la main, ou une catégorie par défaut), puis une
   migration vérifie qu'il n'en reste plus. À faire à part, pour ne pas tout mélanger.
@@ -61,9 +63,9 @@ Dans cet ordre, une étape par branche ou par commit :
   - **Format régional** (`fr-FR`, `en-GB`…) : séparateur décimal, position du symbole, format des dates, tout passe par
     `Intl.NumberFormat` et `Intl.DateTimeFormat` plutôt que par des réglages séparés. Lié à la langue au départ. Le
     champ du montant accepte alors la virgule en plus du point (ignoré aujourd'hui).
-  - **Devise** : une donnée et non de l'affichage, changer de devise ne convertit rien. Le nombre de décimales en
-    dépend (le yen n'en a aucune), donc la règle des 2 décimales et le minimum de 0,01 aussi : l'occasion de stocker les
-    montants en centimes entiers.
+  - **Devise** (euro, dollar, livre, franc suisse ; l'euro par défaut) : seul le symbole affiché change, rien n'est
+    converti, et l'API stocke toujours des centimes sans connaître la devise. Uniquement des devises à 2 décimales, pour
+    que la saisie et l'affichage restent les mêmes : pas de yen.
 
 ## Infra
 

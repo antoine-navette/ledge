@@ -13,7 +13,7 @@ export class CreateTransactionUseCase {
     execute = async (
         userId: User['id'],
         name: string,
-        value: number,
+        amount: number,
         kind: Transaction['kind'],
         date: { year: number; month: number; day: number },
     ) => {
@@ -26,7 +26,7 @@ export class CreateTransactionUseCase {
             this.idGenerator.generate() as Transaction['id'],
             userId,
             name,
-            value,
+            amount,
             kind,
             calendarDate,
             now,

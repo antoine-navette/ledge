@@ -6,7 +6,7 @@ export const TransactionPresenter = {
         id: transaction.id,
         userId: transaction.userId,
         name: transaction.name,
-        value: transaction.value,
+        amount: transaction.amount,
         kind: transaction.kind,
         date: { year: transaction.date.year, month: transaction.date.month, day: transaction.date.day },
         createdAt: transaction.createdAt.toISOString(),

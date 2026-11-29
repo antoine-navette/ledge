@@ -289,8 +289,10 @@
                     "name": {
                         "type": "string"
                     },
-                    "value": {
-                        "type": "number"
+                    "amount": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
                     },
                     "kind": {
                         "$ref": "#/components/schemas/TransactionKindOutput"
@@ -313,7 +315,7 @@
                     "id",
                     "userId",
                     "name",
-                    "value",
+                    "amount",
                     "kind",
                     "date",
                     "createdAt",
@@ -952,8 +954,10 @@
                                     "name": {
                                         "type": "string"
                                     },
-                                    "value": {
-                                        "type": "number"
+                                    "amount": {
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
                                     },
                                     "kind": {
                                         "$ref": "#/components/schemas/TransactionKind"
@@ -964,7 +968,7 @@
                                 },
                                 "required": [
                                     "name",
-                                    "value",
+                                    "amount",
                                     "kind",
                                     "date"
                                 ]
@@ -1240,8 +1244,10 @@
                                     "name": {
                                         "type": "string"
                                     },
-                                    "value": {
-                                        "type": "number"
+                                    "amount": {
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
                                     },
                                     "kind": {
                                         "$ref": "#/components/schemas/TransactionKind"
@@ -1252,7 +1258,7 @@
                                 },
                                 "required": [
                                     "name",
-                                    "value",
+                                    "amount",
                                     "kind",
                                     "date"
                                 ]
