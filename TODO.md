@@ -58,17 +58,21 @@ Dans cet ordre, une étape par branche ou par commit :
 - **Ne plus bloquer la sélection du texte** : presque tous les textes ont `select-none`, si bien qu'on ne peut copier
   ni un montant ni un nom. Le garder sur les éléments interactifs (boutons, cartes des mois, navigation, cases à
   cocher), où un double-clic ou un appui long surlignerait du texte par accident, et le retirer du contenu.
-- **Langue, format régional et devise**, réglables dans le profil et stockés sur l'utilisateur (pour suivre d'un
-  appareil à l'autre et servir aux emails), avec `navigator.language` par défaut à l'inscription :
-  - **Langue** (EN/FR) : traduit tous les textes, avec une table typée par langue comme `ERROR_MESSAGES` (un texte
-    manquant fait échouer le build), et les emails côté API. `react-i18next` seulement si les pluriels ou les langues
-    se multiplient.
-  - **Format régional** (`fr-FR`, `en-GB`…) : séparateur décimal, position du symbole, format des dates, tout passe par
-    `Intl.NumberFormat` et `Intl.DateTimeFormat` plutôt que par des réglages séparés. Lié à la langue au départ. Le
-    champ du montant accepte alors la virgule en plus du point (ignoré aujourd'hui).
+- **Préférences du compte : locale et devise**, dans `User.preferences` (`{ locale, currency }`), réglables dans le
+  profil et donc les mêmes sur tous les appareils, comme chez Google :
+  - **Locale** (`fr-FR`, `en-GB`, `en-US`) : la langue et le format régional d'un coup (séparateur décimal, position
+    du symbole, format des dates), via `Intl.NumberFormat` et `Intl.DateTimeFormat`. Déduite du navigateur à
+    l'inscription, `en-GB` par défaut. Avant la connexion, l'interface suit le navigateur ; après, le compte. Sert
+    aussi aux emails, y compris un jour ceux envoyés sans action de l'utilisateur.
   - **Devise** (euro, dollar, livre, franc suisse ; l'euro par défaut) : seul le symbole affiché change, rien n'est
     converti, et l'API stocke toujours des centimes sans connaître la devise. Uniquement des devises à 2 décimales, pour
     que la saisie et l'affichage restent les mêmes : pas de yen.
+  - Les comptes existants reçoivent `en-GB` et l'euro.
+  - D'abord stocker les préférences et les régler dans le profil (plus étoffé), puis s'en servir pour l'affichage. Les
+    traductions sont le plus gros morceau, peut-être dans une branche à part : tous les textes, avec une table typée
+    par langue comme `ERROR_MESSAGES` (un texte manquant fait échouer le build), et les emails. `react-i18next`
+    seulement si les pluriels ou les langues se multiplient. Le champ du montant accepte alors la virgule en plus du
+    point (ignorée aujourd'hui).
 
 ## Infra
 
