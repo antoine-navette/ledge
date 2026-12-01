@@ -15,6 +15,7 @@ export const MongoUserMapper = {
                   createdAt: user.emailVerification.createdAt,
               }
             : null,
+        preferences: user.preferences,
         createdAt: user.createdAt,
         updatedAt: user.updatedAt,
     }),
@@ -32,6 +33,7 @@ export const MongoUserMapper = {
                       document.emailVerification.createdAt,
                   )
                 : null,
+            document.preferences,
             document.createdAt,
             document.updatedAt,
         ),

@@ -53,6 +53,15 @@ export class User {
         public readonly passwordHash: string,
         public readonly isEmailVerified: boolean,
         public readonly emailVerification: EmailVerification | null,
+        // Set on the account, so they follow the user from one device to another and serve the emails too. Always set
+        // and replaced as a whole
+        public readonly preferences: {
+            // The language and the regional format (dates, numbers) at once
+            readonly locale: 'fr-FR' | 'en-GB' | 'en-US';
+            // Only the symbol shown: amounts are stored in cents whatever the currency, so nothing is converted when it
+            // changes
+            readonly currency: 'EUR' | 'USD' | 'GBP' | 'CHF';
+        },
         public readonly createdAt: Date,
         public readonly updatedAt: Date,
     ) {}
@@ -64,6 +73,7 @@ export class User {
         id: User['id'],
         email: string,
         password: string,
+        locale: User['preferences']['locale'],
         passwordHasher: PasswordHasher,
         now: Date,
     ) => {
@@ -75,7 +85,10 @@ export class User {
 
         const passwordHash = await passwordHasher.hash(password);
 
-        return [new User(id, email, passwordHash, false, null, now, now), null] as const;
+        // The euro by default, rather than asked at registration: changed in the profile if needed
+        const preferences = { locale, currency: 'EUR' } as const;
+
+        return [new User(id, email, passwordHash, false, null, preferences, now, now), null] as const;
     };
 
     requestEmailVerification = (token: string, tokenHasher: TokenHasher, now: Date) => {
@@ -95,6 +108,7 @@ export class User {
                 this.passwordHash,
                 this.isEmailVerified,
                 EmailVerification.create(token, tokenHasher, now),
+                this.preferences,
                 this.createdAt,
                 now,
             ),
@@ -117,7 +131,23 @@ export class User {
 
         if (this.emailVerification.expiresAt < now) return [null, 'EMAIL_VERIFICATION_EXPIRED'] as const;
 
-        return [new User(this.id, this.email, this.passwordHash, true, null, this.createdAt, now), null] as const;
+        return [
+            new User(this.id, this.email, this.passwordHash, true, null, this.preferences, this.createdAt, now),
+            null,
+        ] as const;
+    };
+
+    updatePreferences = (preferences: User['preferences'], now: Date) => {
+        return new User(
+            this.id,
+            this.email,
+            this.passwordHash,
+            this.isEmailVerified,
+            this.emailVerification,
+            preferences,
+            this.createdAt,
+            now,
+        );
     };
 
     private static validateEmail = (email: string) => {
@@ -150,10 +180,11 @@ export class User {
         passwordHash: string,
         isEmailVerified: boolean,
         emailVerification: EmailVerification | null,
+        preferences: User['preferences'],
         createdAt: Date,
         updatedAt: Date,
     ) => {
-        return new User(id, email, passwordHash, isEmailVerified, emailVerification, createdAt, updatedAt);
+        return new User(id, email, passwordHash, isEmailVerified, emailVerification, preferences, createdAt, updatedAt);
     };
 
     // Only exposes how to rebuild an email verification from the database: creating one stays reserved to User

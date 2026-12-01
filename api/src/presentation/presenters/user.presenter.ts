@@ -6,6 +6,7 @@ export const UserPresenter = {
         id: user.id,
         email: user.email,
         isEmailVerified: user.isEmailVerified,
+        preferences: user.preferences,
         createdAt: user.createdAt.toISOString(),
         updatedAt: user.updatedAt.toISOString(),
     }),

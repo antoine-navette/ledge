@@ -68,11 +68,10 @@ Dans cet ordre, une étape par branche ou par commit :
     converti, et l'API stocke toujours des centimes sans connaître la devise. Uniquement des devises à 2 décimales, pour
     que la saisie et l'affichage restent les mêmes : pas de yen.
   - Les comptes existants reçoivent `en-GB` et l'euro.
-  - D'abord stocker les préférences et les régler dans le profil (plus étoffé), puis s'en servir pour l'affichage. Les
-    traductions sont le plus gros morceau, peut-être dans une branche à part : tous les textes, avec une table typée
-    par langue comme `ERROR_MESSAGES` (un texte manquant fait échouer le build), et les emails. `react-i18next`
-    seulement si les pluriels ou les langues se multiplient. Le champ du montant accepte alors la virgule en plus du
-    point (ignorée aujourd'hui).
+  - Déjà stockées et réglables dans le profil : reste à s'en servir pour l'affichage, dans une branche à part. Les
+    traductions en sont le plus gros morceau : tous les textes, avec une table typée par langue comme `ERROR_MESSAGES`
+    (un texte manquant fait échouer le build), et les emails. `react-i18next` seulement si les pluriels ou les langues
+    se multiplient. Le champ du montant accepte alors la virgule en plus du point (ignorée aujourd'hui).
 
 ## Infra
 

@@ -6,6 +6,32 @@
     },
     "components": {
         "schemas": {
+            "UserPreferences": {
+                "type": "object",
+                "properties": {
+                    "locale": {
+                        "type": "string",
+                        "enum": [
+                            "fr-FR",
+                            "en-GB",
+                            "en-US"
+                        ]
+                    },
+                    "currency": {
+                        "type": "string",
+                        "enum": [
+                            "EUR",
+                            "USD",
+                            "GBP",
+                            "CHF"
+                        ]
+                    }
+                },
+                "required": [
+                    "locale",
+                    "currency"
+                ]
+            },
             "TransactionKind": {
                 "oneOf": [
                     {
@@ -88,6 +114,9 @@
                     "isEmailVerified": {
                         "type": "boolean"
                     },
+                    "preferences": {
+                        "$ref": "#/components/schemas/UserPreferencesOutput"
+                    },
                     "createdAt": {
                         "type": "string",
                         "format": "date-time",
@@ -103,6 +132,7 @@
                     "id",
                     "email",
                     "isEmailVerified",
+                    "preferences",
                     "createdAt",
                     "updatedAt"
                 ],
@@ -349,6 +379,33 @@
                 ],
                 "additionalProperties": false
             },
+            "UserPreferencesOutput": {
+                "type": "object",
+                "properties": {
+                    "locale": {
+                        "type": "string",
+                        "enum": [
+                            "fr-FR",
+                            "en-GB",
+                            "en-US"
+                        ]
+                    },
+                    "currency": {
+                        "type": "string",
+                        "enum": [
+                            "EUR",
+                            "USD",
+                            "GBP",
+                            "CHF"
+                        ]
+                    }
+                },
+                "required": [
+                    "locale",
+                    "currency"
+                ],
+                "additionalProperties": false
+            },
             "TransactionKindOutput": {
                 "oneOf": [
                     {
@@ -442,11 +499,20 @@
                                     },
                                     "password": {
                                         "type": "string"
+                                    },
+                                    "locale": {
+                                        "type": "string",
+                                        "enum": [
+                                            "fr-FR",
+                                            "en-GB",
+                                            "en-US"
+                                        ]
                                     }
                                 },
                                 "required": [
                                     "email",
-                                    "password"
+                                    "password",
+                                    "locale"
                                 ]
                             }
                         }
@@ -731,6 +797,95 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/Unauthorized"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Default Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TooManyRequests"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Default Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/InternalServerError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/users/me/preferences": {
+            "put": {
+                "tags": [
+                    "User"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UserPreferences"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Default Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/User"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Default Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/BadRequest"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Default Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Unauthorized"
+                                }
+                            }
+                        }
+                    },
+                    "413": {
+                        "description": "Default Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PayloadTooLarge"
+                                }
+                            }
+                        }
+                    },
+                    "415": {
+                        "description": "Default Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UnsupportedMediaType"
                                 }
                             }
                         }

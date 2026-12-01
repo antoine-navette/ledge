@@ -17,13 +17,14 @@ export class RegisterUseCase {
         private tokenHasher: TokenHasher,
     ) {}
 
-    execute = async (email: string, password: string) => {
+    execute = async (email: string, password: string, locale: User['preferences']['locale']) => {
         const now = new Date();
 
         const [user, userCode] = await User.register(
             this.idGenerator.generate() as User['id'],
             email,
             password,
+            locale,
             this.passwordHasher,
             now,
         );
