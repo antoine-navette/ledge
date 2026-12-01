@@ -6,7 +6,8 @@ export const UserPresenter = {
         id: user.id,
         email: user.email,
         isEmailVerified: user.isEmailVerified,
-        preferences: user.preferences,
+        // Field by field, sub-objects too: nothing goes out unless written here
+        preferences: { locale: user.preferences.locale, currency: user.preferences.currency },
         createdAt: user.createdAt.toISOString(),
         updatedAt: user.updatedAt.toISOString(),
     }),

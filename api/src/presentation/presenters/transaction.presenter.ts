@@ -7,7 +7,11 @@ export const TransactionPresenter = {
         userId: transaction.userId,
         name: transaction.name,
         amount: transaction.amount,
-        kind: transaction.kind,
+        // Field by field, sub-objects too: nothing goes out unless written here
+        kind:
+            transaction.kind.type === 'income'
+                ? { type: 'income' }
+                : { type: 'expense', category: transaction.kind.category },
         date: { year: transaction.date.year, month: transaction.date.month, day: transaction.date.day },
         createdAt: transaction.createdAt.toISOString(),
         updatedAt: transaction.updatedAt.toISOString(),

@@ -6,7 +6,7 @@ export const UserMapper = {
         id: schema.id,
         email: schema.email,
         isEmailVerified: schema.isEmailVerified,
-        preferences: schema.preferences,
+        preferences: { locale: schema.preferences.locale, currency: schema.preferences.currency },
         createdAt: new Date(schema.createdAt),
         updatedAt: new Date(schema.updatedAt),
     }),
