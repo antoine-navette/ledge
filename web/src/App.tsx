@@ -10,6 +10,7 @@ import { useEffect } from 'react';
 import AuthGuard from './guards/AuthGuard.tsx';
 import GuestGuard from './guards/GuestGuard.tsx';
 import AppLayout from './layouts/AppLayout.tsx';
+import { useLocale } from './hooks/useLocale.ts';
 
 function App() {
     const { pathname } = useLocation();
@@ -17,6 +18,13 @@ function App() {
     useEffect(() => {
         window.scrollTo(0, 0);
     }, [pathname]);
+
+    // index.html starts in English: the attribute then follows the locale, for screen readers, spell checkers and
+    // translation tools
+    const { locale } = useLocale();
+    useEffect(() => {
+        document.documentElement.lang = locale;
+    }, [locale]);
 
     return (
         <Routes>
