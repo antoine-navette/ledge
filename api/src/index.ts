@@ -46,7 +46,7 @@ try {
     const sessionRepository = new MongoSessionRepository(mongo.db.collection('sessions'));
     const transactionRepository = new MongoTransactionRepository(mongo.db.collection('transactions'));
 
-    const emailSender = new NodemailerEmailSender(smtp.transporter);
+    const emailSender = new NodemailerEmailSender(smtp.transporter, env.emailFrom, env.webUrl);
     const idGenerator = new MongoIdGenerator();
     const tokenGenerator = new CryptoTokenGenerator();
     const tokenHasher = new CryptoTokenHasher();
@@ -75,8 +75,6 @@ try {
         emailSender,
         tokenGenerator,
         tokenHasher,
-        env.emailFrom,
-        env.webUrl,
     );
     const verifyEmailUseCase = new VerifyEmailUseCase(userRepository, tokenHasher);
     const createTransactionUseCase = new CreateTransactionUseCase(transactionRepository, idGenerator);

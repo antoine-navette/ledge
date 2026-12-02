@@ -10,8 +10,6 @@ export class RequestEmailVerificationUseCase {
         private emailSender: EmailSender,
         private tokenGenerator: TokenGenerator,
         private tokenHasher: TokenHasher,
-        private emailFrom: string,
-        private webUrl: string,
     ) {}
 
     // Takes the User rather than its id, like LogoutUseCase takes the Session: isAuthenticated already loaded it
@@ -25,12 +23,7 @@ export class RequestEmailVerificationUseCase {
 
         await this.userRepository.save(updated);
 
-        await this.emailSender.send(
-            this.emailFrom,
-            updated.email,
-            'Please verify your email address',
-            `Click here to verify your email address: <a href="${this.webUrl}/verify-email/${token}">verify email</a>. This link will expire in 1 hour.`,
-        );
+        await this.emailSender.sendEmailVerification(updated, token);
 
         return [updated, null] as const;
     };

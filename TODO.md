@@ -24,7 +24,12 @@ Dans cet ordre, une étape par branche ou par commit :
     supprimer (les deux points suivants disparaissent alors).
   - **Modifier son mot de passe** depuis le profil, et **mot de passe oublié** par lien envoyé par email.
   - **Modifier son email**, confirmé par un lien envoyé à la nouvelle adresse.
+  - **Un bouton pour afficher le mot de passe** dans les formulaires d'inscription et de connexion, si le mot de passe
+    est conservé.
   - **2FA** (TOTP, avec une application d'authentification).
+  - **La langue dans les liens des emails** (`?lang=fr`), lue en priorité par la page d'arrivée : un lien ouvert dans
+    un navigateur non connecté, dans une autre langue que la locale du compte, affiche aujourd'hui la page dans la
+    langue du navigateur.
   - À envisager : des value objects **`Email`** et **`Password`** (`Email.create(raw)`, comme `CalendarDate`), si la
     même règle finit par servir à plusieurs use cases (inscription, changement d'email ou de mot de passe,
     réinitialisation). `Password` ne serait jamais stocké, seulement validé. Les paramètres des use cases restent des
