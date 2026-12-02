@@ -15,7 +15,7 @@ interface Props {
 }
 
 const UpsertTransactionModal = ({ onClose, transaction, type, year, month, onUpsert }: Props) => {
-    const { currencySymbol } = useLocale();
+    const { currencySymbol, decimalSeparator } = useLocale();
 
     const [state, setState] = useState<
         { status: 'idle' } | { status: 'loading' } | { status: 'error'; code: ErrorCode }
@@ -30,7 +30,8 @@ const UpsertTransactionModal = ({ onClose, transaction, type, year, month, onUps
 
     const [form, setForm] = useState({
         name: transaction ? transaction.name : '',
-        amount: transaction ? String(transaction.amount / 100) : '',
+        // With 2 decimals like in the list, and the locale's decimal separator, as the user could type it
+        amount: transaction ? (transaction.amount / 100).toFixed(2).replace('.', decimalSeparator) : '',
         category: transaction && transaction.kind.type === 'expense' ? transaction.kind.category : null,
         day: transaction ? String(transaction.date.day) : '',
     });
@@ -43,9 +44,9 @@ const UpsertTransactionModal = ({ onClose, transaction, type, year, month, onUps
         const date = { year, month, day: Number(form.day) };
         // The API refuses surrounding spaces, which mobile keyboards often add after the last word
         const name = form.name.trim();
-        // Typed in euros, with at most 2 decimals. Rounded since the product is computed in binary: 542.42 * 100 gives
-        // 54241.99999999999
-        const amount = Math.round(Number(form.amount) * 100);
+        // Typed in units, with at most 2 decimals after a dot or a comma. Rounded since the product is computed in binary:
+        // 542.42 * 100 gives 54241.99999999999
+        const amount = Math.round(Number(form.amount.replace(',', '.')) * 100);
         const kind = type === 'income' ? { type } : { type, category: form.category };
         const [upserted, code] = transaction
             ? await updateTransaction(transaction.id, name, amount, kind, date)
@@ -124,9 +125,10 @@ const UpsertTransactionModal = ({ onClose, transaction, type, year, month, onUps
                         value={form.amount}
                         onChange={(e) => {
                             const value = e.target.value;
-                            // Digits only, with a dot and at most 2 decimals. 9 digits before it keep the amount within
-                            // the API's maximum (999999999.99). Any other keystroke is ignored
-                            if (!/^\d{0,9}(\.\d{0,2})?$/.test(value)) return;
+                            // Digits only, with a dot or a comma and at most 2 decimals, whatever the locale: with no
+                            // thousands separator allowed, the only one can only be the decimal one. 9 digits before it
+                            // keep the amount within the API's maximum (999999999.99). Any other keystroke is ignored
+                            if (!/^\d{0,9}([.,]\d{0,2})?$/.test(value)) return;
                             setForm((prev) => ({ ...prev, amount: value }));
                         }}
                         className="w-full border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors border-gray-300"

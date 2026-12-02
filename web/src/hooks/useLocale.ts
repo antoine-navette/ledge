@@ -33,6 +33,8 @@ export const useLocale = () => {
         formatAmount: (cents: number) => amountFormat.format(cents / 100),
         // The symbol alone, for a label: taken from the same format, so that it matches the amounts
         currencySymbol: amountFormat.formatToParts(0).find((part) => part.type === 'currency')?.value ?? currency,
+        // A comma in French, a dot in English: to write an amount the way the user would type it
+        decimalSeparator: amountFormat.formatToParts(0.5).find((part) => part.type === 'decimal')?.value ?? '.',
         // An instant (a creation date), shown in the user's time zone
         formatDate: (date: Date) => new Intl.DateTimeFormat(locale).format(date),
         // A day without time zone: read as UTC, so that no time zone can move it to the day before or after
