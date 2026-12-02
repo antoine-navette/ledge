@@ -1,0 +1,38 @@
+import { useAuth } from '../contexts/AuthContext.ts';
+import type { User } from '../entities/User.ts';
+import type { CalendarDate } from '../entities/CalendarDate.ts';
+
+// The browser's language, brought back to a supported locale: any French is fr-FR, American English is en-US, and
+// anything else falls back to en-GB
+const getBrowserLocale = (): User['preferences']['locale'] => {
+    const language = navigator.language;
+    if (language === 'fr' || language.startsWith('fr-')) return 'fr-FR';
+    if (language === 'en-US') return 'en-US';
+    return 'en-GB';
+};
+
+// The account's locale once signed in, the browser's before: nothing to store, it follows the session and the profile
+export const useLocale = () => {
+    const auth = useAuth();
+
+    const locale = auth.user ? auth.user.preferences.locale : getBrowserLocale();
+    // Amounts are only shown signed in, the euro is only a placeholder before
+    const currency = auth.user ? auth.user.preferences.currency : 'EUR';
+
+    return {
+        locale,
+        // Amounts are in cents: the separators and the place of the symbol come from the locale. narrowSymbol: $ rather
+        // than US$ or $US, since all the amounts of an account share one currency, so there's nothing to tell apart
+        formatAmount: (cents: number) =>
+            new Intl.NumberFormat(locale, { style: 'currency', currency, currencyDisplay: 'narrowSymbol' }).format(
+                cents / 100,
+            ),
+        // An instant (a creation date), shown in the user's time zone
+        formatDate: (date: Date) => new Intl.DateTimeFormat(locale).format(date),
+        // A day without time zone: read as UTC, so that no time zone can move it to the day before or after
+        formatCalendarDate: (date: CalendarDate) =>
+            new Intl.DateTimeFormat(locale, { timeZone: 'UTC' }).format(
+                new Date(Date.UTC(date.year, date.month - 1, date.day)),
+            ),
+    };
+};
