@@ -3,6 +3,7 @@ import { createTransaction, updateTransaction } from '../services/transaction.ts
 import type { Transaction } from '../entities/Transaction';
 import Modal from '../components/Modal.tsx';
 import { ERROR_MESSAGES, type ErrorCode } from '../constants/errors.ts';
+import { useLocale } from '../hooks/useLocale.ts';
 
 interface Props {
     onClose: () => void;
@@ -14,6 +15,8 @@ interface Props {
 }
 
 const UpsertTransactionModal = ({ onClose, transaction, type, year, month, onUpsert }: Props) => {
+    const { currencySymbol } = useLocale();
+
     const [state, setState] = useState<
         { status: 'idle' } | { status: 'loading' } | { status: 'error'; code: ErrorCode }
     >({ status: 'idle' });
@@ -110,7 +113,7 @@ const UpsertTransactionModal = ({ onClose, transaction, type, year, month, onUps
                         className="block text-sm font-medium mb-1 text-gray-700 cursor-pointer select-none"
                         htmlFor="amount"
                     >
-                        Amount (€)
+                        Amount ({currencySymbol})
                     </label>
                     <input
                         id="amount"

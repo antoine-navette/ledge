@@ -79,6 +79,8 @@ Dans cet ordre, une étape par branche ou par commit :
     traductions en sont le plus gros morceau : tous les textes, avec une table typée par langue comme `ERROR_MESSAGES`
     (un texte manquant fait échouer le build), et les emails. `react-i18next` seulement si les pluriels ou les langues
     se multiplient. Le champ du montant accepte alors la virgule en plus du point (ignorée aujourd'hui).
+  - Écrire les mois en toutes lettres (« décembre 2026 », « December 2026 ») au lieu de `12/2026`, dans la navigation
+    et les cartes de la page d'accueil, via `Intl.DateTimeFormat` avec la locale.
 
 ## Infra
 

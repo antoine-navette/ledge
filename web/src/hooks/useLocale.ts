@@ -19,14 +19,20 @@ export const useLocale = () => {
     // Amounts are only shown signed in, the euro is only a placeholder before
     const currency = auth.user ? auth.user.preferences.currency : 'EUR';
 
+    // The separators and the place of the symbol come from the locale. narrowSymbol: $ rather than US$ or $US, since all
+    // the amounts of an account share one currency, so there's nothing to tell apart
+    const amountFormat = new Intl.NumberFormat(locale, {
+        style: 'currency',
+        currency,
+        currencyDisplay: 'narrowSymbol',
+    });
+
     return {
         locale,
-        // Amounts are in cents: the separators and the place of the symbol come from the locale. narrowSymbol: $ rather
-        // than US$ or $US, since all the amounts of an account share one currency, so there's nothing to tell apart
-        formatAmount: (cents: number) =>
-            new Intl.NumberFormat(locale, { style: 'currency', currency, currencyDisplay: 'narrowSymbol' }).format(
-                cents / 100,
-            ),
+        // Amounts are in cents
+        formatAmount: (cents: number) => amountFormat.format(cents / 100),
+        // The symbol alone, for a label: taken from the same format, so that it matches the amounts
+        currencySymbol: amountFormat.formatToParts(0).find((part) => part.type === 'currency')?.value ?? currency,
         // An instant (a creation date), shown in the user's time zone
         formatDate: (date: Date) => new Intl.DateTimeFormat(locale).format(date),
         // A day without time zone: read as UTC, so that no time zone can move it to the day before or after

@@ -3,6 +3,7 @@ import { deleteTransaction } from '../services/transaction.ts';
 import type { Transaction } from '../entities/Transaction';
 import Modal from '../components/Modal.tsx';
 import { ERROR_MESSAGES, type ErrorCode } from '../constants/errors.ts';
+import { useLocale } from '../hooks/useLocale.ts';
 
 interface Props {
     onClose: () => void;
@@ -11,6 +12,8 @@ interface Props {
 }
 
 const DeleteTransactionModal = ({ onClose, transaction, onDelete }: Props) => {
+    const { formatAmount } = useLocale();
+
     const [state, setState] = useState<
         { status: 'idle' } | { status: 'loading' } | { status: 'error'; code: ErrorCode }
     >({ status: 'idle' });
@@ -31,7 +34,8 @@ const DeleteTransactionModal = ({ onClose, transaction, onDelete }: Props) => {
     return (
         <Modal onClose={onClose} title="Delete transaction">
             <p className="mb-6 text-gray-600">
-                Are you sure you want to delete <strong>{transaction.name}</strong> ({transaction.amount / 100} €)?
+                Are you sure you want to delete <strong>{transaction.name}</strong> ({formatAmount(transaction.amount)}
+                )?
                 <br />
                 <span className="text-xs text-red-500">This action cannot be undone.</span>
             </p>

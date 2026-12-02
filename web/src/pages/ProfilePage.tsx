@@ -4,6 +4,7 @@ import { updatePreferences } from '../services/user.ts';
 import { useAuth } from '../contexts/AuthContext.ts';
 import type { User } from '../entities/User.ts';
 import { ERROR_MESSAGES, type ErrorCode } from '../constants/errors.ts';
+import { useLocale } from '../hooks/useLocale.ts';
 
 // Records, so that a new locale or currency without a label fails the build. Each locale is written in its own
 // language, so that it can be found whatever the current one
@@ -21,6 +22,7 @@ const CURRENCY_LABELS: Record<User['preferences']['currency'], string> = {
 
 const ProfilePage = () => {
     const auth = useAuth();
+    const { formatDate } = useLocale();
 
     // Two independent actions, each with its own state
     const [verificationState, setVerificationState] = useState<
@@ -92,9 +94,7 @@ const ProfilePage = () => {
                         </div>
                         <div className="flex justify-between gap-4">
                             <dt className="text-gray-500 select-none">Member since</dt>
-                            <dd className="text-gray-800 font-medium">
-                                {auth.user.createdAt.toLocaleDateString('en-GB')}
-                            </dd>
+                            <dd className="text-gray-800 font-medium">{formatDate(auth.user.createdAt)}</dd>
                         </div>
                     </dl>
 

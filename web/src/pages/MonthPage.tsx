@@ -6,16 +6,13 @@ import UpsertTransactionModal from '../modals/UpsertTransactionModal.tsx';
 import DeleteTransactionModal from '../modals/DeleteTransactionModal.tsx';
 import { getUserTransactions } from '../services/transaction.ts';
 import type { Transaction } from '../entities/Transaction';
-import type { CalendarDate } from '../entities/CalendarDate.ts';
 import ErrorPage from './ErrorPage.tsx';
 import { ERROR_MESSAGES, type ErrorCode } from '../constants/errors.ts';
-
-// Built and read in UTC, so that no time zone shifts the day
-const formatDate = (date: CalendarDate) =>
-    new Date(Date.UTC(date.year, date.month - 1, date.day)).toLocaleDateString('en-UK', { timeZone: 'UTC' });
+import { useLocale } from '../hooks/useLocale.ts';
 
 const MonthPage = () => {
     const navigate = useNavigate();
+    const { formatAmount, formatCalendarDate } = useLocale();
     const params = useParams();
 
     const year = Number(params.year);
@@ -163,7 +160,7 @@ const MonthPage = () => {
                         <p
                             className={`text-2xl font-bold select-none ${total > 0 ? 'text-green-900' : total < 0 ? 'text-red-900' : 'text-black'}`}
                         >
-                            {(total / 100).toFixed(2)} €
+                            {formatAmount(total)}
                         </p>
                     </div>
 
@@ -222,7 +219,7 @@ const MonthPage = () => {
                                                 {styles.title}
                                             </h3>
                                             <p className={`font-semibold ${styles.total} select-none`}>
-                                                {(section.total / 100).toFixed(2)} €
+                                                {formatAmount(section.total)}
                                             </p>
                                         </div>
 
@@ -252,13 +249,13 @@ const MonthPage = () => {
                                                                 </h4>
 
                                                                 <p className="text-gray-400 text-xs mt-0.5 select-none">
-                                                                    {formatDate(transaction.date)}
+                                                                    {formatCalendarDate(transaction.date)}
                                                                 </p>
                                                             </div>
 
                                                             <div className="flex flex-col items-end">
                                                                 <p className={`font-bold ${styles.value} select-none`}>
-                                                                    {styles.sign} {transaction.amount / 100} €
+                                                                    {styles.sign} {formatAmount(transaction.amount)}
                                                                 </p>
 
                                                                 {transaction.kind.type === 'expense' &&
@@ -362,9 +359,9 @@ const MonthPage = () => {
                                     }
                                 >
                                     {toast.transaction.kind.type === 'income' ? '+' : '-'}{' '}
-                                    {toast.transaction.amount / 100} €
+                                    {formatAmount(toast.transaction.amount)}
                                 </span>{' '}
-                                on {formatDate(toast.transaction.date)}
+                                on {formatCalendarDate(toast.transaction.date)}
                                 {/* Same badge as in the list, so the category can be checked without looking for the
                                     transaction there */}
                                 {toast.transaction.kind.type === 'expense' && toast.transaction.kind.category && (
