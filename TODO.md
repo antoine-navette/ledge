@@ -55,20 +55,34 @@ Dans cet ordre, une étape par branche ou par commit :
 - **Surligner la transaction ajoutée ou modifiée** une seconde ou deux, avec un fond qui s'estompe : la liste est
   triée par montant, donc une petite dépense ajoutée atterrit souvent hors de l'écran. Complète le toast, qui confirme
   l'action sans montrer où est la transaction.
-- **Langue, format régional et devise**, réglables dans le profil et stockés sur l'utilisateur (pour suivre d'un
-  appareil à l'autre et servir aux emails), avec `navigator.language` par défaut à l'inscription :
-  - **Langue** (EN/FR) : traduit tous les textes, avec une table typée par langue comme `ERROR_MESSAGES` (un texte
-    manquant fait échouer le build), et les emails côté API. `react-i18next` seulement si les pluriels ou les langues
-    se multiplient.
-  - **Format régional** (`fr-FR`, `en-GB`…) : séparateur décimal, position du symbole, format des dates, tout passe par
-    `Intl.NumberFormat` et `Intl.DateTimeFormat` plutôt que par des réglages séparés. Lié à la langue au départ. Le
-    champ du montant accepte alors la virgule en plus du point (ignoré aujourd'hui).
+- **Désactiver le bouton de la modale d'édition d'une transaction tant que rien n'a changé**, comme celui des
+  préférences dans le profil : un clic sur « Update » sans modification ne ferait qu'une requête inutile.
+- **Ne plus bloquer la sélection du texte** : presque tous les textes ont `select-none`, si bien qu'on ne peut copier
+  ni un montant ni un nom. Le garder sur les éléments interactifs (boutons, cartes des mois, navigation, cases à
+  cocher), où un double-clic ou un appui long surlignerait du texte par accident, et le retirer du contenu.
+- **Préférences du compte : locale et devise**, dans `User.preferences` (`{ locale, currency }`), réglables dans le
+  profil et donc les mêmes sur tous les appareils, comme chez Google :
+  - **Locale** (`fr-FR`, `en-GB`, `en-US`) : la langue et le format régional d'un coup (séparateur décimal, position
+    du symbole, format des dates), via `Intl.NumberFormat` et `Intl.DateTimeFormat`. Déduite du navigateur à
+    l'inscription, `en-GB` par défaut. Avant la connexion, l'interface suit le navigateur ; après, le compte. Sert
+    aussi aux emails, y compris un jour ceux envoyés sans action de l'utilisateur.
   - **Devise** (euro, dollar, livre, franc suisse ; l'euro par défaut) : seul le symbole affiché change, rien n'est
     converti, et l'API stocke toujours des centimes sans connaître la devise. Uniquement des devises à 2 décimales, pour
     que la saisie et l'affichage restent les mêmes : pas de yen.
+  - Les comptes existants reçoivent `en-GB` et l'euro.
+  - Déjà stockées et réglables dans le profil : reste à s'en servir pour l'affichage, dans une branche à part. Les
+    traductions en sont le plus gros morceau : tous les textes, avec une table typée par langue comme `ERROR_MESSAGES`
+    (un texte manquant fait échouer le build), et les emails. `react-i18next` seulement si les pluriels ou les langues
+    se multiplient. Le champ du montant accepte alors la virgule en plus du point (ignorée aujourd'hui).
 
 ## Infra
 
+- **Ajouter `--no-audit` au `npm install` des deux `Dockerfile.dev`** : après un `docker compose down`, le conteneur
+  repart sans cache npm, et l'audit retélécharge les fiches de chaque paquet vulnérable, ce qui retarde le démarrage
+  d'environ 30 secondes (un Ctrl+C garde le conteneur, donc le cache). Le nombre de vulnérabilités n'apparaîtra plus au
+  démarrage, d'où l'entrée suivante.
+- **Activer les alertes Dependabot** dans les réglages du repo (peut-être déjà actives sur un repo public), pour être
+  prévenu des vulnérabilités ailleurs que dans les logs du démarrage, que personne ne lit.
 - **Relancer `npm audit fix`** (sans `--force`) sur l'API et le web quand les correctifs des outils de dev seront
   disponibles : `vitest` et `minimatch` (via `typescript-eslint`). Ne concerne pas l'image de prod (`--omit=dev`).
 - **Passer `mongodb` en v7** : corrige CVE-2026-126837 (connexion `mongodb+srv://`) et CVE-2026-126835 (authentification

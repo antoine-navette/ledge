@@ -3,6 +3,16 @@ import { Link } from 'react-router-dom';
 import { register } from '../services/auth.ts';
 import { useAuth } from '../contexts/AuthContext.ts';
 import { ERROR_MESSAGES, type ErrorCode } from '../constants/errors.ts';
+import type { User } from '../entities/User.ts';
+
+// The browser's language decides the account's locale: any French is fr-FR, American English is en-US, and anything
+// else falls back to en-GB. Changed in the profile if needed
+const getBrowserLocale = (): User['preferences']['locale'] => {
+    const language = navigator.language;
+    if (language === 'fr' || language.startsWith('fr-')) return 'fr-FR';
+    if (language === 'en-US') return 'en-US';
+    return 'en-GB';
+};
 
 const RegisterPage = () => {
     const auth = useAuth();
@@ -18,7 +28,7 @@ const RegisterPage = () => {
 
         setState({ status: 'loading' });
 
-        const [user, code] = await register(form.email.trim(), form.password);
+        const [user, code] = await register(form.email.trim(), form.password, getBrowserLocale());
         if (code) {
             setState({ status: 'error', code });
             return;

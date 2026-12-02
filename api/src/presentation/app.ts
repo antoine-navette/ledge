@@ -22,6 +22,7 @@ import type { GetUserTransactionsUseCase } from '../application/transaction/get-
 import type { GetTransactionUseCase } from '../application/transaction/get-transaction.use-case.js';
 import type { UpdateTransactionUseCase } from '../application/transaction/update-transaction.use-case.js';
 import type { DeleteTransactionUseCase } from '../application/transaction/delete-transaction.use-case.js';
+import type { UpdatePreferencesUseCase } from '../application/user/update-preferences.use-case.js';
 import type { Session } from '../domain/entities/session.js';
 import type { User } from '../domain/entities/user.js';
 import { SESSION_COOKIE_NAME } from './constants/session-cookie.js';
@@ -29,6 +30,7 @@ import { registerRoute } from './routes/auth/register.route.js';
 import { loginRoute } from './routes/auth/login.route.js';
 import { logoutRoute } from './routes/auth/logout.route.js';
 import { meRoute } from './routes/user/me.route.js';
+import { updatePreferencesRoute } from './routes/user/update-preferences.route.js';
 import { requestEmailVerificationRoute } from './routes/email-verification/request-email-verification.route.js';
 import { verifyEmailRoute } from './routes/email-verification/verify-email.route.js';
 import { createTransactionRoute } from './routes/transaction/create-transaction.route.js';
@@ -67,6 +69,7 @@ export const createApp = (
     getTransactionUseCase: GetTransactionUseCase,
     updateTransactionUseCase: UpdateTransactionUseCase,
     deleteTransactionUseCase: DeleteTransactionUseCase,
+    updatePreferencesUseCase: UpdatePreferencesUseCase,
 ) => {
     const app = Fastify({
         loggerInstance: logger,
@@ -144,6 +147,7 @@ export const createApp = (
     app.register(loginRoute, { loginUseCase });
     app.register(logoutRoute, { authenticateUseCase, logoutUseCase });
     app.register(meRoute, { authenticateUseCase });
+    app.register(updatePreferencesRoute, { updatePreferencesUseCase, authenticateUseCase });
     app.register(requestEmailVerificationRoute, { requestEmailVerificationUseCase, authenticateUseCase });
     app.register(verifyEmailRoute, { verifyEmailUseCase });
     app.register(createTransactionRoute, { createTransactionUseCase, authenticateUseCase });

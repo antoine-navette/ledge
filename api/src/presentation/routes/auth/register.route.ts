@@ -3,6 +3,7 @@ import type { FastifyZodOpenApiSchema, FastifyZodOpenApiTypeProvider } from 'fas
 import z from 'zod';
 import type { RegisterUseCase } from '../../../application/auth/register.use-case.js';
 import { userSchema } from '../../schemas/user.schema.js';
+import { userPreferencesSchema } from '../../schemas/user-preferences.schema.js';
 import { emailAlreadyInUseSchema } from '../../schemas/email-already-in-use.schema.js';
 import { badRequestSchema } from '../../schemas/bad-request.schema.js';
 import { payloadTooLargeSchema } from '../../schemas/payload-too-large.schema.js';
@@ -25,6 +26,8 @@ export const registerRoute: FastifyPluginAsync<Options> = async (app, { register
             body: z.object({
                 email: z.string(),
                 password: z.string(),
+                // Only the locale, taken from the browser: the currency is the euro until changed in the profile
+                locale: userPreferencesSchema.shape.locale,
             }),
             response: {
                 201: userSchema,
@@ -38,9 +41,9 @@ export const registerRoute: FastifyPluginAsync<Options> = async (app, { register
             },
         } satisfies FastifyZodOpenApiSchema,
         handler: async (request, reply) => {
-            const { email, password } = request.body;
+            const { email, password, locale } = request.body;
 
-            const [session, code] = await registerUseCase.execute(email, password);
+            const [session, code] = await registerUseCase.execute(email, password, locale);
             if (code) {
                 if (code === 'EMAIL_ALREADY_IN_USE') {
                     request.log.warn({ code }, 'Conflict');
