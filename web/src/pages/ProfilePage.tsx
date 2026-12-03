@@ -3,7 +3,7 @@ import { requestEmailVerification } from '../services/email-verification.ts';
 import { updatePreferences } from '../services/user.ts';
 import { useAuth } from '../contexts/AuthContext.ts';
 import type { User } from '../entities/User.ts';
-import { ERROR_MESSAGES, type ErrorCode } from '../constants/errors.ts';
+import type { ErrorCode } from '../constants/errors.ts';
 import { useLocale } from '../hooks/useLocale.ts';
 
 // Records, so that a new locale or currency without a label fails the build. Each locale is written in its own
@@ -22,7 +22,7 @@ const CURRENCY_LABELS: Record<User['preferences']['currency'], string> = {
 
 const ProfilePage = () => {
     const auth = useAuth();
-    const { formatDate } = useLocale();
+    const { t, formatDate } = useLocale();
 
     // Two independent actions, each with its own state
     const [verificationState, setVerificationState] = useState<
@@ -113,7 +113,7 @@ const ProfilePage = () => {
                             )}
 
                             {verificationState.status === 'error' && (
-                                <div className="mt-4 text-red-600">{ERROR_MESSAGES[verificationState.code]}</div>
+                                <div className="mt-4 text-red-600">{t.errors.messages[verificationState.code]}</div>
                             )}
                         </div>
                     )}
@@ -178,7 +178,7 @@ const ProfilePage = () => {
 
                         {preferencesState.status === 'error' && (
                             <div className="p-3 rounded bg-red-50 text-red-600 text-sm text-center font-medium border border-red-100">
-                                {ERROR_MESSAGES[preferencesState.code]}
+                                {t.errors.messages[preferencesState.code]}
                             </div>
                         )}
 

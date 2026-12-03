@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { verifyEmail } from '../services/email-verification.ts';
 import { useParams } from 'react-router-dom';
-import { ERROR_MESSAGES, type ErrorCode } from '../constants/errors.ts';
+import type { ErrorCode } from '../constants/errors.ts';
+import { useLocale } from '../hooks/useLocale.ts';
 
 export default function VerifyEmailPage() {
     const [state, setState] = useState<
@@ -9,6 +10,7 @@ export default function VerifyEmailPage() {
     >({ status: 'idle' });
 
     const { token } = useParams();
+    const { t } = useLocale();
     if (!token) return;
 
     const handleClick = async () => {
@@ -39,7 +41,7 @@ export default function VerifyEmailPage() {
                         </button>
                         {state.status === 'error' && (
                             <div className="text-red-600">
-                                <p>{ERROR_MESSAGES[state.code]}</p>
+                                <p>{t.errors.messages[state.code]}</p>
                             </div>
                         )}
                     </>

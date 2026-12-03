@@ -2,7 +2,7 @@ import { useState, FormEvent } from 'react';
 import { createTransaction, updateTransaction } from '../services/transaction.ts';
 import type { Transaction } from '../entities/Transaction';
 import Modal from '../components/Modal.tsx';
-import { ERROR_MESSAGES, type ErrorCode } from '../constants/errors.ts';
+import type { ErrorCode } from '../constants/errors.ts';
 import { useLocale } from '../hooks/useLocale.ts';
 
 interface Props {
@@ -15,7 +15,7 @@ interface Props {
 }
 
 const UpsertTransactionModal = ({ onClose, transaction, type, year, month, onUpsert }: Props) => {
-    const { currencySymbol, decimalSeparator } = useLocale();
+    const { t, currencySymbol, decimalSeparator } = useLocale();
 
     const [state, setState] = useState<
         { status: 'idle' } | { status: 'loading' } | { status: 'error'; code: ErrorCode }
@@ -193,7 +193,7 @@ const UpsertTransactionModal = ({ onClose, transaction, type, year, month, onUps
 
                 {state.status === 'error' && (
                     <div className="p-3 rounded bg-red-50 text-red-600 text-sm text-center border border-red-100">
-                        {ERROR_MESSAGES[state.code]}
+                        {t.errors.messages[state.code]}
                     </div>
                 )}
 

@@ -1,6 +1,17 @@
-import { useAuth } from '../contexts/AuthContext.ts';
+import { useContext } from 'react';
+import { AuthContext } from '../contexts/AuthContext.ts';
 import type { User } from '../entities/User.ts';
 import type { CalendarDate } from '../entities/CalendarDate.ts';
+import { en, type Translations } from '../translations/en.ts';
+import { fr } from '../translations/fr.ts';
+
+// The texts of each locale: a Record, so that a new locale without its texts fails the build. en-GB and en-US share
+// theirs, only their formats differ
+const TRANSLATIONS: Record<User['preferences']['locale'], Translations> = {
+    'fr-FR': fr,
+    'en-GB': en,
+    'en-US': en,
+};
 
 // The browser's language, brought back to a supported locale: any French is fr-FR, American English is en-US, and
 // anything else falls back to en-GB
@@ -13,11 +24,13 @@ const getBrowserLocale = (): User['preferences']['locale'] => {
 
 // The account's locale once signed in, the browser's before: nothing to store, it follows the session and the profile
 export const useLocale = () => {
-    const auth = useAuth();
+    // Read directly rather than through useAuth(), which throws without a provider: AuthProvider's own loading and error
+    // screens are shown before the session is known, so with the browser's locale
+    const user = useContext(AuthContext)?.user ?? null;
 
-    const locale = auth.user ? auth.user.preferences.locale : getBrowserLocale();
+    const locale = user ? user.preferences.locale : getBrowserLocale();
     // Amounts are only shown signed in, the euro is only a placeholder before
-    const currency = auth.user ? auth.user.preferences.currency : 'EUR';
+    const currency = user ? user.preferences.currency : 'EUR';
 
     // The separators and the place of the symbol come from the locale. narrowSymbol: $ rather than US$ or $US, since all
     // the amounts of an account share one currency, so there's nothing to tell apart
@@ -29,6 +42,8 @@ export const useLocale = () => {
 
     return {
         locale,
+        // The texts of the locale's language: t.errors.messages[code], t.common.back...
+        t: TRANSLATIONS[locale],
         // Amounts are in cents
         formatAmount: (cents: number) => amountFormat.format(cents / 100),
         // The symbol alone, for a label: taken from the same format, so that it matches the amounts

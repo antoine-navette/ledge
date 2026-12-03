@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { deleteTransaction } from '../services/transaction.ts';
 import type { Transaction } from '../entities/Transaction';
 import Modal from '../components/Modal.tsx';
-import { ERROR_MESSAGES, type ErrorCode } from '../constants/errors.ts';
+import type { ErrorCode } from '../constants/errors.ts';
 import { useLocale } from '../hooks/useLocale.ts';
 
 interface Props {
@@ -12,7 +12,7 @@ interface Props {
 }
 
 const DeleteTransactionModal = ({ onClose, transaction, onDelete }: Props) => {
-    const { formatAmount } = useLocale();
+    const { t, formatAmount } = useLocale();
 
     const [state, setState] = useState<
         { status: 'idle' } | { status: 'loading' } | { status: 'error'; code: ErrorCode }
@@ -42,7 +42,7 @@ const DeleteTransactionModal = ({ onClose, transaction, onDelete }: Props) => {
 
             {state.status === 'error' && (
                 <p className="text-sm text-red-500 mb-4 bg-red-50 p-2 rounded text-center">
-                    {ERROR_MESSAGES[state.code]}
+                    {t.errors.messages[state.code]}
                 </p>
             )}
 

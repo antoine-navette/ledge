@@ -7,12 +7,12 @@ import DeleteTransactionModal from '../modals/DeleteTransactionModal.tsx';
 import { getUserTransactions } from '../services/transaction.ts';
 import type { Transaction } from '../entities/Transaction';
 import ErrorPage from './ErrorPage.tsx';
-import { ERROR_MESSAGES, type ErrorCode } from '../constants/errors.ts';
+import type { ErrorCode } from '../constants/errors.ts';
 import { useLocale } from '../hooks/useLocale.ts';
 
 const MonthPage = () => {
     const navigate = useNavigate();
-    const { formatAmount, formatCalendarDate } = useLocale();
+    const { t, formatAmount, formatCalendarDate } = useLocale();
     const params = useParams();
 
     const year = Number(params.year);
@@ -151,7 +151,7 @@ const MonthPage = () => {
 
             {state.status === 'loading' && <p className="text-gray-500 select-none">Loading...</p>}
 
-            {state.status === 'error' && <p className="text-red-600 select-none">{ERROR_MESSAGES[state.code]}</p>}
+            {state.status === 'error' && <p className="text-red-600 select-none">{t.errors.messages[state.code]}</p>}
 
             {state.status === 'success' && (
                 <>

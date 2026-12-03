@@ -2,13 +2,13 @@ import { FormEvent, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { register } from '../services/auth.ts';
 import { useAuth } from '../contexts/AuthContext.ts';
-import { ERROR_MESSAGES, type ErrorCode } from '../constants/errors.ts';
+import type { ErrorCode } from '../constants/errors.ts';
 import { useLocale } from '../hooks/useLocale.ts';
 
 const RegisterPage = () => {
     const auth = useAuth();
     // Not signed in yet, so the browser's: the account starts with it
-    const { locale } = useLocale();
+    const { t, locale } = useLocale();
 
     const [state, setState] = useState<
         { status: 'idle' } | { status: 'loading' } | { status: 'error'; code: ErrorCode }
@@ -73,7 +73,7 @@ const RegisterPage = () => {
 
                     {state.status === 'error' && (
                         <div className="p-3 rounded bg-red-50 text-red-600 text-sm text-center font-medium border border-red-100">
-                            {ERROR_MESSAGES[state.code]}
+                            {t.errors.messages[state.code]}
                         </div>
                     )}
 

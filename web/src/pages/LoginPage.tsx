@@ -2,10 +2,12 @@ import { FormEvent, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { login } from '../services/auth.ts';
 import { useAuth } from '../contexts/AuthContext.ts';
-import { ERROR_MESSAGES, type ErrorCode } from '../constants/errors.ts';
+import type { ErrorCode } from '../constants/errors.ts';
+import { useLocale } from '../hooks/useLocale.ts';
 
 const LoginPage = () => {
     const auth = useAuth();
+    const { t } = useLocale();
 
     const [state, setState] = useState<
         { status: 'idle' } | { status: 'loading' } | { status: 'error'; code: ErrorCode }
@@ -69,7 +71,7 @@ const LoginPage = () => {
 
                     {state.status === 'error' && (
                         <div className="p-3 rounded bg-red-50 text-red-600 text-sm text-center font-medium border border-red-100">
-                            {ERROR_MESSAGES[state.code]}
+                            {t.errors.messages[state.code]}
                         </div>
                     )}
 
