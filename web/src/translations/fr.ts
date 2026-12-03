@@ -1,10 +1,28 @@
 import type { Translations } from './en.ts';
 
+// French puts a space before ?, !, : and ;. A non-breaking one (\u00a0), so that the sign never ends up alone on the
+// next line
 export const fr: Translations = {
     common: {
         loading: 'Chargement...',
         back: 'Retour',
         retry: 'Réessayer',
+        email: 'Email',
+        password: 'Mot de passe',
+    },
+    login: {
+        title: 'Connexion',
+        submit: 'Se connecter',
+        submitting: 'Connexion...',
+        noAccount: 'Pas encore de compte\u00a0?',
+        register: 'Créer un compte',
+    },
+    register: {
+        title: 'Créer un compte',
+        submit: "S'inscrire",
+        submitting: 'Inscription...',
+        hasAccount: 'Déjà un compte\u00a0?',
+        login: 'Se connecter',
     },
     errors: {
         messages: {

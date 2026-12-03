@@ -33,7 +33,7 @@ const RegisterPage = () => {
     return (
         <div className="flex items-center justify-center min-h-screen bg-gray-100 px-4">
             <div className="bg-white p-8 rounded shadow-md w-full max-w-md">
-                <h2 className="text-2xl font-bold mb-6 text-center text-gray-800">Create an Account</h2>
+                <h2 className="text-2xl font-bold mb-6 text-center text-gray-800">{t.register.title}</h2>
 
                 <form onSubmit={handleSubmit} className="space-y-6">
                     <div>
@@ -41,7 +41,7 @@ const RegisterPage = () => {
                             htmlFor="email"
                             className="block text-sm font-medium text-gray-700 mb-1 cursor-pointer select-none"
                         >
-                            Email
+                            {t.common.email}
                         </label>
                         <input
                             type="email"
@@ -58,7 +58,7 @@ const RegisterPage = () => {
                             htmlFor="password"
                             className="block text-sm font-medium text-gray-700 mb-1 cursor-pointer select-none"
                         >
-                            Password
+                            {t.common.password}
                         </label>
                         <input
                             type="password"
@@ -83,14 +83,14 @@ const RegisterPage = () => {
                         className={`w-full text-white font-semibold py-2 px-4 rounded transition duration-200
                             ${state.status === 'loading' ? 'bg-blue-400 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-700 cursor-pointer'}`}
                     >
-                        {state.status === 'loading' ? 'Registering...' : 'Register'}
+                        {state.status === 'loading' ? t.register.submitting : t.register.submit}
                     </button>
                 </form>
 
                 <div className="mt-6 text-center text-sm text-gray-600">
-                    Already have an account?{' '}
+                    {t.register.hasAccount}{' '}
                     <Link to="/login" className="text-blue-600 hover:underline font-medium">
-                        Login
+                        {t.register.login}
                     </Link>
                 </div>
             </div>

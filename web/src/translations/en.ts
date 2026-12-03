@@ -40,6 +40,22 @@ export const en = {
         loading: 'Loading...',
         back: 'Back',
         retry: 'Retry',
+        email: 'Email',
+        password: 'Password',
+    },
+    login: {
+        title: 'Login',
+        submit: 'Login',
+        submitting: 'Logging in...',
+        noAccount: "Don't have an account?",
+        register: 'Register',
+    },
+    register: {
+        title: 'Create an Account',
+        submit: 'Register',
+        submitting: 'Registering...',
+        hasAccount: 'Already have an account?',
+        login: 'Login',
     },
     errors: {
         messages: errorMessages,
