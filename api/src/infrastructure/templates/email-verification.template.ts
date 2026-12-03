@@ -21,7 +21,7 @@ export const emailVerificationTemplate: Record<'en' | 'fr', (link: string) => { 
             text: 'Cliquez sur le bouton ci-dessous pour confirmer que cette adresse email est bien la vôtre.',
             button: { label: 'Vérifier mon email', link },
             note: "Ce lien expire dans 1 heure. Si vous n'êtes pas à l'origine de cette demande, vous pouvez ignorer cet email.",
-            fallback: 'Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :',
+            fallback: 'Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur\u00a0:',
         }),
     }),
 };
