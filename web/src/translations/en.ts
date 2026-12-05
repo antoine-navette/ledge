@@ -161,6 +161,14 @@ export const en = {
         delete: 'Delete',
         deleting: 'Deleting...',
     },
+    verifyEmail: {
+        title: 'Verify your email',
+        instructions: 'Click the button below to verify your email address.',
+        submit: 'Verify Email',
+        submitting: 'Verifying...',
+        verified: 'Email verified successfully!',
+        canLeave: 'You can now leave this page.',
+    },
     errors: {
         messages: errorMessages,
         titles: errorTitles,

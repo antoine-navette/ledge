@@ -115,6 +115,14 @@ export const fr: Translations = {
         delete: 'Supprimer',
         deleting: 'Suppression...',
     },
+    verifyEmail: {
+        title: 'Vérification de votre email',
+        instructions: 'Cliquez sur le bouton ci-dessous pour vérifier votre adresse email.',
+        submit: 'Vérifier mon email',
+        submitting: 'Vérification...',
+        verified: 'Email vérifié\u00a0!',
+        canLeave: 'Vous pouvez maintenant quitter cette page.',
+    },
     errors: {
         messages: {
             NETWORK_ERROR: 'Impossible de joindre le serveur. Vérifiez votre connexion internet.',

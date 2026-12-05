@@ -28,16 +28,16 @@ export default function VerifyEmailPage() {
     return (
         <div className="flex items-center justify-center min-h-screen bg-gray-100">
             <div className="bg-white p-6 rounded shadow-md w-full max-w-md text-center">
-                <h1 className="text-2xl font-bold mb-4">Verify your email</h1>
+                <h1 className="text-2xl font-bold mb-4">{t.verifyEmail.title}</h1>
                 {(state.status === 'idle' || state.status === 'loading' || state.status === 'error') && (
                     <>
-                        <p className="mb-4">Click the button below to verify your email address.</p>
+                        <p className="mb-4">{t.verifyEmail.instructions}</p>
                         <button
                             onClick={handleClick}
                             className="w-full bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-600 cursor-pointer"
                             disabled={state.status === 'loading'}
                         >
-                            {state.status === 'loading' ? 'Verifying...' : 'Verify Email'}
+                            {state.status === 'loading' ? t.verifyEmail.submitting : t.verifyEmail.submit}
                         </button>
                         {state.status === 'error' && (
                             <div className="text-red-600">
@@ -49,8 +49,8 @@ export default function VerifyEmailPage() {
 
                 {state.status === 'success' && (
                     <div className="text-green-600">
-                        <p className="mb-2">Email verified successfully!</p>
-                        <p>You can now leave this page.</p>
+                        <p className="mb-2">{t.verifyEmail.verified}</p>
+                        <p>{t.verifyEmail.canLeave}</p>
                     </div>
                 )}
             </div>
