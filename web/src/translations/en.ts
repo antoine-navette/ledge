@@ -1,5 +1,6 @@
 import type { ErrorCode } from '../constants/errors.ts';
 import type { User } from '../entities/User.ts';
+import type { Transaction } from '../entities/Transaction.ts';
 
 // A Record over every code, so that a new API code without a message fails the build
 const errorMessages: Record<ErrorCode, string> = {
@@ -42,6 +43,33 @@ const currencyLabels: Record<User['preferences']['currency'], string> = {
     CHF: 'Swiss franc (CHF)',
 };
 
+// Records over every type and category too: a new one without its texts fails the build. Whole sentences per type
+// rather than one word slotted in, since other languages agree them with its gender (un revenu, une dépense)
+const transactionTypes: Record<
+    Transaction['kind']['type'],
+    { title: string; add: string; empty: string; addTitle: string; editTitle: string }
+> = {
+    income: {
+        title: 'Incomes',
+        add: 'Income',
+        empty: 'No income for this month.',
+        addTitle: 'Add income',
+        editTitle: 'Edit income',
+    },
+    expense: {
+        title: 'Expenses',
+        add: 'Expense',
+        empty: 'No expense for this month.',
+        addTitle: 'Add expense',
+        editTitle: 'Edit expense',
+    },
+};
+const categoryLabels: Record<NonNullable<Extract<Transaction['kind'], { type: 'expense' }>['category']>, string> = {
+    need: 'Need',
+    want: 'Want',
+    investment: 'Investment',
+};
+
 // The reference language: its shape is the type every other language must follow, so that a missing text fails the
 // build. Grouped by screen, with what comes back everywhere in common
 export const en = {
@@ -52,6 +80,8 @@ export const en = {
         email: 'Email',
         password: 'Password',
         saving: 'Saving...',
+        cancel: 'Cancel',
+        close: 'Close',
     },
     login: {
         title: 'Login',
@@ -96,6 +126,40 @@ export const en = {
         currencies: currencyLabels,
         preferencesSaved: 'Preferences saved.',
         save: 'Save',
+    },
+    transaction: {
+        types: transactionTypes,
+        categories: categoryLabels,
+    },
+    month: {
+        totalBalance: 'Total balance',
+        hideInvestments: 'Hide investments',
+        edit: 'Edit',
+        delete: 'Delete',
+        toast: {
+            added: 'Added',
+            updated: 'Updated',
+            deleted: 'Deleted',
+            date: (date: string) => `on ${date}`,
+        },
+    },
+    upsertTransaction: {
+        day: 'Day',
+        selectDay: 'Select a day',
+        name: 'Name',
+        amount: (currencySymbol: string) => `Amount (${currencySymbol})`,
+        category: 'Category',
+        add: 'Add',
+        update: 'Update',
+    },
+    deleteTransaction: {
+        title: 'Delete transaction',
+        // Around the name, which is shown in bold
+        confirmBefore: 'Are you sure you want to delete',
+        confirmAfter: (amount: string) => `(${amount})?`,
+        irreversible: 'This action cannot be undone.',
+        delete: 'Delete',
+        deleting: 'Deleting...',
     },
     errors: {
         messages: errorMessages,

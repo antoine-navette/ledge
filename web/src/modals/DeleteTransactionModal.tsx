@@ -32,12 +32,12 @@ const DeleteTransactionModal = ({ onClose, transaction, onDelete }: Props) => {
     };
 
     return (
-        <Modal onClose={onClose} title="Delete transaction">
+        <Modal onClose={onClose} title={t.deleteTransaction.title}>
             <p className="mb-6 text-gray-600">
-                Are you sure you want to delete <strong>{transaction.name}</strong> ({formatAmount(transaction.amount)}
-                )?
+                {t.deleteTransaction.confirmBefore} <strong>{transaction.name}</strong>{' '}
+                {t.deleteTransaction.confirmAfter(formatAmount(transaction.amount))}
                 <br />
-                <span className="text-xs text-red-500">This action cannot be undone.</span>
+                <span className="text-xs text-red-500">{t.deleteTransaction.irreversible}</span>
             </p>
 
             {state.status === 'error' && (
@@ -52,14 +52,14 @@ const DeleteTransactionModal = ({ onClose, transaction, onDelete }: Props) => {
                     className="bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-md px-4 py-2 text-sm shadow-sm cursor-pointer transition select-none font-medium"
                     disabled={state.status === 'loading'}
                 >
-                    Cancel
+                    {t.common.cancel}
                 </button>
                 <button
                     onClick={handleDelete}
                     className="bg-red-600 hover:bg-red-700 text-white rounded-md px-4 py-2 text-sm shadow cursor-pointer transition select-none font-medium"
                     disabled={state.status === 'loading'}
                 >
-                    {state.status === 'loading' ? 'Deleting...' : 'Delete'}
+                    {state.status === 'loading' ? t.deleteTransaction.deleting : t.deleteTransaction.delete}
                 </button>
             </div>
         </Modal>

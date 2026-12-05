@@ -10,6 +10,8 @@ export const fr: Translations = {
         email: 'Email',
         password: 'Mot de passe',
         saving: 'Enregistrement...',
+        cancel: 'Annuler',
+        close: 'Fermer',
     },
     login: {
         title: 'Connexion',
@@ -59,6 +61,59 @@ export const fr: Translations = {
         },
         preferencesSaved: 'Préférences enregistrées.',
         save: 'Enregistrer',
+    },
+    transaction: {
+        types: {
+            income: {
+                title: 'Revenus',
+                add: 'Revenu',
+                empty: 'Aucun revenu ce mois-ci.',
+                addTitle: 'Ajouter un revenu',
+                editTitle: 'Modifier un revenu',
+            },
+            expense: {
+                title: 'Dépenses',
+                add: 'Dépense',
+                empty: 'Aucune dépense ce mois-ci.',
+                addTitle: 'Ajouter une dépense',
+                editTitle: 'Modifier une dépense',
+            },
+        },
+        categories: {
+            need: 'Besoin',
+            want: 'Envie',
+            investment: 'Investissement',
+        },
+    },
+    month: {
+        totalBalance: 'Solde total',
+        hideInvestments: 'Masquer les investissements',
+        edit: 'Modifier',
+        delete: 'Supprimer',
+        // A noun rather than a past participle, which would have to agree with a name of unknown gender
+        toast: {
+            added: 'Ajout\u00a0:',
+            updated: 'Modification\u00a0:',
+            deleted: 'Suppression\u00a0:',
+            date: (date) => `le ${date}`,
+        },
+    },
+    upsertTransaction: {
+        day: 'Jour',
+        selectDay: 'Choisissez un jour',
+        name: 'Nom',
+        amount: (currencySymbol) => `Montant (${currencySymbol})`,
+        category: 'Catégorie',
+        add: 'Ajouter',
+        update: 'Modifier',
+    },
+    deleteTransaction: {
+        title: 'Supprimer la transaction',
+        confirmBefore: 'Voulez-vous vraiment supprimer',
+        confirmAfter: (amount) => `(${amount})\u00a0?`,
+        irreversible: 'Cette action est irréversible.',
+        delete: 'Supprimer',
+        deleting: 'Suppression...',
     },
     errors: {
         messages: {

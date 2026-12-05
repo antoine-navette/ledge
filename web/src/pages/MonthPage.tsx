@@ -149,14 +149,14 @@ const MonthPage = () => {
                 isNextDisabled={year === currentYear && month === currentMonth}
             />
 
-            {state.status === 'loading' && <p className="text-gray-500 select-none">Loading...</p>}
+            {state.status === 'loading' && <p className="text-gray-500 select-none">{t.common.loading}</p>}
 
             {state.status === 'error' && <p className="text-red-600 select-none">{t.errors.messages[state.code]}</p>}
 
             {state.status === 'success' && (
                 <>
                     <div className="w-full max-w-5xl bg-white shadow-md rounded-lg p-4 mb-6 text-center">
-                        <h3 className="text-xl font-semibold text-gray-800 select-none">Total balance</h3>
+                        <h3 className="text-xl font-semibold text-gray-800 select-none">{t.month.totalBalance}</h3>
                         <p
                             className={`text-2xl font-bold select-none ${total > 0 ? 'text-green-900' : total < 0 ? 'text-red-900' : 'text-black'}`}
                         >
@@ -173,7 +173,6 @@ const MonthPage = () => {
                                     total: totalIncomes,
                                     // Full class names, so that Tailwind finds them in the code
                                     styles: {
-                                        title: 'Incomes',
                                         background: 'bg-green-50',
                                         heading: 'text-green-700',
                                         total: 'text-green-800',
@@ -187,7 +186,6 @@ const MonthPage = () => {
                                     transactions: expenses,
                                     total: totalExpenses,
                                     styles: {
-                                        title: 'Expenses',
                                         background: 'bg-red-50',
                                         heading: 'text-red-700',
                                         total: 'text-red-800',
@@ -199,6 +197,7 @@ const MonthPage = () => {
                             ] as const
                         ).map((section) => {
                             const { styles } = section;
+                            const texts = t.transaction.types[section.type];
 
                             return (
                                 <div key={section.type} className="flex flex-col gap-3">
@@ -206,9 +205,9 @@ const MonthPage = () => {
                                         onClick={() =>
                                             setModal({ status: 'upsert', type: section.type, transaction: null })
                                         }
-                                        className={`${styles.button} text-white rounded-md px-4 py-3 text-sm shadow cursor-pointer transition select-none font-semibold flex items-center justify-center gap-2 capitalize`}
+                                        className={`${styles.button} text-white rounded-md px-4 py-3 text-sm shadow cursor-pointer transition select-none font-semibold flex items-center justify-center gap-2`}
                                     >
-                                        + {section.type}
+                                        + {texts.add}
                                     </button>
 
                                     <div
@@ -216,7 +215,7 @@ const MonthPage = () => {
                                     >
                                         <div className="flex justify-between items-end mb-4 border-b pb-2 border-black/5">
                                             <h3 className={`text-lg font-bold ${styles.heading} select-none`}>
-                                                {styles.title}
+                                                {texts.title}
                                             </h3>
                                             <p className={`font-semibold ${styles.total} select-none`}>
                                                 {formatAmount(section.total)}
@@ -225,7 +224,7 @@ const MonthPage = () => {
 
                                         {section.type === 'expense' && (
                                             <label className="flex items-center justify-end gap-2 mb-3 text-sm text-gray-600 cursor-pointer select-none">
-                                                Hide investments
+                                                {t.month.hideInvestments}
                                                 <input
                                                     type="checkbox"
                                                     checked={hideInvestments}
@@ -261,7 +260,7 @@ const MonthPage = () => {
                                                                 {transaction.kind.type === 'expense' &&
                                                                     transaction.kind.category && (
                                                                         <span
-                                                                            className={`text-xs px-2 py-0.5 rounded-full mt-1 capitalize select-none font-medium ${
+                                                                            className={`text-xs px-2 py-0.5 rounded-full mt-1 select-none font-medium ${
                                                                                 transaction.kind.category === 'need'
                                                                                     ? 'bg-blue-100 text-blue-700'
                                                                                     : transaction.kind.category ===
@@ -270,7 +269,11 @@ const MonthPage = () => {
                                                                                       : 'bg-green-100 text-green-700'
                                                                             }`}
                                                                         >
-                                                                            {transaction.kind.category}
+                                                                            {
+                                                                                t.transaction.categories[
+                                                                                    transaction.kind.category
+                                                                                ]
+                                                                            }
                                                                         </span>
                                                                     )}
                                                             </div>
@@ -286,7 +289,7 @@ const MonthPage = () => {
                                                                     })
                                                                 }
                                                                 className="text-gray-400 hover:text-blue-600 transition cursor-pointer p-1"
-                                                                aria-label="Edit"
+                                                                aria-label={t.month.edit}
                                                             >
                                                                 <Pencil size={16} />
                                                             </button>
@@ -295,7 +298,7 @@ const MonthPage = () => {
                                                                     setModal({ status: 'delete', transaction })
                                                                 }
                                                                 className="text-gray-400 hover:text-red-600 transition cursor-pointer p-1"
-                                                                aria-label="Delete"
+                                                                aria-label={t.month.delete}
                                                             >
                                                                 <Trash2 size={16} />
                                                             </button>
@@ -304,7 +307,7 @@ const MonthPage = () => {
                                                 ))
                                             ) : (
                                                 <p className="text-gray-400 text-sm text-center italic py-4 select-none">
-                                                    No {section.type} for this month.
+                                                    {texts.empty}
                                                 </p>
                                             )}
                                         </div>
@@ -345,11 +348,7 @@ const MonthPage = () => {
                         <CircleCheck size={18} className="text-green-600 shrink-0" />
                         <div>
                             <p className="text-gray-800">
-                                {toast.action === 'added'
-                                    ? 'Added'
-                                    : toast.action === 'updated'
-                                      ? 'Updated'
-                                      : 'Deleted'}{' '}
+                                {t.month.toast[toast.action]}{' '}
                                 <span className="font-medium">{toast.transaction.name}</span>
                             </p>
                             <p className="text-gray-500">
@@ -361,12 +360,12 @@ const MonthPage = () => {
                                     {toast.transaction.kind.type === 'income' ? '+' : '-'}{' '}
                                     {formatAmount(toast.transaction.amount)}
                                 </span>{' '}
-                                on {formatCalendarDate(toast.transaction.date)}
+                                {t.month.toast.date(formatCalendarDate(toast.transaction.date))}
                                 {/* Same badge as in the list, so the category can be checked without looking for the
                                     transaction there */}
                                 {toast.transaction.kind.type === 'expense' && toast.transaction.kind.category && (
                                     <span
-                                        className={`ml-2 text-xs px-2 py-0.5 rounded-full capitalize font-medium ${
+                                        className={`ml-2 text-xs px-2 py-0.5 rounded-full font-medium ${
                                             toast.transaction.kind.category === 'need'
                                                 ? 'bg-blue-100 text-blue-700'
                                                 : toast.transaction.kind.category === 'want'
@@ -374,7 +373,7 @@ const MonthPage = () => {
                                                   : 'bg-green-100 text-green-700'
                                         }`}
                                     >
-                                        {toast.transaction.kind.category}
+                                        {t.transaction.categories[toast.transaction.kind.category]}
                                     </span>
                                 )}
                             </p>
@@ -383,7 +382,7 @@ const MonthPage = () => {
                             type="button"
                             onClick={() => setToast(null)}
                             className="text-gray-400 hover:text-gray-600 transition cursor-pointer shrink-0"
-                            aria-label="Dismiss"
+                            aria-label={t.common.close}
                         >
                             <X size={16} />
                         </button>
