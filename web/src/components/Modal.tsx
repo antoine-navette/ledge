@@ -1,4 +1,5 @@
 import { useEffect, ReactNode } from 'react';
+import { useLocale } from '../hooks/useLocale.ts';
 
 interface ModalProps {
     onClose: () => void;
@@ -7,6 +8,8 @@ interface ModalProps {
 }
 
 const Modal = ({ onClose, title, children }: ModalProps) => {
+    const { t } = useLocale();
+
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
             if (e.key === 'Escape') onClose();
@@ -30,12 +33,12 @@ const Modal = ({ onClose, title, children }: ModalProps) => {
                 <button
                     onClick={onClose}
                     className="absolute top-3 right-3 text-gray-400 hover:text-gray-800 cursor-pointer transition"
-                    aria-label="Close modal"
+                    aria-label={t.common.close}
                 >
                     ✕
                 </button>
 
-                <h2 className="text-xl font-bold mb-6 text-gray-800 capitalize">{title}</h2>
+                <h2 className="text-xl font-bold mb-6 text-gray-800">{title}</h2>
 
                 {children}
             </div>

@@ -4,9 +4,13 @@ import { AuthContext } from '../contexts/AuthContext.ts';
 import { me } from '../services/user.ts';
 import { onUnauthorized } from '../config/http.ts';
 import ErrorPage from '../pages/ErrorPage.tsx';
+import { useLocale } from '../hooks/useLocale.ts';
 
 // Children are only rendered once the session is known, so the rest of the app never deals with loading or errors
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
+    // Before the session is known, so in the browser's locale
+    const { t } = useLocale();
+
     // UNAUTHORIZED only means there is no session, so it is a success with no user: any other code says nothing about
     // the session (network, server, rate limit) and must not be mistaken for being logged out
     const [state, setState] = useState<
@@ -36,7 +40,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     useEffect(() => onUnauthorized(() => setUser(null)), [setUser]);
 
     if (state.status === 'loading') {
-        return <div className="flex flex-col flex-1 items-center justify-center p-4">Loading...</div>;
+        return <div className="flex flex-col flex-1 items-center justify-center p-4">{t.common.loading}</div>;
     }
 
     if (state.status === 'error') {

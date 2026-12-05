@@ -3,26 +3,20 @@ import { requestEmailVerification } from '../services/email-verification.ts';
 import { updatePreferences } from '../services/user.ts';
 import { useAuth } from '../contexts/AuthContext.ts';
 import type { User } from '../entities/User.ts';
-import { ERROR_MESSAGES, type ErrorCode } from '../constants/errors.ts';
+import type { ErrorCode } from '../services/types/ErrorCode.ts';
 import { useLocale } from '../hooks/useLocale.ts';
 
-// Records, so that a new locale or currency without a label fails the build. Each locale is written in its own
-// language, so that it can be found whatever the current one
+// A Record, so that a new locale without a label fails the build. Each locale is written in its own language rather than
+// translated, so that it can be found whatever the current one
 const LOCALE_LABELS: Record<User['preferences']['locale'], string> = {
     'fr-FR': 'Français (France)',
     'en-GB': 'English (UK)',
     'en-US': 'English (US)',
 };
-const CURRENCY_LABELS: Record<User['preferences']['currency'], string> = {
-    EUR: 'Euro (€)',
-    USD: 'US dollar ($)',
-    GBP: 'Pound sterling (£)',
-    CHF: 'Swiss franc (CHF)',
-};
 
 const ProfilePage = () => {
     const auth = useAuth();
-    const { formatDate } = useLocale();
+    const { t, formatDate } = useLocale();
 
     // Two independent actions, each with its own state
     const [verificationState, setVerificationState] = useState<
@@ -73,27 +67,27 @@ const ProfilePage = () => {
 
     return (
         <div className="flex flex-col flex-1 items-center p-4">
-            <h1 className="text-3xl font-bold mb-6 text-gray-800 select-none">Profile</h1>
+            <h1 className="text-3xl font-bold mb-6 text-gray-800 select-none">{t.profile.title}</h1>
 
             <div className="w-full max-w-xl space-y-6">
                 <section className="bg-white shadow-md rounded-lg p-6">
-                    <h2 className="text-xl font-semibold text-gray-800 mb-4 select-none">Account</h2>
+                    <h2 className="text-xl font-semibold text-gray-800 mb-4 select-none">{t.profile.account}</h2>
 
                     <dl className="space-y-3 text-sm">
                         <div className="flex justify-between gap-4">
-                            <dt className="text-gray-500 select-none">Email</dt>
+                            <dt className="text-gray-500 select-none">{t.common.email}</dt>
                             <dd className="text-gray-800 font-medium break-all text-right">{auth.user.email}</dd>
                         </div>
                         <div className="flex justify-between gap-4">
-                            <dt className="text-gray-500 select-none">Email verified</dt>
+                            <dt className="text-gray-500 select-none">{t.profile.emailVerified}</dt>
                             <dd
                                 className={`font-medium ${auth.user.isEmailVerified ? 'text-green-700' : 'text-orange-600'}`}
                             >
-                                {auth.user.isEmailVerified ? 'Yes' : 'Not yet'}
+                                {auth.user.isEmailVerified ? t.profile.yes : t.profile.notYet}
                             </dd>
                         </div>
                         <div className="flex justify-between gap-4">
-                            <dt className="text-gray-500 select-none">Member since</dt>
+                            <dt className="text-gray-500 select-none">{t.profile.memberSince}</dt>
                             <dd className="text-gray-800 font-medium">{formatDate(auth.user.createdAt)}</dd>
                         </div>
                     </dl>
@@ -105,23 +99,25 @@ const ProfilePage = () => {
                                 onClick={handleRequestVerification}
                                 disabled={verificationState.status === 'loading'}
                             >
-                                {verificationState.status === 'loading' ? 'Sending...' : 'Request email verification'}
+                                {verificationState.status === 'loading'
+                                    ? t.profile.sending
+                                    : t.profile.requestVerification}
                             </button>
 
                             {verificationState.status === 'success' && (
-                                <div className="mt-4 text-green-600">Email sent successfully!</div>
+                                <div className="mt-4 text-green-600">{t.profile.verificationSent}</div>
                             )}
 
                             {verificationState.status === 'error' && (
-                                <div className="mt-4 text-red-600">{ERROR_MESSAGES[verificationState.code]}</div>
+                                <div className="mt-4 text-red-600">{t.errors.messages[verificationState.code]}</div>
                             )}
                         </div>
                     )}
                 </section>
 
                 <section className="bg-white shadow-md rounded-lg p-6">
-                    <h2 className="text-xl font-semibold text-gray-800 mb-1 select-none">Preferences</h2>
-                    <p className="text-sm text-gray-500 mb-4">Saved to your account, on all your devices.</p>
+                    <h2 className="text-xl font-semibold text-gray-800 mb-1 select-none">{t.profile.preferences}</h2>
+                    <p className="text-sm text-gray-500 mb-4">{t.profile.preferencesHint}</p>
 
                     <form onSubmit={handleSubmitPreferences} className="space-y-4">
                         <div>
@@ -129,7 +125,7 @@ const ProfilePage = () => {
                                 htmlFor="locale"
                                 className="block text-sm font-medium mb-1 text-gray-700 cursor-pointer select-none"
                             >
-                                Language and format
+                                {t.profile.locale}
                             </label>
                             <select
                                 id="locale"
@@ -152,7 +148,7 @@ const ProfilePage = () => {
                                 htmlFor="currency"
                                 className="block text-sm font-medium mb-1 text-gray-700 cursor-pointer select-none"
                             >
-                                Currency
+                                {t.profile.currency}
                             </label>
                             <select
                                 id="currency"
@@ -165,25 +161,23 @@ const ProfilePage = () => {
                                 }
                                 className="w-full border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors border-gray-300 cursor-pointer"
                             >
-                                {Object.entries(CURRENCY_LABELS).map(([currency, label]) => (
+                                {Object.entries(t.profile.currencies).map(([currency, label]) => (
                                     <option key={currency} value={currency}>
                                         {label}
                                     </option>
                                 ))}
                             </select>
-                            <p className="mt-1 text-xs text-gray-500">
-                                Only changes the symbol shown: amounts are not converted.
-                            </p>
+                            <p className="mt-1 text-xs text-gray-500">{t.profile.currencyHint}</p>
                         </div>
 
                         {preferencesState.status === 'error' && (
                             <div className="p-3 rounded bg-red-50 text-red-600 text-sm text-center font-medium border border-red-100">
-                                {ERROR_MESSAGES[preferencesState.code]}
+                                {t.errors.messages[preferencesState.code]}
                             </div>
                         )}
 
                         {preferencesState.status === 'success' && isPreferencesUnchanged && (
-                            <div className="text-sm text-green-600">Preferences saved.</div>
+                            <div className="text-sm text-green-600">{t.profile.preferencesSaved}</div>
                         )}
 
                         <button
@@ -191,7 +185,7 @@ const ProfilePage = () => {
                             disabled={preferencesState.status === 'loading' || isPreferencesUnchanged}
                             className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                            {preferencesState.status === 'loading' ? 'Saving...' : 'Save'}
+                            {preferencesState.status === 'loading' ? t.common.saving : t.profile.save}
                         </button>
                     </form>
                 </section>

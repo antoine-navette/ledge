@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom';
-import { ERROR_MESSAGES, ERROR_TITLES, type ErrorCode } from '../constants/errors.ts';
+import type { ErrorCode } from '../services/types/ErrorCode.ts';
+import { useLocale } from '../hooks/useLocale.ts';
 
 type Props = {
     code: ErrorCode;
@@ -12,6 +13,7 @@ const RETRYABLE_CODES: ErrorCode[] = ['NETWORK_ERROR', 'INTERNAL_SERVER_ERROR', 
 
 const ErrorPage = ({ code, hideBack = false }: Props) => {
     const navigate = useNavigate();
+    const { t } = useLocale();
 
     const handleBack = () => {
         // React Router stores its position in the browser's history entry: a positive index means a previous page
@@ -33,8 +35,8 @@ const ErrorPage = ({ code, hideBack = false }: Props) => {
 
     return (
         <div className="flex flex-col flex-1 items-center justify-center p-4 gap-4">
-            <h1 className="text-2xl font-bold text-gray-800">{ERROR_TITLES[code] ?? 'Something went wrong'}</h1>
-            <p className="text-gray-600">{ERROR_MESSAGES[code]}</p>
+            <h1 className="text-2xl font-bold text-gray-800">{t.errors.titles[code] ?? t.errors.defaultTitle}</h1>
+            <p className="text-gray-600">{t.errors.messages[code]}</p>
 
             <div className="flex gap-3">
                 {!hideBack && (
@@ -43,7 +45,7 @@ const ErrorPage = ({ code, hideBack = false }: Props) => {
                         onClick={handleBack}
                         className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition cursor-pointer"
                     >
-                        Back
+                        {t.common.back}
                     </button>
                 )}
 
@@ -53,7 +55,7 @@ const ErrorPage = ({ code, hideBack = false }: Props) => {
                         onClick={() => window.location.reload()}
                         className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition cursor-pointer"
                     >
-                        Retry
+                        {t.common.retry}
                     </button>
                 )}
             </div>

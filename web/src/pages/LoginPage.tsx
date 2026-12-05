@@ -2,10 +2,12 @@ import { FormEvent, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { login } from '../services/auth.ts';
 import { useAuth } from '../contexts/AuthContext.ts';
-import { ERROR_MESSAGES, type ErrorCode } from '../constants/errors.ts';
+import type { ErrorCode } from '../services/types/ErrorCode.ts';
+import { useLocale } from '../hooks/useLocale.ts';
 
 const LoginPage = () => {
     const auth = useAuth();
+    const { t } = useLocale();
 
     const [state, setState] = useState<
         { status: 'idle' } | { status: 'loading' } | { status: 'error'; code: ErrorCode }
@@ -30,7 +32,7 @@ const LoginPage = () => {
     return (
         <div className="flex items-center justify-center min-h-screen bg-gray-100 px-4">
             <div className="bg-white p-8 rounded shadow-md w-full max-w-md">
-                <h2 className="text-2xl font-bold mb-6 text-center text-gray-800">Login</h2>
+                <h2 className="text-2xl font-bold mb-6 text-center text-gray-800">{t.login.title}</h2>
 
                 <form onSubmit={handleSubmit} className="space-y-6">
                     <div>
@@ -38,7 +40,7 @@ const LoginPage = () => {
                             htmlFor="email"
                             className="block text-sm font-medium text-gray-700 mb-1 cursor-pointer select-none"
                         >
-                            Email
+                            {t.common.email}
                         </label>
                         <input
                             type="email"
@@ -55,7 +57,7 @@ const LoginPage = () => {
                             htmlFor="password"
                             className="block text-sm font-medium text-gray-700 mb-1 cursor-pointer select-none"
                         >
-                            Password
+                            {t.common.password}
                         </label>
                         <input
                             type="password"
@@ -69,7 +71,7 @@ const LoginPage = () => {
 
                     {state.status === 'error' && (
                         <div className="p-3 rounded bg-red-50 text-red-600 text-sm text-center font-medium border border-red-100">
-                            {ERROR_MESSAGES[state.code]}
+                            {t.errors.messages[state.code]}
                         </div>
                     )}
 
@@ -79,14 +81,14 @@ const LoginPage = () => {
                         className={`w-full text-white font-semibold py-2 px-4 rounded transition duration-200
                             ${state.status === 'loading' ? 'bg-blue-400 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-700 cursor-pointer'}`}
                     >
-                        {state.status === 'loading' ? 'Logging in...' : 'Login'}
+                        {state.status === 'loading' ? t.login.submitting : t.login.submit}
                     </button>
                 </form>
 
                 <div className="mt-6 text-center text-sm text-gray-600">
-                    Don't have an account?{' '}
+                    {t.login.noAccount}{' '}
                     <Link to="/register" className="text-blue-600 hover:underline font-medium">
-                        Register
+                        {t.login.register}
                     </Link>
                 </div>
             </div>

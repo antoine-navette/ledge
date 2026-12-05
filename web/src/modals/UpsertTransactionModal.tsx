@@ -2,7 +2,7 @@ import { useState, FormEvent } from 'react';
 import { createTransaction, updateTransaction } from '../services/transaction.ts';
 import type { Transaction } from '../entities/Transaction';
 import Modal from '../components/Modal.tsx';
-import { ERROR_MESSAGES, type ErrorCode } from '../constants/errors.ts';
+import type { ErrorCode } from '../services/types/ErrorCode.ts';
 import { useLocale } from '../hooks/useLocale.ts';
 
 interface Props {
@@ -15,7 +15,7 @@ interface Props {
 }
 
 const UpsertTransactionModal = ({ onClose, transaction, type, year, month, onUpsert }: Props) => {
-    const { currencySymbol, decimalSeparator } = useLocale();
+    const { t, currencySymbol, decimalSeparator } = useLocale();
 
     const [state, setState] = useState<
         { status: 'idle' } | { status: 'loading' } | { status: 'error'; code: ErrorCode }
@@ -61,14 +61,17 @@ const UpsertTransactionModal = ({ onClose, transaction, type, year, month, onUps
     };
 
     return (
-        <Modal onClose={onClose} title={transaction ? `Edit ${type}` : `Add ${type}`}>
+        <Modal
+            onClose={onClose}
+            title={transaction ? t.transaction.types[type].editTitle : t.transaction.types[type].addTitle}
+        >
             <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
                     <label
                         className="block text-sm font-medium mb-1 text-gray-700 cursor-pointer select-none"
                         htmlFor="day"
                     >
-                        Day
+                        {t.upsertTransaction.day}
                     </label>
                     <select
                         id="day"
@@ -78,7 +81,7 @@ const UpsertTransactionModal = ({ onClose, transaction, type, year, month, onUps
                         required
                     >
                         <option value="" disabled>
-                            Select a day
+                            {t.upsertTransaction.selectDay}
                         </option>
                         {days.map((day) => (
                             <option key={day} value={day}>
@@ -93,7 +96,7 @@ const UpsertTransactionModal = ({ onClose, transaction, type, year, month, onUps
                         className="block text-sm font-medium mb-1 text-gray-700 cursor-pointer select-none"
                         htmlFor="name"
                     >
-                        Name
+                        {t.upsertTransaction.name}
                     </label>
                     <input
                         id="name"
@@ -114,7 +117,7 @@ const UpsertTransactionModal = ({ onClose, transaction, type, year, month, onUps
                         className="block text-sm font-medium mb-1 text-gray-700 cursor-pointer select-none"
                         htmlFor="amount"
                     >
-                        Amount ({currencySymbol})
+                        {t.upsertTransaction.amount(currencySymbol)}
                     </label>
                     <input
                         id="amount"
@@ -140,7 +143,9 @@ const UpsertTransactionModal = ({ onClose, transaction, type, year, month, onUps
 
                 {type === 'expense' && (
                     <div>
-                        <label className="block text-sm font-medium mb-2 text-gray-700 select-none">Category</label>
+                        <label className="block text-sm font-medium mb-2 text-gray-700 select-none">
+                            {t.upsertTransaction.category}
+                        </label>
                         <div className="flex gap-2 flex-wrap">
                             <button
                                 key="need"
@@ -155,7 +160,7 @@ const UpsertTransactionModal = ({ onClose, transaction, type, year, month, onUps
                                             ${form.category === 'need' ? 'opacity-100 ring-2 ring-offset-1 ring-gray-300' : 'opacity-40 hover:opacity-70'}
                                         `}
                             >
-                                Need
+                                {t.transaction.categories.need}
                             </button>
                             <button
                                 key="want"
@@ -170,7 +175,7 @@ const UpsertTransactionModal = ({ onClose, transaction, type, year, month, onUps
                                             ${form.category === 'want' ? 'opacity-100 ring-2 ring-offset-1 ring-gray-300' : 'opacity-40 hover:opacity-70'}
                                         `}
                             >
-                                Want
+                                {t.transaction.categories.want}
                             </button>
                             <button
                                 key="investment"
@@ -185,7 +190,7 @@ const UpsertTransactionModal = ({ onClose, transaction, type, year, month, onUps
                                             ${form.category === 'investment' ? 'opacity-100 ring-2 ring-offset-1 ring-gray-300' : 'opacity-40 hover:opacity-70'}
                                         `}
                             >
-                                Investment
+                                {t.transaction.categories.investment}
                             </button>
                         </div>
                     </div>
@@ -193,7 +198,7 @@ const UpsertTransactionModal = ({ onClose, transaction, type, year, month, onUps
 
                 {state.status === 'error' && (
                     <div className="p-3 rounded bg-red-50 text-red-600 text-sm text-center border border-red-100">
-                        {ERROR_MESSAGES[state.code]}
+                        {t.errors.messages[state.code]}
                     </div>
                 )}
 
@@ -203,7 +208,11 @@ const UpsertTransactionModal = ({ onClose, transaction, type, year, month, onUps
                     className={`w-full text-white font-semibold px-4 py-2 rounded text-sm disabled:opacity-50 cursor-pointer transition select-none bg-blue-600 hover:bg-blue-700
                         `}
                 >
-                    {state.status === 'loading' ? 'Saving...' : transaction ? 'Update' : 'Add'}
+                    {state.status === 'loading'
+                        ? t.common.saving
+                        : transaction
+                          ? t.upsertTransaction.update
+                          : t.upsertTransaction.add}
                 </button>
             </form>
         </Modal>
