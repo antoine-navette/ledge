@@ -104,16 +104,15 @@ Relevé en faisant le tour du front. Chaque décision prise ici va aussi dans `w
 
 ## Infra
 
-- **Ajouter `--no-audit` au `npm install` des deux `Dockerfile.dev`** : après un `docker compose down`, le conteneur
-  repart sans cache npm, et l'audit retélécharge les fiches de chaque paquet vulnérable, ce qui retarde le démarrage
-  d'environ 30 secondes (un Ctrl+C garde le conteneur, donc le cache). Le nombre de vulnérabilités n'apparaîtra plus au
-  démarrage, d'où l'entrée suivante.
-- **Activer les alertes Dependabot** dans les réglages du repo (peut-être déjà actives sur un repo public), pour être
-  prévenu des vulnérabilités ailleurs que dans les logs du démarrage, que personne ne lit.
-- **Relancer `npm audit fix`** (sans `--force`) sur l'API et le web quand les correctifs des outils de dev seront
-  disponibles : `vitest` et `minimatch` (via `typescript-eslint`). Ne concerne pas l'image de prod (`--omit=dev`).
-- **Passer `mongodb` en v7** : corrige CVE-2026-126837 (connexion `mongodb+srv://`) et CVE-2026-126835 (authentification
-  OIDC), qui ne nous concernent pas aujourd'hui. Montée de version majeure du driver, à faire à part.
+- **Passer `mongodb` en v7** : seule la v7 corrige quatre CVE du driver, dont trois ne nous concernent pas :
+  CVE-2026-126837 (URL `mongodb+srv://`), CVE-2026-126835 (authentification OIDC) et CVE-2026-129929 (authentification
+  SASL PLAIN). CVE-2026-129930 nous concerne en théorie : une `MONGO_URL` mal formée met son mot de passe dans le message
+  d'erreur, que le démarrage journalise jusqu'à Better Stack. Il faudrait une erreur de configuration au déploiement, et
+  seul nous lisons ces logs. Corrigées en 7.9.1. Montée de version majeure du driver, à faire à part.
+- **Approuver les scripts d'installation de `bcrypt` et `esbuild`** (`npm install-scripts approve`, côté API et web) :
+  npm 11 prévient qu'ils ne sont pas couverts par `allowScripts`, mais les exécute encore. S'il finit par les bloquer
+  par défaut, `bcrypt` ne compilera plus son module natif. Les approuver explicitement protège aussi d'un script ajouté
+  par une dépendance compromise.
 - **Sauvegardes de Mongo** :
   - Les copier hors du serveur, chiffrées (par exemple une étape `rclone` à la fin de `backup/backup.sh`) : elles ne
     protègent aujourd'hui que d'une erreur ou d'une migration ratée, pas d'une panne du serveur ni de son disque.
@@ -150,3 +149,7 @@ De simples détails, notés pour ne pas les redécouvrir, sans action prévue.
   adresses de test qui rebondissent) entame la réputation du domaine de la prod. Pour les séparer, ajouter
   `staging.ledge.ovh` comme domaine dans Resend, avec ses propres enregistrements DNS, puis passer `EMAIL_FROM` à
   `no-reply@staging.ledge.ovh` dans le `.env` de la staging. Aucun changement de code.
+- **Le démarrage en développement ralentit avec les vulnérabilités.** Après un `docker compose down`, le conteneur
+  repart sans cache npm, et l'audit du `npm install` retélécharge les fiches de chaque paquet vulnérable : environ 30
+  secondes avec une vingtaine de vulnérabilités, une demi-seconde avec aucune. `--no-audit` est écarté exprès : cette
+  lenteur sert d'alerte qu'il y a des dépendances à corriger.
