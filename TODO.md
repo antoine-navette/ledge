@@ -104,8 +104,6 @@ Relevé en faisant le tour du front. Chaque décision prise ici va aussi dans `w
 
 ## Infra
 
-- **Activer les alertes Dependabot** dans les réglages du repo (peut-être déjà actives sur un repo public), pour être
-  prévenu des vulnérabilités ailleurs que dans les logs du démarrage, que personne ne lit.
 - **Passer `mongodb` en v7** : seule la v7 corrige quatre CVE du driver, dont trois ne nous concernent pas :
   CVE-2026-126837 (URL `mongodb+srv://`), CVE-2026-126835 (authentification OIDC) et CVE-2026-129929 (authentification
   SASL PLAIN). CVE-2026-129930 nous concerne en théorie : une `MONGO_URL` mal formée met son mot de passe dans le message
