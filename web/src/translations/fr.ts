@@ -24,6 +24,17 @@ export const fr: Translations = {
         hasAccount: 'Déjà un compte\u00a0?',
         login: 'Se connecter',
     },
+    navigation: {
+        home: 'Accueil',
+        profile: 'Profil',
+        logout: 'Se déconnecter',
+        loggingOut: 'Déconnexion...',
+    },
+    dateNavigator: {
+        previous: 'Précédent',
+        today: "Aujourd'hui",
+        next: 'Suivant',
+    },
     errors: {
         messages: {
             NETWORK_ERROR: 'Impossible de joindre le serveur. Vérifiez votre connexion internet.',

@@ -57,6 +57,17 @@ export const en = {
         hasAccount: 'Already have an account?',
         login: 'Login',
     },
+    navigation: {
+        home: 'Home',
+        profile: 'Profile',
+        logout: 'Logout',
+        loggingOut: 'Logging out...',
+    },
+    dateNavigator: {
+        previous: 'Previous',
+        today: 'Today',
+        next: 'Next',
+    },
     errors: {
         messages: errorMessages,
         titles: errorTitles,

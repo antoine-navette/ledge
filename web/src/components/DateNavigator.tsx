@@ -1,3 +1,5 @@
+import { useLocale } from '../hooks/useLocale.ts';
+
 interface Props {
     label: string;
     onPrev: () => void;
@@ -9,13 +11,15 @@ interface Props {
 }
 
 const DateNavigator = ({ label, onPrev, onToday, onNext, isPrevDisabled, isTodayDisabled, isNextDisabled }: Props) => {
+    const { t } = useLocale();
+
     return (
         <div className="flex items-center gap-6 mb-8">
             <button
                 onClick={onPrev}
                 disabled={isPrevDisabled}
                 className="text-2xl px-2 text-gray-600 hover:text-gray-900 cursor-pointer select-none transition disabled:opacity-30 disabled:cursor-default disabled:hover:text-gray-600"
-                aria-label="Previous"
+                aria-label={t.dateNavigator.previous}
             >
                 ←
             </button>
@@ -33,7 +37,7 @@ const DateNavigator = ({ label, onPrev, onToday, onNext, isPrevDisabled, isToday
                                 : 'text-blue-600 hover:text-blue-800 cursor-pointer hover:underline'
                         }`}
                 >
-                    Today
+                    {t.dateNavigator.today}
                 </button>
             </div>
 
@@ -41,7 +45,7 @@ const DateNavigator = ({ label, onPrev, onToday, onNext, isPrevDisabled, isToday
                 onClick={onNext}
                 disabled={isNextDisabled}
                 className="text-2xl px-2 text-gray-600 hover:text-gray-900 cursor-pointer select-none transition disabled:opacity-30 disabled:cursor-default disabled:hover:text-gray-600"
-                aria-label="Next"
+                aria-label={t.dateNavigator.next}
             >
                 →
             </button>
