@@ -1,4 +1,4 @@
-import type { components } from '../../types.gen.ts';
+import type { components } from '../../../types.gen.ts';
 
 type Schemas = components['schemas'];
 

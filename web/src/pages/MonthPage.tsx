@@ -7,7 +7,7 @@ import DeleteTransactionModal from '../modals/DeleteTransactionModal.tsx';
 import { getUserTransactions } from '../services/transaction.ts';
 import type { Transaction } from '../entities/Transaction';
 import ErrorPage from './ErrorPage.tsx';
-import type { ErrorCode } from '../constants/errors.ts';
+import type { ErrorCode } from '../services/types/ErrorCode.ts';
 import { useLocale } from '../hooks/useLocale.ts';
 
 const MonthPage = () => {

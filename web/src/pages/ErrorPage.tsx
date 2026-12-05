@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import type { ErrorCode } from '../constants/errors.ts';
+import type { ErrorCode } from '../services/types/ErrorCode.ts';
 import { useLocale } from '../hooks/useLocale.ts';
 
 type Props = {

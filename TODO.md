@@ -102,11 +102,6 @@ Relevé en faisant le tour du front. Chaque décision prise ici va aussi dans `w
   - dans `MonthPage`, le tableau des sections mélange des styles fixes et des valeurs calculées (transactions,
     totaux) : séparer les deux.
 
-- **Sortir `ErrorCode` de `constants/`** : ce n'est plus une constante, seulement un type. Il doit rester centralisé,
-  dans un sous-dossier dont le nom reste à trancher (`services/types/errors.ts` par exemple), au moment de mettre à
-  jour les conventions web à la fin de la branche des traductions. Elles parlent encore de `ERROR_MESSAGES` dans
-  `constants/`.
-
 ## Infra
 
 - **Ajouter `--no-audit` au `npm install` des deux `Dockerfile.dev`** : après un `docker compose down`, le conteneur

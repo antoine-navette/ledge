@@ -1,4 +1,4 @@
-import type { ErrorCode } from '../constants/errors.ts';
+import type { ErrorCode } from '../services/types/ErrorCode.ts';
 import type { User } from '../entities/User.ts';
 import type { Transaction } from '../entities/Transaction.ts';
 

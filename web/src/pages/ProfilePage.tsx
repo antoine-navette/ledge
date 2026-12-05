@@ -3,7 +3,7 @@ import { requestEmailVerification } from '../services/email-verification.ts';
 import { updatePreferences } from '../services/user.ts';
 import { useAuth } from '../contexts/AuthContext.ts';
 import type { User } from '../entities/User.ts';
-import type { ErrorCode } from '../constants/errors.ts';
+import type { ErrorCode } from '../services/types/ErrorCode.ts';
 import { useLocale } from '../hooks/useLocale.ts';
 
 // A Record, so that a new locale without a label fails the build. Each locale is written in its own language rather than

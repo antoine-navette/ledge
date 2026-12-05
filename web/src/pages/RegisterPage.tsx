@@ -2,7 +2,7 @@ import { FormEvent, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { register } from '../services/auth.ts';
 import { useAuth } from '../contexts/AuthContext.ts';
-import type { ErrorCode } from '../constants/errors.ts';
+import type { ErrorCode } from '../services/types/ErrorCode.ts';
 import { useLocale } from '../hooks/useLocale.ts';
 
 const RegisterPage = () => {
