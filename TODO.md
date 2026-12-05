@@ -104,14 +104,8 @@ Relevé en faisant le tour du front. Chaque décision prise ici va aussi dans `w
 
 ## Infra
 
-- **Ajouter `--no-audit` au `npm install` des deux `Dockerfile.dev`** : après un `docker compose down`, le conteneur
-  repart sans cache npm, et l'audit retélécharge les fiches de chaque paquet vulnérable, ce qui retarde le démarrage
-  d'environ 30 secondes (un Ctrl+C garde le conteneur, donc le cache). Le nombre de vulnérabilités n'apparaîtra plus au
-  démarrage, d'où l'entrée suivante.
 - **Activer les alertes Dependabot** dans les réglages du repo (peut-être déjà actives sur un repo public), pour être
   prévenu des vulnérabilités ailleurs que dans les logs du démarrage, que personne ne lit.
-- **Relancer `npm audit fix`** (sans `--force`) sur l'API et le web quand les correctifs des outils de dev seront
-  disponibles : `vitest` et `minimatch` (via `typescript-eslint`). Ne concerne pas l'image de prod (`--omit=dev`).
 - **Passer `mongodb` en v7** : corrige CVE-2026-126837 (connexion `mongodb+srv://`) et CVE-2026-126835 (authentification
   OIDC), qui ne nous concernent pas aujourd'hui. Montée de version majeure du driver, à faire à part.
 - **Sauvegardes de Mongo** :
