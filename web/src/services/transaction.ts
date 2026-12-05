@@ -28,14 +28,6 @@ export const getUserTransactions = async (year: number, month: number) => {
     return [response.data.map(TransactionMapper.toEntity), null] as const;
 };
 
-export const getTransaction = async (id: Transaction['id']) => {
-    const response = await http.GET('/transactions/{id}', { params: { path: { id } } }).catch(() => null);
-    if (!response) return [null, 'NETWORK_ERROR'] as const;
-    if (response.error) return [null, response.error.code] as const;
-
-    return [TransactionMapper.toEntity(response.data), null] as const;
-};
-
 export const updateTransaction = async (
     id: Transaction['id'],
     name: string,
