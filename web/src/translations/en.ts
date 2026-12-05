@@ -1,4 +1,5 @@
 import type { ErrorCode } from '../constants/errors.ts';
+import type { User } from '../entities/User.ts';
 
 // A Record over every code, so that a new API code without a message fails the build
 const errorMessages: Record<ErrorCode, string> = {
@@ -33,6 +34,14 @@ const errorTitles: Partial<Record<ErrorCode, string>> = {
     FORBIDDEN: 'Access denied',
 };
 
+// A Record over every currency too, so that a new one without a label fails the build
+const currencyLabels: Record<User['preferences']['currency'], string> = {
+    EUR: 'Euro (€)',
+    USD: 'US dollar ($)',
+    GBP: 'Pound sterling (£)',
+    CHF: 'Swiss franc (CHF)',
+};
+
 // The reference language: its shape is the type every other language must follow, so that a missing text fails the
 // build. Grouped by screen, with what comes back everywhere in common
 export const en = {
@@ -42,6 +51,7 @@ export const en = {
         retry: 'Retry',
         email: 'Email',
         password: 'Password',
+        saving: 'Saving...',
     },
     login: {
         title: 'Login',
@@ -67,6 +77,25 @@ export const en = {
         previous: 'Previous',
         today: 'Today',
         next: 'Next',
+    },
+    profile: {
+        title: 'Profile',
+        account: 'Account',
+        emailVerified: 'Email verified',
+        yes: 'Yes',
+        notYet: 'Not yet',
+        memberSince: 'Member since',
+        requestVerification: 'Request email verification',
+        sending: 'Sending...',
+        verificationSent: 'Email sent successfully!',
+        preferences: 'Preferences',
+        preferencesHint: 'Saved to your account, on all your devices.',
+        locale: 'Language and format',
+        currency: 'Currency',
+        currencyHint: 'Only changes the symbol shown: amounts are not converted.',
+        currencies: currencyLabels,
+        preferencesSaved: 'Preferences saved.',
+        save: 'Save',
     },
     errors: {
         messages: errorMessages,

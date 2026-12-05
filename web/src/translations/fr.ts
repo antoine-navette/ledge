@@ -9,6 +9,7 @@ export const fr: Translations = {
         retry: 'Réessayer',
         email: 'Email',
         password: 'Mot de passe',
+        saving: 'Enregistrement...',
     },
     login: {
         title: 'Connexion',
@@ -34,6 +35,30 @@ export const fr: Translations = {
         previous: 'Précédent',
         today: "Aujourd'hui",
         next: 'Suivant',
+    },
+    profile: {
+        title: 'Profil',
+        account: 'Compte',
+        emailVerified: 'Email vérifié',
+        yes: 'Oui',
+        notYet: 'Pas encore',
+        memberSince: 'Membre depuis',
+        requestVerification: "Recevoir l'email de vérification",
+        sending: 'Envoi...',
+        verificationSent: 'Email envoyé\u00a0!',
+        preferences: 'Préférences',
+        preferencesHint: 'Enregistrées sur votre compte, sur tous vos appareils.',
+        locale: 'Langue et format',
+        currency: 'Devise',
+        currencyHint: 'Change seulement le symbole affiché\u00a0: les montants ne sont pas convertis.',
+        currencies: {
+            EUR: 'Euro (€)',
+            USD: 'Dollar américain ($)',
+            GBP: 'Livre sterling (£)',
+            CHF: 'Franc suisse (CHF)',
+        },
+        preferencesSaved: 'Préférences enregistrées.',
+        save: 'Enregistrer',
     },
     errors: {
         messages: {
