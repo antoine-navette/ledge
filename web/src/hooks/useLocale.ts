@@ -40,6 +40,8 @@ export const useLocale = () => {
         currencyDisplay: 'narrowSymbol',
     });
 
+    const capitalize = (text: string) => text.charAt(0).toLocaleUpperCase(locale) + text.slice(1);
+
     return {
         locale,
         // The texts of the locale's language: t.errors.messages[code], t.common.back...
@@ -56,6 +58,20 @@ export const useLocale = () => {
         formatCalendarDate: (date: CalendarDate) =>
             new Intl.DateTimeFormat(locale, { timeZone: 'UTC' }).format(
                 new Date(Date.UTC(date.year, date.month - 1, date.day)),
+            ),
+        // month from 1 to 12, like in the routes and CalendarDate. Capitalized, since it is shown on its own as a heading:
+        // French writes its month names in lowercase within a sentence (décembre 2026)
+        formatMonth: (year: number, month: number) =>
+            capitalize(
+                new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
+                    new Date(Date.UTC(year, month - 1)),
+                ),
+            ),
+        formatMonthName: (month: number) =>
+            capitalize(
+                new Intl.DateTimeFormat(locale, { month: 'long', timeZone: 'UTC' }).format(
+                    new Date(Date.UTC(2000, month - 1)),
+                ),
             ),
     };
 };

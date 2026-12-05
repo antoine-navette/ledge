@@ -1,10 +1,12 @@
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import DateNavigator from '../components/DateNavigator';
 import ErrorPage from './ErrorPage.tsx';
+import { useLocale } from '../hooks/useLocale.ts';
 
 const HomePage = () => {
     const navigate = useNavigate();
     const params = useParams();
+    const { formatMonthName } = useLocale();
 
     const year = Number(params.year);
 
@@ -45,7 +47,7 @@ const HomePage = () => {
                                 aria-disabled="true"
                                 className="rounded-lg p-6 w-full h-24 flex items-center justify-center text-center font-medium shadow-sm select-none border bg-gray-50 border-gray-200 text-gray-400"
                             >
-                                {monthString}/{year}
+                                {formatMonthName(month)}
                             </div>
                         );
                     }
@@ -63,7 +65,7 @@ const HomePage = () => {
                                         : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-900'
                                 }`}
                             >
-                                {monthString}/{year}
+                                {formatMonthName(month)}
                             </div>
                         </Link>
                     );

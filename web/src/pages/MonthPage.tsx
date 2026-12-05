@@ -12,7 +12,7 @@ import { useLocale } from '../hooks/useLocale.ts';
 
 const MonthPage = () => {
     const navigate = useNavigate();
-    const { t, formatAmount, formatCalendarDate } = useLocale();
+    const { t, formatAmount, formatCalendarDate, formatMonth } = useLocale();
     const params = useParams();
 
     const year = Number(params.year);
@@ -140,7 +140,7 @@ const MonthPage = () => {
             <h1 className="text-3xl font-bold mb-6 text-gray-800 select-none">Ledge</h1>
 
             <DateNavigator
-                label={`${String(month).padStart(2, '0')}/${year}`}
+                label={formatMonth(year, month)}
                 onPrev={goToPreviousMonth}
                 onToday={() => navigate(`/${currentYear}/${String(currentMonth).padStart(2, '0')}`)}
                 onNext={goToNextMonth}
