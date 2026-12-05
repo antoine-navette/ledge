@@ -1042,7 +1042,8 @@ export interface components {
         } | {
             /** @constant */
             type: "expense";
-            category: ("need" | "want" | "investment") | null;
+            /** @enum {string} */
+            category: "need" | "want" | "investment";
         };
         CalendarDate: {
             year: number;
@@ -1143,7 +1144,8 @@ export interface components {
         } | {
             /** @constant */
             type: "expense";
-            category: ("need" | "want" | "investment") | null;
+            /** @enum {string} */
+            category: "need" | "want" | "investment";
         };
         CalendarDateOutput: {
             year: number;

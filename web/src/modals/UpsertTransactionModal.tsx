@@ -5,6 +5,16 @@ import Modal from '../components/Modal.tsx';
 import type { ErrorCode } from '../services/types/ErrorCode.ts';
 import { useLocale } from '../hooks/useLocale.ts';
 
+type Category = Extract<Transaction['kind'], { type: 'expense' }>['category'];
+
+// A Record, so that a new category without a color fails the build. Full class names, so that Tailwind finds them. The
+// same colors as the badges of the list
+const CATEGORY_COLORS: Record<Category, string> = {
+    need: 'bg-blue-500',
+    want: 'bg-red-500',
+    investment: 'bg-green-500',
+};
+
 interface Props {
     onClose: () => void;
     transaction: Transaction | null;
@@ -32,12 +42,22 @@ const UpsertTransactionModal = ({ onClose, transaction, type, year, month, onUps
         name: transaction ? transaction.name : '',
         // With 2 decimals like in the list, and the locale's decimal separator, as the user could type it
         amount: transaction ? (transaction.amount / 100).toFixed(2).replace('.', decimalSeparator) : '',
+        // null only until one is chosen: an expense can't be sent without it
         category: transaction && transaction.kind.type === 'expense' ? transaction.kind.category : null,
         day: transaction ? String(transaction.date.day) : '',
     });
 
     const handleSubmit = async (e: FormEvent) => {
         e.preventDefault();
+
+        // Can't happen: the browser requires a category before submitting
+        const kind =
+            type === 'income'
+                ? ({ type } as const)
+                : form.category
+                  ? ({ type, category: form.category } as const)
+                  : null;
+        if (!kind) return;
 
         setState({ status: 'loading' });
 
@@ -47,7 +67,6 @@ const UpsertTransactionModal = ({ onClose, transaction, type, year, month, onUps
         // Typed in units, with at most 2 decimals after a dot or a comma. Rounded since the product is computed in binary:
         // 542.42 * 100 gives 54241.99999999999
         const amount = Math.round(Number(form.amount.replace(',', '.')) * 100);
-        const kind = type === 'income' ? { type } : { type, category: form.category };
         const [upserted, code] = transaction
             ? await updateTransaction(transaction.id, name, amount, kind, date)
             : await createTransaction(name, amount, kind, date);
@@ -142,58 +161,37 @@ const UpsertTransactionModal = ({ onClose, transaction, type, year, month, onUps
                 </div>
 
                 {type === 'expense' && (
-                    <div>
-                        <label className="block text-sm font-medium mb-2 text-gray-700 select-none">
+                    // Radio buttons, styled as pills of the category's color: one choice, required, which the browser
+                    // validates like the other fields, and the arrow keys move through
+                    <fieldset>
+                        <legend className="block text-sm font-medium mb-2 text-gray-700 select-none">
                             {t.upsertTransaction.category}
-                        </label>
+                        </legend>
                         <div className="flex gap-2 flex-wrap">
-                            <button
-                                key="need"
-                                type="button"
-                                onClick={() =>
-                                    setForm((prev) => ({
-                                        ...prev,
-                                        category: prev.category === 'need' ? null : ('need' as const),
-                                    }))
-                                }
-                                className={`px-3 py-1 rounded-full text-white text-sm cursor-pointer transition select-none bg-blue-500
-                                            ${form.category === 'need' ? 'opacity-100 ring-2 ring-offset-1 ring-gray-300' : 'opacity-40 hover:opacity-70'}
-                                        `}
-                            >
-                                {t.transaction.categories.need}
-                            </button>
-                            <button
-                                key="want"
-                                type="button"
-                                onClick={() =>
-                                    setForm((prev) => ({
-                                        ...prev,
-                                        category: prev.category === 'want' ? null : ('want' as const),
-                                    }))
-                                }
-                                className={`px-3 py-1 rounded-full text-white text-sm cursor-pointer transition select-none bg-red-500
-                                            ${form.category === 'want' ? 'opacity-100 ring-2 ring-offset-1 ring-gray-300' : 'opacity-40 hover:opacity-70'}
-                                        `}
-                            >
-                                {t.transaction.categories.want}
-                            </button>
-                            <button
-                                key="investment"
-                                type="button"
-                                onClick={() =>
-                                    setForm((prev) => ({
-                                        ...prev,
-                                        category: prev.category === 'investment' ? null : ('investment' as const),
-                                    }))
-                                }
-                                className={`px-3 py-1 rounded-full text-white text-sm cursor-pointer transition select-none bg-green-500
-                                            ${form.category === 'investment' ? 'opacity-100 ring-2 ring-offset-1 ring-gray-300' : 'opacity-40 hover:opacity-70'}
-                                        `}
-                            >
-                                {t.transaction.categories.investment}
-                            </button>
+                            {(Object.keys(CATEGORY_COLORS) as Category[]).map((category) => (
+                                <label key={category} className="relative">
+                                    {/* Transparent rather than hidden: a hidden field can't take the focus, so the
+                                        browser would refuse to submit without showing why. A dot at the bottom of the
+                                        pill, which the browser's message points to, so that it shows below the pills
+                                        rather than over them */}
+                                    <input
+                                        type="radio"
+                                        name="category"
+                                        value={category}
+                                        checked={form.category === category}
+                                        onChange={() => setForm((prev) => ({ ...prev, category }))}
+                                        required
+                                        className="peer absolute bottom-0 size-px opacity-0 pointer-events-none"
+                                    />
+                                    <span
+                                        className={`block px-3 py-1 rounded-full text-white text-sm cursor-pointer transition select-none ${CATEGORY_COLORS[category]} opacity-40 hover:opacity-70 peer-checked:opacity-100 peer-checked:hover:opacity-100 peer-checked:ring-2 peer-checked:ring-offset-1 peer-checked:ring-gray-300 peer-focus-visible:ring-2 peer-focus-visible:ring-offset-1 peer-focus-visible:ring-blue-500`}
+                                    >
+                                        {t.transaction.categories[category]}
+                                    </span>
+                                </label>
+                            ))}
                         </div>
-                    </div>
+                    </fieldset>
                 )}
 
                 {state.status === 'error' && (
@@ -205,7 +203,7 @@ const UpsertTransactionModal = ({ onClose, transaction, type, year, month, onUps
                 <button
                     type="submit"
                     disabled={state.status === 'loading'}
-                    className={`w-full text-white font-semibold px-4 py-2 rounded text-sm disabled:opacity-50 cursor-pointer transition select-none bg-blue-600 hover:bg-blue-700
+                    className={`w-full text-white font-semibold px-4 py-2 rounded text-sm disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition select-none bg-blue-600 hover:bg-blue-700
                         `}
                 >
                     {state.status === 'loading'

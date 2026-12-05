@@ -257,25 +257,23 @@ const MonthPage = () => {
                                                                     {styles.sign} {formatAmount(transaction.amount)}
                                                                 </p>
 
-                                                                {transaction.kind.type === 'expense' &&
-                                                                    transaction.kind.category && (
-                                                                        <span
-                                                                            className={`text-xs px-2 py-0.5 rounded-full mt-1 select-none font-medium ${
-                                                                                transaction.kind.category === 'need'
-                                                                                    ? 'bg-blue-100 text-blue-700'
-                                                                                    : transaction.kind.category ===
-                                                                                        'want'
-                                                                                      ? 'bg-red-100 text-red-700'
-                                                                                      : 'bg-green-100 text-green-700'
-                                                                            }`}
-                                                                        >
-                                                                            {
-                                                                                t.transaction.categories[
-                                                                                    transaction.kind.category
-                                                                                ]
-                                                                            }
-                                                                        </span>
-                                                                    )}
+                                                                {transaction.kind.type === 'expense' && (
+                                                                    <span
+                                                                        className={`text-xs px-2 py-0.5 rounded-full mt-1 select-none font-medium ${
+                                                                            transaction.kind.category === 'need'
+                                                                                ? 'bg-blue-100 text-blue-700'
+                                                                                : transaction.kind.category === 'want'
+                                                                                  ? 'bg-red-100 text-red-700'
+                                                                                  : 'bg-green-100 text-green-700'
+                                                                        }`}
+                                                                    >
+                                                                        {
+                                                                            t.transaction.categories[
+                                                                                transaction.kind.category
+                                                                            ]
+                                                                        }
+                                                                    </span>
+                                                                )}
                                                             </div>
                                                         </div>
 
@@ -363,7 +361,7 @@ const MonthPage = () => {
                                 {t.month.toast.date(formatCalendarDate(toast.transaction.date))}
                                 {/* Same badge as in the list, so the category can be checked without looking for the
                                     transaction there */}
-                                {toast.transaction.kind.type === 'expense' && toast.transaction.kind.category && (
+                                {toast.transaction.kind.type === 'expense' && (
                                     <span
                                         className={`ml-2 text-xs px-2 py-0.5 rounded-full font-medium ${
                                             toast.transaction.kind.category === 'need'

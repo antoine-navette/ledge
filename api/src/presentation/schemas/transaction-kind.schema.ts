@@ -5,6 +5,6 @@ import z from 'zod';
 export const transactionKindSchema = z
     .discriminatedUnion('type', [
         z.object({ type: z.literal('income') }),
-        z.object({ type: z.literal('expense'), category: z.enum(['need', 'want', 'investment']).nullable() }),
+        z.object({ type: z.literal('expense'), category: z.enum(['need', 'want', 'investment']) }),
     ])
     .meta({ id: 'TransactionKind' });

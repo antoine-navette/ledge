@@ -7,10 +7,7 @@ export type Transaction = Readonly<{
     // In cents, as the API stores it: only converted when typed and when displayed
     amount: number;
     // Income or expense, with what only applies to each: an income has no category
-    kind:
-        | { readonly type: 'income' }
-        // The category is optional only for the expenses entered before categories existed
-        | { readonly type: 'expense'; readonly category: 'need' | 'want' | 'investment' | null };
+    kind: { readonly type: 'income' } | { readonly type: 'expense'; readonly category: 'need' | 'want' | 'investment' };
     date: CalendarDate;
     createdAt: Date;
     updatedAt: Date;

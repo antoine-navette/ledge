@@ -54,18 +54,11 @@
                                 "const": "expense"
                             },
                             "category": {
-                                "anyOf": [
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "need",
-                                            "want",
-                                            "investment"
-                                        ]
-                                    },
-                                    {
-                                        "type": "null"
-                                    }
+                                "type": "string",
+                                "enum": [
+                                    "need",
+                                    "want",
+                                    "investment"
                                 ]
                             }
                         },
@@ -429,18 +422,11 @@
                                 "const": "expense"
                             },
                             "category": {
-                                "anyOf": [
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "need",
-                                            "want",
-                                            "investment"
-                                        ]
-                                    },
-                                    {
-                                        "type": "null"
-                                    }
+                                "type": "string",
+                                "enum": [
+                                    "need",
+                                    "want",
+                                    "investment"
                                 ]
                             }
                         },
