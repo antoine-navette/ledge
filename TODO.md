@@ -82,6 +82,47 @@ Dans cet ordre, une étape par branche ou par commit :
   - Écrire les mois en toutes lettres (« décembre 2026 », « December 2026 ») au lieu de `12/2026`, dans la navigation
     et les cartes de la page d'accueil, via `Intl.DateTimeFormat` avec la locale.
 
+## Web : organisation du code
+
+Relevé en faisant le tour du front. Chaque décision prise ici va aussi dans `web-conventions`.
+
+- **Ne déconnecter qu'en cas de succès du logout** (un bug, à faire en premier) : `AppLayout` remet aujourd'hui `user`
+  à `null` quel que soit le résultat. Or le cookie est `HttpOnly`, donc seul le serveur peut terminer la session : si
+  le logout échoue (réseau, 429, 500), la session existe toujours, la page de connexion s'affiche quand même, et un
+  simple rechargement reconnecte la personne. Sur un ordinateur partagé, elle se croit déconnectée. `UNAUTHORIZED`
+  compte comme un succès (déjà déconnecté). Tout autre code laisse connecté et s'affiche, sans doute dans un toast.
+- **Un helper typé pour les services, à la place de la lecture d'`UNAUTHORIZED` dans le middleware** de
+  `config/http.ts`. Ce middleware clone le body, le lit en `unknown` et le vérifie à la main, faute de types. Un helper
+  par lequel passent tous les services (dans `services/helpers/` par exemple) ferait le `.catch(() => null)`, renverrait
+  `NETWORK_ERROR`, et appellerait le callback de déconnexion sur `response.error.code === 'UNAUTHORIZED'`, typé par le
+  schéma. Il supprime au passage les deux lignes répétées dans chaque fonction de service. Le contrôle du `content-type`
+  reste dans le middleware : c'est du transport, il protège de toute réponse qui ne vient pas de l'API. À étudier :
+  retirer `UNAUTHORIZED` des codes que reçoivent les pages, puisque le provider s'en charge déjà, sauf là où il a un
+  sens (`me()` au démarrage, le logout). Change `api-access.md` dans les conventions.
+- **`CalendarDate` devient un value object, dans `value-objects/`** : contrairement aux entités, qui viennent toujours
+  de l'API, il est aussi créé par le front. Il gagne de petites fonctions pures à côté de son type pour tout ce qui
+  manipule des dates de calendrier et qui est aujourd'hui éparpillé dans les pages : valider les paramètres
+  `/:year/:month` d'une route, construire le chemin d'un mois (le `padStart` est répété une dizaine de fois), passer au
+  mois précédent ou suivant, calculer le dernier jour sélectionnable dans la modale d'upsert. La date construite dans
+  cette modale est typée `CalendarDate` dès sa création, au lieu d'un objet anonyme vérifié seulement à l'appel du
+  service. Le plus flou des chantiers : concevoir l'API de ces fonctions avant de coder.
+- **Une règle pour les constantes**, à préciser :
+  - une donnée fixe indexée par un type du domaine devient un `Record` en haut du fichier (une nouvelle valeur du type
+    casse le build tant qu'elle n'y est pas) ;
+  - une petite valeur utilisée une seule fois reste inline ;
+  - ce qui dépend du rendu est calculé dans le rendu.
+
+  À appliquer à deux endroits :
+  - dans la modale d'upsert, les trois boutons de catégorie copiés-collés deviennent un `.map` sur un `Record`
+    catégorie → couleur ;
+  - dans `MonthPage`, le tableau des sections mélange des styles fixes et des valeurs calculées (transactions,
+    totaux) : séparer les deux.
+
+- **Sortir `ErrorCode` de `constants/`** : ce n'est plus une constante, seulement un type. Il doit rester centralisé,
+  dans un sous-dossier dont le nom reste à trancher (`services/types/errors.ts` par exemple), au moment de mettre à
+  jour les conventions web à la fin de la branche des traductions. Elles parlent encore de `ERROR_MESSAGES` dans
+  `constants/`.
+
 ## Infra
 
 - **Ajouter `--no-audit` au `npm install` des deux `Dockerfile.dev`** : après un `docker compose down`, le conteneur
