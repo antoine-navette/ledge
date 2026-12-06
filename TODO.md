@@ -55,16 +55,13 @@ Dans cet ordre, une étape par branche ou par commit :
 - **Surligner la transaction ajoutée ou modifiée** une seconde ou deux, avec un fond qui s'estompe : la liste est
   triée par montant, donc une petite dépense ajoutée atterrit souvent hors de l'écran. Complète le toast, qui confirme
   l'action sans montrer où est la transaction.
+- **Une vraie fenêtre pour l'échec du logout**, à la place de l'`alert()` du navigateur : c'est une erreur, pas une
+  simple confirmation comme les toasts, mais l'`alert()` ne suit pas le style de l'application.
 
 ## Web : organisation du code
 
 Relevé en faisant le tour du front. Chaque décision prise ici va aussi dans `web-conventions`.
 
-- **Ne déconnecter qu'en cas de succès du logout** (un bug, à faire en premier) : `AppLayout` remet aujourd'hui `user`
-  à `null` quel que soit le résultat. Or le cookie est `HttpOnly`, donc seul le serveur peut terminer la session : si
-  le logout échoue (réseau, 429, 500), la session existe toujours, la page de connexion s'affiche quand même, et un
-  simple rechargement reconnecte la personne. Sur un ordinateur partagé, elle se croit déconnectée. `UNAUTHORIZED`
-  compte comme un succès (déjà déconnecté). Tout autre code laisse connecté et s'affiche, sans doute dans un toast.
 - **`CalendarDate` devient un value object, dans `value-objects/`** : contrairement aux entités, qui viennent toujours
   de l'API, il est aussi créé par le front. Il gagne de petites fonctions pures à côté de son type pour tout ce qui
   manipule des dates de calendrier et qui est aujourd'hui éparpillé dans les pages : valider les paramètres

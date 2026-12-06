@@ -102,6 +102,7 @@ export const en = {
         profile: 'Profile',
         logout: 'Logout',
         loggingOut: 'Logging out...',
+        logoutFailed: (error: string) => `Logout failed, you are still signed in. ${error}`,
     },
     dateNavigator: {
         previous: 'Previous',
