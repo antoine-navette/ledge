@@ -7,7 +7,7 @@ export type MongoTransactionDocument = {
     name: string;
     amount: number;
     // A subdocument, replaced as a whole on each save: an income that was an expense loses its category with it
-    kind: { type: 'income' } | { type: 'expense'; category: 'need' | 'want' | 'investment' | null };
+    kind: { type: 'income' } | { type: 'expense'; category: 'need' | 'want' | 'investment' };
     date: MongoCalendarDateDocument;
     createdAt: Date;
     updatedAt: Date;

@@ -20,7 +20,6 @@ import { VerifyEmailUseCase } from './application/email-verification/verify-emai
 import { MongoTransactionRepository } from './infrastructure/mongo/repositories/mongo.transaction.repository.js';
 import { CreateTransactionUseCase } from './application/transaction/create-transaction.use-case.js';
 import { GetUserTransactionsUseCase } from './application/transaction/get-user-transactions.use-case.js';
-import { GetTransactionUseCase } from './application/transaction/get-transaction.use-case.js';
 import { UpdateTransactionUseCase } from './application/transaction/update-transaction.use-case.js';
 import { DeleteTransactionUseCase } from './application/transaction/delete-transaction.use-case.js';
 import { UpdatePreferencesUseCase } from './application/user/update-preferences.use-case.js';
@@ -79,7 +78,6 @@ try {
     const verifyEmailUseCase = new VerifyEmailUseCase(userRepository, tokenHasher);
     const createTransactionUseCase = new CreateTransactionUseCase(transactionRepository, idGenerator);
     const getUserTransactionsUseCase = new GetUserTransactionsUseCase(transactionRepository);
-    const getTransactionUseCase = new GetTransactionUseCase(transactionRepository);
     const updateTransactionUseCase = new UpdateTransactionUseCase(transactionRepository);
     const deleteTransactionUseCase = new DeleteTransactionUseCase(transactionRepository);
     const updatePreferencesUseCase = new UpdatePreferencesUseCase(userRepository);
@@ -94,7 +92,6 @@ try {
         verifyEmailUseCase,
         createTransactionUseCase,
         getUserTransactionsUseCase,
-        getTransactionUseCase,
         updateTransactionUseCase,
         deleteTransactionUseCase,
         updatePreferencesUseCase,

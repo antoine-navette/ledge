@@ -46,11 +46,6 @@ Dans cet ordre, une étape par branche ou par commit :
   migration) : un utilisateur de test et quelques mois de transactions variées (revenus, dépenses de chaque catégorie,
   plusieurs « Courses » le même mois). Passe par les entités, donc les données respectent les règles, et refuse de
   tourner hors développement. Avec une option pour vider ce qu'il a créé.
-- **Supprimer la route `GET /transactions/:id`**, son use case et le service `getTransaction` du front : le front ne
-  s'en sert pas, la modale d'édition se remplit avec la transaction déjà chargée dans la liste.
-- **Rendre la catégorie obligatoire pour une dépense** : le `null` ne sert qu'aux dépenses saisies avant l'arrivée des
-  catégories. Il faut d'abord classer ces anciennes dépenses en prod (à la main, ou une catégorie par défaut), puis une
-  migration vérifie qu'il n'en reste plus. À faire à part, pour ne pas tout mélanger.
 
 ## Web
 
@@ -60,8 +55,6 @@ Dans cet ordre, une étape par branche ou par commit :
 - **Surligner la transaction ajoutée ou modifiée** une seconde ou deux, avec un fond qui s'estompe : la liste est
   triée par montant, donc une petite dépense ajoutée atterrit souvent hors de l'écran. Complète le toast, qui confirme
   l'action sans montrer où est la transaction.
-- **Désactiver le bouton de la modale d'édition d'une transaction tant que rien n'a changé**, comme celui des
-  préférences dans le profil : un clic sur « Update » sans modification ne ferait qu'une requête inutile.
 - **Ne plus bloquer la sélection du texte** : presque tous les textes ont `select-none`, si bien qu'on ne peut copier
   ni un montant ni un nom. Le garder sur les éléments interactifs (boutons, cartes des mois, navigation, cases à
   cocher), où un double-clic ou un appui long surlignerait du texte par accident, et le retirer du contenu.

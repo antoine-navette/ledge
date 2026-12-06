@@ -19,7 +19,6 @@ import type { RequestEmailVerificationUseCase } from '../application/email-verif
 import type { VerifyEmailUseCase } from '../application/email-verification/verify-email.use-case.js';
 import type { CreateTransactionUseCase } from '../application/transaction/create-transaction.use-case.js';
 import type { GetUserTransactionsUseCase } from '../application/transaction/get-user-transactions.use-case.js';
-import type { GetTransactionUseCase } from '../application/transaction/get-transaction.use-case.js';
 import type { UpdateTransactionUseCase } from '../application/transaction/update-transaction.use-case.js';
 import type { DeleteTransactionUseCase } from '../application/transaction/delete-transaction.use-case.js';
 import type { UpdatePreferencesUseCase } from '../application/user/update-preferences.use-case.js';
@@ -35,7 +34,6 @@ import { requestEmailVerificationRoute } from './routes/email-verification/reque
 import { verifyEmailRoute } from './routes/email-verification/verify-email.route.js';
 import { createTransactionRoute } from './routes/transaction/create-transaction.route.js';
 import { getUserTransactionsRoute } from './routes/transaction/get-user-transactions.route.js';
-import { getTransactionRoute } from './routes/transaction/get-transaction.route.js';
 import { updateTransactionRoute } from './routes/transaction/update-transaction.route.js';
 import { deleteTransactionRoute } from './routes/transaction/delete-transaction.route.js';
 import type { RouteNotFoundSchema } from './schemas/route-not-found.schema.js';
@@ -66,7 +64,6 @@ export const createApp = (
     verifyEmailUseCase: VerifyEmailUseCase,
     createTransactionUseCase: CreateTransactionUseCase,
     getUserTransactionsUseCase: GetUserTransactionsUseCase,
-    getTransactionUseCase: GetTransactionUseCase,
     updateTransactionUseCase: UpdateTransactionUseCase,
     deleteTransactionUseCase: DeleteTransactionUseCase,
     updatePreferencesUseCase: UpdatePreferencesUseCase,
@@ -152,7 +149,6 @@ export const createApp = (
     app.register(verifyEmailRoute, { verifyEmailUseCase });
     app.register(createTransactionRoute, { createTransactionUseCase, authenticateUseCase });
     app.register(getUserTransactionsRoute, { getUserTransactionsUseCase, authenticateUseCase });
-    app.register(getTransactionRoute, { getTransactionUseCase, authenticateUseCase });
     app.register(updateTransactionRoute, { updateTransactionUseCase, authenticateUseCase });
     app.register(deleteTransactionRoute, { deleteTransactionUseCase, authenticateUseCase });
 

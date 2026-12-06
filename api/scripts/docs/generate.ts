@@ -10,7 +10,6 @@ import type { RequestEmailVerificationUseCase } from '../../src/application/emai
 import type { VerifyEmailUseCase } from '../../src/application/email-verification/verify-email.use-case.js';
 import type { CreateTransactionUseCase } from '../../src/application/transaction/create-transaction.use-case.js';
 import type { GetUserTransactionsUseCase } from '../../src/application/transaction/get-user-transactions.use-case.js';
-import type { GetTransactionUseCase } from '../../src/application/transaction/get-transaction.use-case.js';
 import type { UpdateTransactionUseCase } from '../../src/application/transaction/update-transaction.use-case.js';
 import type { DeleteTransactionUseCase } from '../../src/application/transaction/delete-transaction.use-case.js';
 import type { UpdatePreferencesUseCase } from '../../src/application/user/update-preferences.use-case.js';
@@ -41,7 +40,6 @@ const generate = async () => {
             {} as VerifyEmailUseCase,
             {} as CreateTransactionUseCase,
             {} as GetUserTransactionsUseCase,
-            {} as GetTransactionUseCase,
             {} as UpdateTransactionUseCase,
             {} as DeleteTransactionUseCase,
             {} as UpdatePreferencesUseCase,

@@ -18,8 +18,7 @@ export class Transaction {
         // for it. Always set and replaced as a whole, so the type and the category can never disagree
         public readonly kind:
             | { readonly type: 'income' }
-            // The category is optional only for the expenses entered before categories existed
-            | { readonly type: 'expense'; readonly category: 'need' | 'want' | 'investment' | null },
+            | { readonly type: 'expense'; readonly category: 'need' | 'want' | 'investment' },
         public readonly date: CalendarDate,
         public readonly createdAt: Date,
         public readonly updatedAt: Date,
