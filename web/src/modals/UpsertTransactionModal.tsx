@@ -47,6 +47,23 @@ const UpsertTransactionModal = ({ onClose, transaction, type, year, month, onUps
         day: transaction ? String(transaction.date.day) : '',
     });
 
+    // What would be sent, derived on each render: compared to the transaction below, then sent as is
+    // The API refuses surrounding spaces, which mobile keyboards often add after the last word
+    const name = form.name.trim();
+    // Typed in units, with at most 2 decimals after a dot or a comma. Rounded since the product is computed in binary:
+    // 542.42 * 100 gives 54241.99999999999
+    const amount = Math.round(Number(form.amount.replace(',', '.')) * 100);
+    const day = Number(form.day);
+
+    // Only when editing, like the preferences of the profile: a request without any change would be useless. Compared on
+    // what would be sent rather than on what is typed, so that 1,23 instead of 1.23 or a space after the name is no change
+    const isUnchanged =
+        transaction !== null &&
+        name === transaction.name &&
+        amount === transaction.amount &&
+        day === transaction.date.day &&
+        (transaction.kind.type === 'income' || form.category === transaction.kind.category);
+
     const handleSubmit = async (e: FormEvent) => {
         e.preventDefault();
 
@@ -61,12 +78,7 @@ const UpsertTransactionModal = ({ onClose, transaction, type, year, month, onUps
 
         setState({ status: 'loading' });
 
-        const date = { year, month, day: Number(form.day) };
-        // The API refuses surrounding spaces, which mobile keyboards often add after the last word
-        const name = form.name.trim();
-        // Typed in units, with at most 2 decimals after a dot or a comma. Rounded since the product is computed in binary:
-        // 542.42 * 100 gives 54241.99999999999
-        const amount = Math.round(Number(form.amount.replace(',', '.')) * 100);
+        const date = { year, month, day };
         const [upserted, code] = transaction
             ? await updateTransaction(transaction.id, name, amount, kind, date)
             : await createTransaction(name, amount, kind, date);
@@ -202,7 +214,7 @@ const UpsertTransactionModal = ({ onClose, transaction, type, year, month, onUps
 
                 <button
                     type="submit"
-                    disabled={state.status === 'loading'}
+                    disabled={state.status === 'loading' || isUnchanged}
                     className={`w-full text-white font-semibold px-4 py-2 rounded text-sm disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition select-none bg-blue-600 hover:bg-blue-700
                         `}
                 >

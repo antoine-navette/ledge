@@ -55,8 +55,6 @@ Dans cet ordre, une étape par branche ou par commit :
 - **Surligner la transaction ajoutée ou modifiée** une seconde ou deux, avec un fond qui s'estompe : la liste est
   triée par montant, donc une petite dépense ajoutée atterrit souvent hors de l'écran. Complète le toast, qui confirme
   l'action sans montrer où est la transaction.
-- **Désactiver le bouton de la modale d'édition d'une transaction tant que rien n'a changé**, comme celui des
-  préférences dans le profil : un clic sur « Update » sans modification ne ferait qu'une requête inutile.
 - **Ne plus bloquer la sélection du texte** : presque tous les textes ont `select-none`, si bien qu'on ne peut copier
   ni un montant ni un nom. Le garder sur les éléments interactifs (boutons, cartes des mois, navigation, cases à
   cocher), où un double-clic ou un appui long surlignerait du texte par accident, et le retirer du contenu.
