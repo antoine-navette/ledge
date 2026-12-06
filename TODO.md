@@ -65,14 +65,6 @@ Relevé en faisant le tour du front. Chaque décision prise ici va aussi dans `w
   le logout échoue (réseau, 429, 500), la session existe toujours, la page de connexion s'affiche quand même, et un
   simple rechargement reconnecte la personne. Sur un ordinateur partagé, elle se croit déconnectée. `UNAUTHORIZED`
   compte comme un succès (déjà déconnecté). Tout autre code laisse connecté et s'affiche, sans doute dans un toast.
-- **Un helper typé pour les services, à la place de la lecture d'`UNAUTHORIZED` dans le middleware** de
-  `config/http.ts`. Ce middleware clone le body, le lit en `unknown` et le vérifie à la main, faute de types. Un helper
-  par lequel passent tous les services (dans `services/helpers/` par exemple) ferait le `.catch(() => null)`, renverrait
-  `NETWORK_ERROR`, et appellerait le callback de déconnexion sur `response.error.code === 'UNAUTHORIZED'`, typé par le
-  schéma. Il supprime au passage les deux lignes répétées dans chaque fonction de service. Le contrôle du `content-type`
-  reste dans le middleware : c'est du transport, il protège de toute réponse qui ne vient pas de l'API. À étudier :
-  retirer `UNAUTHORIZED` des codes que reçoivent les pages, puisque le provider s'en charge déjà, sauf là où il a un
-  sens (`me()` au démarrage, le logout). Change `api-access.md` dans les conventions.
 - **`CalendarDate` devient un value object, dans `value-objects/`** : contrairement aux entités, qui viennent toujours
   de l'API, il est aussi créé par le front. Il gagne de petites fonctions pures à côté de son type pour tout ce qui
   manipule des dates de calendrier et qui est aujourd'hui éparpillé dans les pages : valider les paramètres
