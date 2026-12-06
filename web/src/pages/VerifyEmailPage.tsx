@@ -34,7 +34,7 @@ export default function VerifyEmailPage() {
                         <p className="mb-4">{t.verifyEmail.instructions}</p>
                         <button
                             onClick={handleClick}
-                            className="w-full bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-600 cursor-pointer"
+                            className="w-full bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-600 cursor-pointer select-none"
                             disabled={state.status === 'loading'}
                         >
                             {state.status === 'loading' ? t.verifyEmail.submitting : t.verifyEmail.submit}

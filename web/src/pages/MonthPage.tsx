@@ -137,7 +137,7 @@ const MonthPage = () => {
 
     return (
         <div className="flex flex-col flex-1 items-center p-4">
-            <h1 className="text-3xl font-bold mb-6 text-gray-800 select-none">Ledge</h1>
+            <h1 className="text-3xl font-bold mb-6 text-gray-800">Ledge</h1>
 
             <DateNavigator
                 label={formatMonth(year, month)}
@@ -149,16 +149,16 @@ const MonthPage = () => {
                 isNextDisabled={year === currentYear && month === currentMonth}
             />
 
-            {state.status === 'loading' && <p className="text-gray-500 select-none">{t.common.loading}</p>}
+            {state.status === 'loading' && <p className="text-gray-500">{t.common.loading}</p>}
 
-            {state.status === 'error' && <p className="text-red-600 select-none">{t.errors.messages[state.code]}</p>}
+            {state.status === 'error' && <p className="text-red-600">{t.errors.messages[state.code]}</p>}
 
             {state.status === 'success' && (
                 <>
                     <div className="w-full max-w-5xl bg-white shadow-md rounded-lg p-4 mb-6 text-center">
-                        <h3 className="text-xl font-semibold text-gray-800 select-none">{t.month.totalBalance}</h3>
+                        <h3 className="text-xl font-semibold text-gray-800">{t.month.totalBalance}</h3>
                         <p
-                            className={`text-2xl font-bold select-none ${total > 0 ? 'text-green-900' : total < 0 ? 'text-red-900' : 'text-black'}`}
+                            className={`text-2xl font-bold ${total > 0 ? 'text-green-900' : total < 0 ? 'text-red-900' : 'text-black'}`}
                         >
                             {formatAmount(total)}
                         </p>
@@ -214,10 +214,8 @@ const MonthPage = () => {
                                         className={`${styles.background} rounded-lg p-4 shadow-md flex flex-col transition-all`}
                                     >
                                         <div className="flex justify-between items-end mb-4 border-b pb-2 border-black/5">
-                                            <h3 className={`text-lg font-bold ${styles.heading} select-none`}>
-                                                {texts.title}
-                                            </h3>
-                                            <p className={`font-semibold ${styles.total} select-none`}>
+                                            <h3 className={`text-lg font-bold ${styles.heading}`}>{texts.title}</h3>
+                                            <p className={`font-semibold ${styles.total}`}>
                                                 {formatAmount(section.total)}
                                             </p>
                                         </div>
@@ -243,23 +241,23 @@ const MonthPage = () => {
                                                     >
                                                         <div className="flex justify-between items-start">
                                                             <div>
-                                                                <h4 className="text-gray-800 font-medium select-none">
+                                                                <h4 className="text-gray-800 font-medium">
                                                                     {transaction.name}
                                                                 </h4>
 
-                                                                <p className="text-gray-400 text-xs mt-0.5 select-none">
+                                                                <p className="text-gray-400 text-xs mt-0.5">
                                                                     {formatCalendarDate(transaction.date)}
                                                                 </p>
                                                             </div>
 
                                                             <div className="flex flex-col items-end">
-                                                                <p className={`font-bold ${styles.value} select-none`}>
+                                                                <p className={`font-bold ${styles.value}`}>
                                                                     {styles.sign} {formatAmount(transaction.amount)}
                                                                 </p>
 
                                                                 {transaction.kind.type === 'expense' && (
                                                                     <span
-                                                                        className={`text-xs px-2 py-0.5 rounded-full mt-1 select-none font-medium ${
+                                                                        className={`text-xs px-2 py-0.5 rounded-full mt-1 font-medium ${
                                                                             transaction.kind.category === 'need'
                                                                                 ? 'bg-blue-100 text-blue-700'
                                                                                 : transaction.kind.category === 'want'
@@ -304,7 +302,7 @@ const MonthPage = () => {
                                                     </div>
                                                 ))
                                             ) : (
-                                                <p className="text-gray-400 text-sm text-center italic py-4 select-none">
+                                                <p className="text-gray-400 text-sm text-center italic py-4">
                                                     {texts.empty}
                                                 </p>
                                             )}
@@ -341,7 +339,7 @@ const MonthPage = () => {
                 {toast && (
                     <div
                         key={toast.id}
-                        className="flex items-start gap-3 bg-white border border-gray-200 rounded-lg shadow-lg px-4 py-3 text-sm select-none pointer-events-auto"
+                        className="flex items-start gap-3 bg-white border border-gray-200 rounded-lg shadow-lg px-4 py-3 text-sm pointer-events-auto"
                     >
                         <CircleCheck size={18} className="text-green-600 shrink-0" />
                         <div>

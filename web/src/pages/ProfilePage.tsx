@@ -67,19 +67,19 @@ const ProfilePage = () => {
 
     return (
         <div className="flex flex-col flex-1 items-center p-4">
-            <h1 className="text-3xl font-bold mb-6 text-gray-800 select-none">{t.profile.title}</h1>
+            <h1 className="text-3xl font-bold mb-6 text-gray-800">{t.profile.title}</h1>
 
             <div className="w-full max-w-xl space-y-6">
                 <section className="bg-white shadow-md rounded-lg p-6">
-                    <h2 className="text-xl font-semibold text-gray-800 mb-4 select-none">{t.profile.account}</h2>
+                    <h2 className="text-xl font-semibold text-gray-800 mb-4">{t.profile.account}</h2>
 
                     <dl className="space-y-3 text-sm">
                         <div className="flex justify-between gap-4">
-                            <dt className="text-gray-500 select-none">{t.common.email}</dt>
+                            <dt className="text-gray-500">{t.common.email}</dt>
                             <dd className="text-gray-800 font-medium break-all text-right">{auth.user.email}</dd>
                         </div>
                         <div className="flex justify-between gap-4">
-                            <dt className="text-gray-500 select-none">{t.profile.emailVerified}</dt>
+                            <dt className="text-gray-500">{t.profile.emailVerified}</dt>
                             <dd
                                 className={`font-medium ${auth.user.isEmailVerified ? 'text-green-700' : 'text-orange-600'}`}
                             >
@@ -87,7 +87,7 @@ const ProfilePage = () => {
                             </dd>
                         </div>
                         <div className="flex justify-between gap-4">
-                            <dt className="text-gray-500 select-none">{t.profile.memberSince}</dt>
+                            <dt className="text-gray-500">{t.profile.memberSince}</dt>
                             <dd className="text-gray-800 font-medium">{formatDate(auth.user.createdAt)}</dd>
                         </div>
                     </dl>
@@ -95,7 +95,7 @@ const ProfilePage = () => {
                     {!auth.user.isEmailVerified && (
                         <div className="mt-6">
                             <button
-                                className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition cursor-pointer disabled:opacity-50"
+                                className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition cursor-pointer disabled:opacity-50 select-none"
                                 onClick={handleRequestVerification}
                                 disabled={verificationState.status === 'loading'}
                             >
@@ -116,7 +116,7 @@ const ProfilePage = () => {
                 </section>
 
                 <section className="bg-white shadow-md rounded-lg p-6">
-                    <h2 className="text-xl font-semibold text-gray-800 mb-1 select-none">{t.profile.preferences}</h2>
+                    <h2 className="text-xl font-semibold text-gray-800 mb-1">{t.profile.preferences}</h2>
                     <p className="text-sm text-gray-500 mb-4">{t.profile.preferencesHint}</p>
 
                     <form onSubmit={handleSubmitPreferences} className="space-y-4">
@@ -183,7 +183,7 @@ const ProfilePage = () => {
                         <button
                             type="submit"
                             disabled={preferencesState.status === 'loading' || isPreferencesUnchanged}
-                            className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed select-none"
                         >
                             {preferencesState.status === 'loading' ? t.common.saving : t.profile.save}
                         </button>

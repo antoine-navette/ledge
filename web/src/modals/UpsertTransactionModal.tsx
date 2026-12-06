@@ -176,7 +176,7 @@ const UpsertTransactionModal = ({ onClose, transaction, type, year, month, onUps
                     // Radio buttons, styled as pills of the category's color: one choice, required, which the browser
                     // validates like the other fields, and the arrow keys move through
                     <fieldset>
-                        <legend className="block text-sm font-medium mb-2 text-gray-700 select-none">
+                        <legend className="block text-sm font-medium mb-2 text-gray-700">
                             {t.upsertTransaction.category}
                         </legend>
                         <div className="flex gap-2 flex-wrap">

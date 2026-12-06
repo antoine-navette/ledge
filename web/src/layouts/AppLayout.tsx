@@ -21,7 +21,7 @@ const AppLayout = () => {
 
     return (
         <>
-            <nav className="bg-white shadow px-6 py-4 flex items-center justify-between">
+            <nav className="select-none bg-white shadow px-6 py-4 flex items-center justify-between">
                 <div className="flex items-center gap-6">
                     <NavLink to="/" className="text-xl font-bold text-gray-800 hover:text-blue-600 transition">
                         Ledge

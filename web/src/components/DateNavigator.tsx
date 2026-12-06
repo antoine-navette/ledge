@@ -25,7 +25,7 @@ const DateNavigator = ({ label, onPrev, onToday, onNext, isPrevDisabled, isToday
             </button>
 
             <div className="flex flex-col items-center">
-                <span className="text-xl font-bold text-gray-800 select-none">{label}</span>
+                <span className="text-xl font-bold text-gray-800">{label}</span>
 
                 <button
                     onClick={onToday}

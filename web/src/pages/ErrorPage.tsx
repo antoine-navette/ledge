@@ -43,7 +43,7 @@ const ErrorPage = ({ code, hideBack = false }: Props) => {
                     <button
                         type="button"
                         onClick={handleBack}
-                        className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition cursor-pointer"
+                        className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition cursor-pointer select-none"
                     >
                         {t.common.back}
                     </button>
@@ -53,7 +53,7 @@ const ErrorPage = ({ code, hideBack = false }: Props) => {
                     <button
                         type="button"
                         onClick={() => window.location.reload()}
-                        className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition cursor-pointer"
+                        className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition cursor-pointer select-none"
                     >
                         {t.common.retry}
                     </button>
