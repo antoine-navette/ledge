@@ -1,6 +1,6 @@
 import type { ErrorCode } from '../services/types/ErrorCode.ts';
 import type { User } from '../entities/User.ts';
-import type { Transaction } from '../entities/Transaction.ts';
+import type { Transaction, TransactionCategory } from '../entities/Transaction.ts';
 
 // A Record over every code, so that a new API code without a message fails the build
 const errorMessages: Record<ErrorCode, string> = {
@@ -64,7 +64,7 @@ const transactionTypes: Record<
         editTitle: 'Edit expense',
     },
 };
-const categoryLabels: Record<NonNullable<Extract<Transaction['kind'], { type: 'expense' }>['category']>, string> = {
+const categoryLabels: Record<TransactionCategory, string> = {
     need: 'Need',
     want: 'Want',
     investment: 'Investment',

@@ -5,10 +5,39 @@ import DateNavigator from '../components/DateNavigator';
 import UpsertTransactionModal from '../modals/UpsertTransactionModal.tsx';
 import DeleteTransactionModal from '../modals/DeleteTransactionModal.tsx';
 import { getUserTransactions } from '../services/transaction.ts';
-import type { Transaction } from '../entities/Transaction';
+import type { Transaction, TransactionCategory } from '../entities/Transaction';
 import ErrorPage from './ErrorPage.tsx';
 import type { ErrorCode } from '../services/types/ErrorCode.ts';
 import { useLocale } from '../hooks/useLocale.ts';
+
+// Records, so that a new type or category without its colors fails the build. Full class names, so that Tailwind finds
+// them in the code
+const TYPE_COLORS: Record<
+    Transaction['kind']['type'],
+    { background: string; heading: string; total: string; amount: string; button: string }
+> = {
+    income: {
+        background: 'bg-green-50',
+        heading: 'text-green-700',
+        total: 'text-green-800',
+        amount: 'text-green-700',
+        button: 'bg-green-600 hover:bg-green-700',
+    },
+    expense: {
+        background: 'bg-red-50',
+        heading: 'text-red-700',
+        total: 'text-red-800',
+        amount: 'text-red-700',
+        button: 'bg-red-600 hover:bg-red-700',
+    },
+};
+
+// The same colors as the category buttons of the upsert modal
+const CATEGORY_BADGE_COLORS: Record<TransactionCategory, string> = {
+    need: 'bg-blue-100 text-blue-700',
+    want: 'bg-red-100 text-red-700',
+    investment: 'bg-green-100 text-green-700',
+};
 
 const MonthPage = () => {
     const navigate = useNavigate();
@@ -167,36 +196,12 @@ const MonthPage = () => {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-5xl">
                         {(
                             [
-                                {
-                                    type: 'income',
-                                    transactions: incomes,
-                                    total: totalIncomes,
-                                    // Full class names, so that Tailwind finds them in the code
-                                    styles: {
-                                        background: 'bg-green-50',
-                                        heading: 'text-green-700',
-                                        total: 'text-green-800',
-                                        value: 'text-green-700',
-                                        button: 'bg-green-600 hover:bg-green-700',
-                                        sign: '+',
-                                    },
-                                },
-                                {
-                                    type: 'expense',
-                                    transactions: expenses,
-                                    total: totalExpenses,
-                                    styles: {
-                                        background: 'bg-red-50',
-                                        heading: 'text-red-700',
-                                        total: 'text-red-800',
-                                        value: 'text-red-700',
-                                        button: 'bg-red-600 hover:bg-red-700',
-                                        sign: '-',
-                                    },
-                                },
+                                { type: 'income', transactions: incomes, total: totalIncomes },
+                                { type: 'expense', transactions: expenses, total: totalExpenses },
                             ] as const
                         ).map((section) => {
-                            const { styles } = section;
+                            const colors = TYPE_COLORS[section.type];
+                            const sign = section.type === 'income' ? '+' : '-';
                             const texts = t.transaction.types[section.type];
 
                             return (
@@ -205,17 +210,17 @@ const MonthPage = () => {
                                         onClick={() =>
                                             setModal({ status: 'upsert', type: section.type, transaction: null })
                                         }
-                                        className={`${styles.button} text-white rounded-md px-4 py-3 text-sm shadow cursor-pointer transition select-none font-semibold flex items-center justify-center gap-2`}
+                                        className={`${colors.button} text-white rounded-md px-4 py-3 text-sm shadow cursor-pointer transition select-none font-semibold flex items-center justify-center gap-2`}
                                     >
                                         + {texts.add}
                                     </button>
 
                                     <div
-                                        className={`${styles.background} rounded-lg p-4 shadow-md flex flex-col transition-all`}
+                                        className={`${colors.background} rounded-lg p-4 shadow-md flex flex-col transition-all`}
                                     >
                                         <div className="flex justify-between items-end mb-4 border-b pb-2 border-black/5">
-                                            <h3 className={`text-lg font-bold ${styles.heading}`}>{texts.title}</h3>
-                                            <p className={`font-semibold ${styles.total}`}>
+                                            <h3 className={`text-lg font-bold ${colors.heading}`}>{texts.title}</h3>
+                                            <p className={`font-semibold ${colors.total}`}>
                                                 {formatAmount(section.total)}
                                             </p>
                                         </div>
@@ -251,19 +256,13 @@ const MonthPage = () => {
                                                             </div>
 
                                                             <div className="flex flex-col items-end">
-                                                                <p className={`font-bold ${styles.value}`}>
-                                                                    {styles.sign} {formatAmount(transaction.amount)}
+                                                                <p className={`font-bold ${colors.amount}`}>
+                                                                    {sign} {formatAmount(transaction.amount)}
                                                                 </p>
 
                                                                 {transaction.kind.type === 'expense' && (
                                                                     <span
-                                                                        className={`text-xs px-2 py-0.5 rounded-full mt-1 font-medium ${
-                                                                            transaction.kind.category === 'need'
-                                                                                ? 'bg-blue-100 text-blue-700'
-                                                                                : transaction.kind.category === 'want'
-                                                                                  ? 'bg-red-100 text-red-700'
-                                                                                  : 'bg-green-100 text-green-700'
-                                                                        }`}
+                                                                        className={`text-xs px-2 py-0.5 rounded-full mt-1 font-medium ${CATEGORY_BADGE_COLORS[transaction.kind.category]}`}
                                                                     >
                                                                         {
                                                                             t.transaction.categories[
@@ -348,11 +347,7 @@ const MonthPage = () => {
                                 <span className="font-medium">{toast.transaction.name}</span>
                             </p>
                             <p className="text-gray-500">
-                                <span
-                                    className={
-                                        toast.transaction.kind.type === 'income' ? 'text-green-700' : 'text-red-700'
-                                    }
-                                >
+                                <span className={TYPE_COLORS[toast.transaction.kind.type].amount}>
                                     {toast.transaction.kind.type === 'income' ? '+' : '-'}{' '}
                                     {formatAmount(toast.transaction.amount)}
                                 </span>{' '}

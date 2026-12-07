@@ -1,15 +1,13 @@
 import { useState, FormEvent } from 'react';
 import { createTransaction, updateTransaction } from '../services/transaction.ts';
-import type { Transaction } from '../entities/Transaction';
+import type { Transaction, TransactionCategory } from '../entities/Transaction';
 import Modal from '../components/Modal.tsx';
 import type { ErrorCode } from '../services/types/ErrorCode.ts';
 import { useLocale } from '../hooks/useLocale.ts';
 
-type Category = Extract<Transaction['kind'], { type: 'expense' }>['category'];
-
 // A Record, so that a new category without a color fails the build. Full class names, so that Tailwind finds them. The
-// same colors as the badges of the list
-const CATEGORY_COLORS: Record<Category, string> = {
+// same colors as the category badges of the month page
+const CATEGORY_COLORS: Record<TransactionCategory, string> = {
     need: 'bg-blue-500',
     want: 'bg-red-500',
     investment: 'bg-green-500',
@@ -180,7 +178,7 @@ const UpsertTransactionModal = ({ onClose, transaction, type, year, month, onUps
                             {t.upsertTransaction.category}
                         </legend>
                         <div className="flex gap-2 flex-wrap">
-                            {(Object.keys(CATEGORY_COLORS) as Category[]).map((category) => (
+                            {(Object.keys(CATEGORY_COLORS) as TransactionCategory[]).map((category) => (
                                 <label key={category} className="relative">
                                     {/* Transparent rather than hidden: a hidden field can't take the focus, so the
                                         browser would refuse to submit without showing why. A dot at the bottom of the

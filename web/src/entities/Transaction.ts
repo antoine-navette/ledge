@@ -1,5 +1,7 @@
 import type { CalendarDate } from './CalendarDate.ts';
 
+export type TransactionCategory = 'need' | 'want' | 'investment';
+
 export type Transaction = Readonly<{
     id: string;
     userId: string;
@@ -7,7 +9,7 @@ export type Transaction = Readonly<{
     // In cents, as the API stores it: only converted when typed and when displayed
     amount: number;
     // Income or expense, with what only applies to each: an income has no category
-    kind: { readonly type: 'income' } | { readonly type: 'expense'; readonly category: 'need' | 'want' | 'investment' };
+    kind: { readonly type: 'income' } | { readonly type: 'expense'; readonly category: TransactionCategory };
     date: CalendarDate;
     createdAt: Date;
     updatedAt: Date;

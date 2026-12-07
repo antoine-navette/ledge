@@ -69,18 +69,6 @@ Relevé en faisant le tour du front. Chaque décision prise ici va aussi dans `w
   mois précédent ou suivant, calculer le dernier jour sélectionnable dans la modale d'upsert. La date construite dans
   cette modale est typée `CalendarDate` dès sa création, au lieu d'un objet anonyme vérifié seulement à l'appel du
   service. Le plus flou des chantiers : concevoir l'API de ces fonctions avant de coder.
-- **Une règle pour les constantes**, à préciser :
-  - une donnée fixe indexée par un type du domaine devient un `Record` en haut du fichier (une nouvelle valeur du type
-    casse le build tant qu'elle n'y est pas) ;
-  - une petite valeur utilisée une seule fois reste inline ;
-  - ce qui dépend du rendu est calculé dans le rendu.
-
-  À appliquer à deux endroits :
-  - dans la modale d'upsert, les trois boutons de catégorie copiés-collés deviennent un `.map` sur un `Record`
-    catégorie → couleur ;
-  - dans `MonthPage`, le tableau des sections mélange des styles fixes et des valeurs calculées (transactions,
-    totaux) : séparer les deux.
-
 ## Infra
 
 - **Passer `mongodb` en v7** : seule la v7 corrige quatre CVE du driver, dont trois ne nous concernent pas :
