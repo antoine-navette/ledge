@@ -1,27 +1,23 @@
 import { http } from '../config/http.ts';
 import type { User } from '../entities/User.ts';
 import { UserMapper } from '../mappers/UserMapper.ts';
+import { request } from './helpers/request.ts';
 
 export const register = async (email: string, password: string, locale: User['preferences']['locale']) => {
-    const response = await http.POST('/auth/register', { body: { email, password, locale } }).catch(() => null);
-    if (!response) return [null, 'NETWORK_ERROR'] as const;
-    if (response.error) return [null, response.error.code] as const;
+    const [data, code] = await request(http.POST('/auth/register', { body: { email, password, locale } }));
+    if (code) return [null, code] as const;
 
-    return [UserMapper.toEntity(response.data), null] as const;
+    return [UserMapper.toEntity(data), null] as const;
 };
 
 export const login = async (email: string, password: string) => {
-    const response = await http.POST('/auth/login', { body: { email, password } }).catch(() => null);
-    if (!response) return [null, 'NETWORK_ERROR'] as const;
-    if (response.error) return [null, response.error.code] as const;
+    const [data, code] = await request(http.POST('/auth/login', { body: { email, password } }));
+    if (code) return [null, code] as const;
 
-    return [UserMapper.toEntity(response.data), null] as const;
+    return [UserMapper.toEntity(data), null] as const;
 };
 
 export const logout = async () => {
-    const response = await http.POST('/auth/logout').catch(() => null);
-    if (!response) return 'NETWORK_ERROR' as const;
-    if (response.error) return response.error.code;
-
-    return null;
+    const [, code] = await request(http.POST('/auth/logout'));
+    return code;
 };

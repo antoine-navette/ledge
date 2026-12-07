@@ -1,7 +1,7 @@
 import { useContext } from 'react';
 import { AuthContext } from '../contexts/AuthContext.ts';
 import type { User } from '../entities/User.ts';
-import type { CalendarDate } from '../entities/CalendarDate.ts';
+import type { CalendarDate } from '../value-objects/CalendarDate.ts';
 import { en, type Translations } from '../translations/en.ts';
 import { fr } from '../translations/fr.ts';
 

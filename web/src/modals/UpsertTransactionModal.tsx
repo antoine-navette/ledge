@@ -1,15 +1,14 @@
 import { useState, FormEvent } from 'react';
 import { createTransaction, updateTransaction } from '../services/transaction.ts';
-import type { Transaction } from '../entities/Transaction';
+import type { Transaction, TransactionCategory } from '../entities/Transaction';
 import Modal from '../components/Modal.tsx';
 import type { ErrorCode } from '../services/types/ErrorCode.ts';
 import { useLocale } from '../hooks/useLocale.ts';
-
-type Category = Extract<Transaction['kind'], { type: 'expense' }>['category'];
+import { CalendarDate } from '../value-objects/CalendarDate.ts';
 
 // A Record, so that a new category without a color fails the build. Full class names, so that Tailwind finds them. The
-// same colors as the badges of the list
-const CATEGORY_COLORS: Record<Category, string> = {
+// same colors as the category badges of the month page
+const CATEGORY_COLORS: Record<TransactionCategory, string> = {
     need: 'bg-blue-500',
     want: 'bg-red-500',
     investment: 'bg-green-500',
@@ -31,12 +30,8 @@ const UpsertTransactionModal = ({ onClose, transaction, type, year, month, onUps
         { status: 'idle' } | { status: 'loading' } | { status: 'error'; code: ErrorCode }
     >({ status: 'idle' });
 
-    // The page sets the year and the month, so only the day is chosen: up to the last day of the month (day 0 of the
-    // next one), or today in the current month. Read in local time, which is the user's
-    const now = new Date();
-    const isCurrentMonth = year === now.getFullYear() && month === now.getMonth() + 1;
-    const lastDay = isCurrentMonth ? now.getDate() : new Date(year, month, 0).getDate();
-    const days = Array.from({ length: lastDay }, (_, index) => index + 1);
+    // The page sets the year and the month, so only the day is chosen
+    const days = Array.from({ length: CalendarDate.lastSelectableDay({ year, month }) }, (_, index) => index + 1);
 
     const [form, setForm] = useState({
         name: transaction ? transaction.name : '',
@@ -78,7 +73,7 @@ const UpsertTransactionModal = ({ onClose, transaction, type, year, month, onUps
 
         setState({ status: 'loading' });
 
-        const date = { year, month, day };
+        const date: CalendarDate = { year, month, day };
         const [upserted, code] = transaction
             ? await updateTransaction(transaction.id, name, amount, kind, date)
             : await createTransaction(name, amount, kind, date);
@@ -176,11 +171,11 @@ const UpsertTransactionModal = ({ onClose, transaction, type, year, month, onUps
                     // Radio buttons, styled as pills of the category's color: one choice, required, which the browser
                     // validates like the other fields, and the arrow keys move through
                     <fieldset>
-                        <legend className="block text-sm font-medium mb-2 text-gray-700 select-none">
+                        <legend className="block text-sm font-medium mb-2 text-gray-700">
                             {t.upsertTransaction.category}
                         </legend>
                         <div className="flex gap-2 flex-wrap">
-                            {(Object.keys(CATEGORY_COLORS) as Category[]).map((category) => (
+                            {(Object.keys(CATEGORY_COLORS) as TransactionCategory[]).map((category) => (
                                 <label key={category} className="relative">
                                     {/* Transparent rather than hidden: a hidden field can't take the focus, so the
                                         browser would refuse to submit without showing why. A dot at the bottom of the

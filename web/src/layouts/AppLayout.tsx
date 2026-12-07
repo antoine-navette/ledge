@@ -14,14 +14,21 @@ const AppLayout = () => {
     const handleLogout = async () => {
         setState({ status: 'loading' });
 
-        await logout(); // We don't really care if an error occurred
+        // Only the server can end the session, since its cookie is HttpOnly: on failure, the user is still signed in.
+        // UNAUTHORIZED (already signed out) never comes back here, request() signs the user out itself
+        const code = await logout();
+        if (code) {
+            setState({ status: 'idle' });
+            alert(t.navigation.logoutFailed(t.errors.messages[code]));
+            return;
+        }
 
         auth.setUser(null); // AuthGuard will redirect us to login
     };
 
     return (
         <>
-            <nav className="bg-white shadow px-6 py-4 flex items-center justify-between">
+            <nav className="select-none bg-white shadow px-6 py-4 flex items-center justify-between">
                 <div className="flex items-center gap-6">
                     <NavLink to="/" className="text-xl font-bold text-gray-800 hover:text-blue-600 transition">
                         Ledge

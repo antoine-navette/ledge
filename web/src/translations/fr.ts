@@ -32,6 +32,7 @@ export const fr: Translations = {
         profile: 'Profil',
         logout: 'Se déconnecter',
         loggingOut: 'Déconnexion...',
+        logoutFailed: (error: string) => `La déconnexion a échoué, votre session est toujours active. ${error}`,
     },
     dateNavigator: {
         previous: 'Précédent',

@@ -78,7 +78,7 @@ const LoginPage = () => {
                     <button
                         type="submit"
                         disabled={state.status === 'loading'}
-                        className={`w-full text-white font-semibold py-2 px-4 rounded transition duration-200
+                        className={`w-full text-white font-semibold py-2 px-4 rounded transition select-none duration-200
                             ${state.status === 'loading' ? 'bg-blue-400 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-700 cursor-pointer'}`}
                     >
                         {state.status === 'loading' ? t.login.submitting : t.login.submit}

@@ -27,6 +27,10 @@ Dans cet ordre, une étape par branche ou par commit :
   - **Un bouton pour afficher le mot de passe** dans les formulaires d'inscription et de connexion, si le mot de passe
     est conservé.
   - **2FA** (TOTP, avec une application d'authentification).
+  - **Une case « Se souvenir de moi »** à la connexion. Cochée, la session dure comme aujourd'hui. Décochée, le cookie
+    n'a plus de date d'expiration et disparaît à la fermeture du navigateur, avec une durée plus courte côté serveur,
+    puisque certains navigateurs restaurent ces cookies avec leurs onglets. À trancher : la case cochée par défaut
+    ou non, et la durée d'une session sans « se souvenir ».
   - **La langue dans les liens des emails** (`?lang=fr`), lue en priorité par la page d'arrivée : un lien ouvert dans
     un navigateur non connecté, dans une autre langue que la locale du compte, affiche aujourd'hui la page dans la
     langue du navigateur.
@@ -55,45 +59,8 @@ Dans cet ordre, une étape par branche ou par commit :
 - **Surligner la transaction ajoutée ou modifiée** une seconde ou deux, avec un fond qui s'estompe : la liste est
   triée par montant, donc une petite dépense ajoutée atterrit souvent hors de l'écran. Complète le toast, qui confirme
   l'action sans montrer où est la transaction.
-- **Ne plus bloquer la sélection du texte** : presque tous les textes ont `select-none`, si bien qu'on ne peut copier
-  ni un montant ni un nom. Le garder sur les éléments interactifs (boutons, cartes des mois, navigation, cases à
-  cocher), où un double-clic ou un appui long surlignerait du texte par accident, et le retirer du contenu.
-
-## Web : organisation du code
-
-Relevé en faisant le tour du front. Chaque décision prise ici va aussi dans `web-conventions`.
-
-- **Ne déconnecter qu'en cas de succès du logout** (un bug, à faire en premier) : `AppLayout` remet aujourd'hui `user`
-  à `null` quel que soit le résultat. Or le cookie est `HttpOnly`, donc seul le serveur peut terminer la session : si
-  le logout échoue (réseau, 429, 500), la session existe toujours, la page de connexion s'affiche quand même, et un
-  simple rechargement reconnecte la personne. Sur un ordinateur partagé, elle se croit déconnectée. `UNAUTHORIZED`
-  compte comme un succès (déjà déconnecté). Tout autre code laisse connecté et s'affiche, sans doute dans un toast.
-- **Un helper typé pour les services, à la place de la lecture d'`UNAUTHORIZED` dans le middleware** de
-  `config/http.ts`. Ce middleware clone le body, le lit en `unknown` et le vérifie à la main, faute de types. Un helper
-  par lequel passent tous les services (dans `services/helpers/` par exemple) ferait le `.catch(() => null)`, renverrait
-  `NETWORK_ERROR`, et appellerait le callback de déconnexion sur `response.error.code === 'UNAUTHORIZED'`, typé par le
-  schéma. Il supprime au passage les deux lignes répétées dans chaque fonction de service. Le contrôle du `content-type`
-  reste dans le middleware : c'est du transport, il protège de toute réponse qui ne vient pas de l'API. À étudier :
-  retirer `UNAUTHORIZED` des codes que reçoivent les pages, puisque le provider s'en charge déjà, sauf là où il a un
-  sens (`me()` au démarrage, le logout). Change `api-access.md` dans les conventions.
-- **`CalendarDate` devient un value object, dans `value-objects/`** : contrairement aux entités, qui viennent toujours
-  de l'API, il est aussi créé par le front. Il gagne de petites fonctions pures à côté de son type pour tout ce qui
-  manipule des dates de calendrier et qui est aujourd'hui éparpillé dans les pages : valider les paramètres
-  `/:year/:month` d'une route, construire le chemin d'un mois (le `padStart` est répété une dizaine de fois), passer au
-  mois précédent ou suivant, calculer le dernier jour sélectionnable dans la modale d'upsert. La date construite dans
-  cette modale est typée `CalendarDate` dès sa création, au lieu d'un objet anonyme vérifié seulement à l'appel du
-  service. Le plus flou des chantiers : concevoir l'API de ces fonctions avant de coder.
-- **Une règle pour les constantes**, à préciser :
-  - une donnée fixe indexée par un type du domaine devient un `Record` en haut du fichier (une nouvelle valeur du type
-    casse le build tant qu'elle n'y est pas) ;
-  - une petite valeur utilisée une seule fois reste inline ;
-  - ce qui dépend du rendu est calculé dans le rendu.
-
-  À appliquer à deux endroits :
-  - dans la modale d'upsert, les trois boutons de catégorie copiés-collés deviennent un `.map` sur un `Record`
-    catégorie → couleur ;
-  - dans `MonthPage`, le tableau des sections mélange des styles fixes et des valeurs calculées (transactions,
-    totaux) : séparer les deux.
+- **Une vraie fenêtre pour l'échec du logout**, à la place de l'`alert()` du navigateur : c'est une erreur, pas une
+  simple confirmation comme les toasts, mais l'`alert()` ne suit pas le style de l'application.
 
 ## Infra
 

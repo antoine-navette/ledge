@@ -2,7 +2,7 @@ import { type ReactNode, useCallback, useEffect, useState } from 'react';
 import type { User } from '../entities/User';
 import { AuthContext } from '../contexts/AuthContext.ts';
 import { me } from '../services/user.ts';
-import { onUnauthorized } from '../config/http.ts';
+import { onUnauthorized } from '../services/helpers/request.ts';
 import ErrorPage from '../pages/ErrorPage.tsx';
 import { useLocale } from '../hooks/useLocale.ts';
 
@@ -11,11 +11,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     // Before the session is known, so in the browser's locale
     const { t } = useLocale();
 
-    // UNAUTHORIZED only means there is no session, so it is a success with no user: any other code says nothing about
-    // the session (network, server, rate limit) and must not be mistaken for being logged out
+    // Without a session, me() never returns: the onUnauthorized callback sets a null user instead. So any code it
+    // returns says nothing about the session (network, server, rate limit) and must not be mistaken for being logged out
     const [state, setState] = useState<
         | { status: 'loading' }
-        | { status: 'error'; code: Exclude<Awaited<ReturnType<typeof me>>[1], 'UNAUTHORIZED' | null> }
+        | { status: 'error'; code: NonNullable<Awaited<ReturnType<typeof me>>[1]> }
         | { status: 'success'; user: User | null }
     >({ status: 'loading' });
 
@@ -25,10 +25,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     useEffect(() => {
         const initAuth = async () => {
             const [user, code] = await me();
-            if (code) {
-                if (code === 'UNAUTHORIZED') return setUser(null);
-                return setState({ status: 'error', code });
-            }
+            if (code) return setState({ status: 'error', code });
 
             setUser(user);
         };
