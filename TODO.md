@@ -27,6 +27,10 @@ Dans cet ordre, une étape par branche ou par commit :
   - **Un bouton pour afficher le mot de passe** dans les formulaires d'inscription et de connexion, si le mot de passe
     est conservé.
   - **2FA** (TOTP, avec une application d'authentification).
+  - **Une case « Se souvenir de moi »** à la connexion. Cochée, la session dure comme aujourd'hui. Décochée, le cookie
+    n'a plus de date d'expiration et disparaît à la fermeture du navigateur, avec une durée plus courte côté serveur,
+    puisque certains navigateurs restaurent ces cookies avec leurs onglets. À trancher : la case cochée par défaut
+    ou non, et la durée d'une session sans « se souvenir ».
   - **La langue dans les liens des emails** (`?lang=fr`), lue en priorité par la page d'arrivée : un lien ouvert dans
     un navigateur non connecté, dans une autre langue que la locale du compte, affiche aujourd'hui la page dans la
     langue du navigateur.
