@@ -4,7 +4,7 @@ import ErrorPage from './ErrorPage.tsx';
 import { useLocale } from '../hooks/useLocale.ts';
 import { CalendarDate } from '../value-objects/CalendarDate.ts';
 
-const HomePage = () => {
+const YearPage = () => {
     const navigate = useNavigate();
     const params = useParams();
     const { formatMonthName } = useLocale();
@@ -72,4 +72,4 @@ const HomePage = () => {
     );
 };
 
-export default HomePage;
+export default YearPage;

@@ -1,5 +1,5 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import HomePage from './pages/HomePage.tsx';
+import YearPage from './pages/YearPage.tsx';
 import MonthPage from './pages/MonthPage.tsx';
 import LoginPage from './pages/LoginPage.tsx';
 import RegisterPage from './pages/RegisterPage.tsx';
@@ -40,7 +40,7 @@ function App() {
                         path="/"
                         element={<Navigate to={CalendarDate.yearPath(CalendarDate.today().year)} replace />}
                     />
-                    <Route path="/:year" element={<HomePage />} />
+                    <Route path="/:year" element={<YearPage />} />
                     <Route path="/:year/:month" element={<MonthPage />} />
                     <Route path="/profile" element={<ProfilePage />} />
                     {/* Under the guard: the app is private, so a visitor who isn't signed in is sent to the login
