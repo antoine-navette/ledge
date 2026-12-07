@@ -1,4 +1,4 @@
-import type { CalendarDate } from './CalendarDate.ts';
+import type { CalendarDate } from '../value-objects/CalendarDate.ts';
 
 export type TransactionCategory = 'need' | 'want' | 'investment';
 

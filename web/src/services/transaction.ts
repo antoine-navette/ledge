@@ -1,6 +1,6 @@
 import { http } from '../config/http.ts';
 import type { Transaction } from '../entities/Transaction.ts';
-import type { CalendarDate } from '../entities/CalendarDate.ts';
+import type { CalendarDate } from '../value-objects/CalendarDate.ts';
 import { TransactionMapper } from '../mappers/TransactionMapper.ts';
 import { request } from './helpers/request.ts';
 

@@ -4,6 +4,7 @@ import type { Transaction, TransactionCategory } from '../entities/Transaction';
 import Modal from '../components/Modal.tsx';
 import type { ErrorCode } from '../services/types/ErrorCode.ts';
 import { useLocale } from '../hooks/useLocale.ts';
+import { CalendarDate } from '../value-objects/CalendarDate.ts';
 
 // A Record, so that a new category without a color fails the build. Full class names, so that Tailwind finds them. The
 // same colors as the category badges of the month page
@@ -29,12 +30,8 @@ const UpsertTransactionModal = ({ onClose, transaction, type, year, month, onUps
         { status: 'idle' } | { status: 'loading' } | { status: 'error'; code: ErrorCode }
     >({ status: 'idle' });
 
-    // The page sets the year and the month, so only the day is chosen: up to the last day of the month (day 0 of the
-    // next one), or today in the current month. Read in local time, which is the user's
-    const now = new Date();
-    const isCurrentMonth = year === now.getFullYear() && month === now.getMonth() + 1;
-    const lastDay = isCurrentMonth ? now.getDate() : new Date(year, month, 0).getDate();
-    const days = Array.from({ length: lastDay }, (_, index) => index + 1);
+    // The page sets the year and the month, so only the day is chosen
+    const days = Array.from({ length: CalendarDate.lastSelectableDay({ year, month }) }, (_, index) => index + 1);
 
     const [form, setForm] = useState({
         name: transaction ? transaction.name : '',
@@ -76,7 +73,7 @@ const UpsertTransactionModal = ({ onClose, transaction, type, year, month, onUps
 
         setState({ status: 'loading' });
 
-        const date = { year, month, day };
+        const date: CalendarDate = { year, month, day };
         const [upserted, code] = transaction
             ? await updateTransaction(transaction.id, name, amount, kind, date)
             : await createTransaction(name, amount, kind, date);

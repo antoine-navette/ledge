@@ -10,6 +10,7 @@ import { useEffect } from 'react';
 import AuthGuard from './guards/AuthGuard.tsx';
 import GuestGuard from './guards/GuestGuard.tsx';
 import AppLayout from './layouts/AppLayout.tsx';
+import { CalendarDate } from './value-objects/CalendarDate.ts';
 import { useLocale } from './hooks/useLocale.ts';
 
 function App() {
@@ -35,7 +36,10 @@ function App() {
 
             <Route element={<AuthGuard />}>
                 <Route element={<AppLayout />}>
-                    <Route path="/" element={<Navigate to={`/${new Date().getFullYear()}`} replace />} />
+                    <Route
+                        path="/"
+                        element={<Navigate to={CalendarDate.yearPath(CalendarDate.today().year)} replace />}
+                    />
                     <Route path="/:year" element={<HomePage />} />
                     <Route path="/:year/:month" element={<MonthPage />} />
                     <Route path="/profile" element={<ProfilePage />} />

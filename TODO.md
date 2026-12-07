@@ -62,17 +62,6 @@ Dans cet ordre, une étape par branche ou par commit :
 - **Une vraie fenêtre pour l'échec du logout**, à la place de l'`alert()` du navigateur : c'est une erreur, pas une
   simple confirmation comme les toasts, mais l'`alert()` ne suit pas le style de l'application.
 
-## Web : organisation du code
-
-Relevé en faisant le tour du front. Chaque décision prise ici va aussi dans `web-conventions`.
-
-- **`CalendarDate` devient un value object, dans `value-objects/`** : contrairement aux entités, qui viennent toujours
-  de l'API, il est aussi créé par le front. Il gagne de petites fonctions pures à côté de son type pour tout ce qui
-  manipule des dates de calendrier et qui est aujourd'hui éparpillé dans les pages : valider les paramètres
-  `/:year/:month` d'une route, construire le chemin d'un mois (le `padStart` est répété une dizaine de fois), passer au
-  mois précédent ou suivant, calculer le dernier jour sélectionnable dans la modale d'upsert. La date construite dans
-  cette modale est typée `CalendarDate` dès sa création, au lieu d'un objet anonyme vérifié seulement à l'appel du
-  service. Le plus flou des chantiers : concevoir l'API de ces fonctions avant de coder.
 ## Infra
 
 - **Passer `mongodb` en v7** : seule la v7 corrige quatre CVE du driver, dont trois ne nous concernent pas :

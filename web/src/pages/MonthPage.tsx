@@ -9,6 +9,7 @@ import type { Transaction, TransactionCategory } from '../entities/Transaction';
 import ErrorPage from './ErrorPage.tsx';
 import type { ErrorCode } from '../services/types/ErrorCode.ts';
 import { useLocale } from '../hooks/useLocale.ts';
+import { CalendarDate } from '../value-objects/CalendarDate.ts';
 
 // Records, so that a new type or category without its colors fails the build. Full class names, so that Tailwind finds
 // them in the code
@@ -44,11 +45,9 @@ const MonthPage = () => {
     const { t, formatAmount, formatCalendarDate, formatMonth } = useLocale();
     const params = useParams();
 
-    const year = Number(params.year);
-    const month = Number(params.month);
-
-    const currentYear = new Date().getFullYear();
-    const currentMonth = new Date().getMonth() + 1;
+    const today = CalendarDate.today();
+    // Before the hooks, which the early returns below can't precede: null when the URL isn't a month
+    const date = CalendarDate.parseMonth(params.year, params.month);
 
     const [state, setState] = useState<
         | { status: 'loading' }
@@ -82,7 +81,14 @@ const MonthPage = () => {
         return () => clearTimeout(timeout);
     }, [toast]);
 
+    // Numbers rather than the date object, which is new on each render, so that the month is only loaded when it changes
+    const year = date?.year;
+    const month = date?.month;
+
     useEffect(() => {
+        // Not a month: the page shows an error below, with nothing to load
+        if (year === undefined || month === undefined) return;
+
         let ignore = false; // Permet d'ignorer les réponses des anciennes requêtes lorsque l'on change de page trop vite
 
         const fetchData = async () => {
@@ -132,27 +138,20 @@ const MonthPage = () => {
     };
 
     // Not a date at all: this page doesn't exist. A real date out of range is a plausible navigation instead
-    if (!/^\d{4}$/.test(params.year ?? '') || !/^\d{1,2}$/.test(params.month ?? '') || month < 1 || month > 12) {
+    if (!date) {
         return <ErrorPage code="ROUTE_NOT_FOUND" />;
     }
 
-    if (year < 1970 || year > currentYear) {
+    if (!CalendarDate.isSelectableYear(date.year)) {
         return <Navigate to="/" replace />;
     }
 
-    if (year === currentYear && month > currentMonth) {
-        return <Navigate to={`/${year}`} replace />;
+    if (!CalendarDate.isSelectableMonth(date)) {
+        return <Navigate to={CalendarDate.yearPath(date.year)} replace />;
     }
 
-    const goToPreviousMonth = () => {
-        if (month === 1) navigate(`/${year - 1}/12`);
-        else navigate(`/${year}/${String(month - 1).padStart(2, '0')}`);
-    };
-
-    const goToNextMonth = () => {
-        if (month === 12) navigate(`/${year + 1}/01`);
-        else navigate(`/${year}/${String(month + 1).padStart(2, '0')}`);
-    };
+    const previousMonth = CalendarDate.previousMonth(date);
+    const nextMonth = CalendarDate.nextMonth(date);
 
     // Empty until the month is loaded: only shown on success anyway
     const transactions = state.status === 'success' ? state.transactions : [];
@@ -169,13 +168,13 @@ const MonthPage = () => {
             <h1 className="text-3xl font-bold mb-6 text-gray-800">Ledge</h1>
 
             <DateNavigator
-                label={formatMonth(year, month)}
-                onPrev={goToPreviousMonth}
-                onToday={() => navigate(`/${currentYear}/${String(currentMonth).padStart(2, '0')}`)}
-                onNext={goToNextMonth}
-                isPrevDisabled={year === 1970 && month === 1}
-                isTodayDisabled={year === currentYear && month === currentMonth}
-                isNextDisabled={year === currentYear && month === currentMonth}
+                label={formatMonth(date.year, date.month)}
+                onPrev={() => navigate(CalendarDate.monthPath(previousMonth))}
+                onToday={() => navigate(CalendarDate.monthPath(today))}
+                onNext={() => navigate(CalendarDate.monthPath(nextMonth))}
+                isPrevDisabled={!CalendarDate.isSelectableMonth(previousMonth)}
+                isTodayDisabled={CalendarDate.isSameMonth(date, today)}
+                isNextDisabled={!CalendarDate.isSelectableMonth(nextMonth)}
             />
 
             {state.status === 'loading' && <p className="text-gray-500">{t.common.loading}</p>}
@@ -317,8 +316,8 @@ const MonthPage = () => {
                             onClose={() => setModal({ status: 'closed' })}
                             transaction={modal.transaction}
                             type={modal.type}
-                            year={year}
-                            month={month}
+                            year={date.year}
+                            month={date.month}
                             onUpsert={handleUpsert}
                         />
                     )}
