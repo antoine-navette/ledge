@@ -1,7 +1,7 @@
 import type { FastifyPluginAsync } from 'fastify';
 import type { FastifyZodOpenApiSchema, FastifyZodOpenApiTypeProvider } from 'fastify-zod-openapi';
-import type { AuthenticateUseCase } from '../../../application/auth/authenticate.use-case.js';
-import type { UpdatePreferencesUseCase } from '../../../application/user/update-preferences.use-case.js';
+import type { AuthenticateCommand } from '../../../application/use-cases/auth/authenticate.command.js';
+import type { UpdatePreferencesCommand } from '../../../application/use-cases/user/update-preferences.command.js';
 import { isAuthenticated } from '../../middlewares/is-authenticated.middleware.js';
 import { userSchema } from '../../schemas/user.schema.js';
 import { userPreferencesSchema } from '../../schemas/user-preferences.schema.js';
@@ -14,13 +14,13 @@ import { internalServerErrorSchema } from '../../schemas/internal-server-error.s
 import { UserPresenter } from '../../presenters/user.presenter.js';
 
 type Options = {
-    updatePreferencesUseCase: UpdatePreferencesUseCase;
-    authenticateUseCase: AuthenticateUseCase;
+    updatePreferencesCommand: UpdatePreferencesCommand;
+    authenticateCommand: AuthenticateCommand;
 };
 
 export const updatePreferencesRoute: FastifyPluginAsync<Options> = async (
     app,
-    { updatePreferencesUseCase, authenticateUseCase },
+    { updatePreferencesCommand, authenticateCommand },
 ) => {
     app.withTypeProvider<FastifyZodOpenApiTypeProvider>().route({
         method: 'PUT',
@@ -38,9 +38,9 @@ export const updatePreferencesRoute: FastifyPluginAsync<Options> = async (
                 500: internalServerErrorSchema,
             },
         } satisfies FastifyZodOpenApiSchema,
-        preHandler: isAuthenticated(authenticateUseCase),
+        preHandler: isAuthenticated(authenticateCommand),
         handler: async (request, reply) => {
-            const user = await updatePreferencesUseCase.execute(request.session.user, request.body);
+            const user = await updatePreferencesCommand.execute(request.session.user, request.body);
 
             request.log.info('Preferences updated');
             return reply.status(200).send(UserPresenter.toSchema(user));

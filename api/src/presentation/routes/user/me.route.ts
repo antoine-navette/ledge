@@ -1,6 +1,6 @@
 import type { FastifyPluginAsync } from 'fastify';
 import type { FastifyZodOpenApiSchema, FastifyZodOpenApiTypeProvider } from 'fastify-zod-openapi';
-import type { AuthenticateUseCase } from '../../../application/auth/authenticate.use-case.js';
+import type { AuthenticateCommand } from '../../../application/use-cases/auth/authenticate.command.js';
 import { isAuthenticated } from '../../middlewares/is-authenticated.middleware.js';
 import { userSchema } from '../../schemas/user.schema.js';
 import { unauthorizedSchema } from '../../schemas/unauthorized.schema.js';
@@ -9,10 +9,10 @@ import { internalServerErrorSchema } from '../../schemas/internal-server-error.s
 import { UserPresenter } from '../../presenters/user.presenter.js';
 
 type Options = {
-    authenticateUseCase: AuthenticateUseCase;
+    authenticateCommand: AuthenticateCommand;
 };
 
-export const meRoute: FastifyPluginAsync<Options> = async (app, { authenticateUseCase }) => {
+export const meRoute: FastifyPluginAsync<Options> = async (app, { authenticateCommand }) => {
     app.withTypeProvider<FastifyZodOpenApiTypeProvider>().route({
         method: 'GET',
         url: '/users/me',
@@ -25,7 +25,7 @@ export const meRoute: FastifyPluginAsync<Options> = async (app, { authenticateUs
                 500: internalServerErrorSchema,
             },
         } satisfies FastifyZodOpenApiSchema,
-        preHandler: isAuthenticated(authenticateUseCase),
+        preHandler: isAuthenticated(authenticateCommand),
         handler: async (request, reply) => {
             return reply.status(200).send(UserPresenter.toSchema(request.session.user));
         },

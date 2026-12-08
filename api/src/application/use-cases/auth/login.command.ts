@@ -1,12 +1,12 @@
-import type { UserRepository } from '../../domain/repositories/user.repository.js';
-import type { SessionRepository } from '../../domain/repositories/session.repository.js';
-import type { PasswordHasher } from '../../domain/ports/password-hasher.js';
-import type { IdGenerator } from '../../domain/ports/id-generator.js';
-import type { TokenGenerator } from '../../domain/ports/token-generator.js';
-import type { TokenHasher } from '../../domain/ports/token-hasher.js';
-import { Session } from '../../domain/entities/session.js';
+import type { UserRepository } from '../../../domain/repositories/user.repository.js';
+import type { SessionRepository } from '../../../domain/repositories/session.repository.js';
+import type { PasswordHasher } from '../../../domain/ports/password-hasher.js';
+import type { IdGenerator } from '../../../domain/ports/id-generator.js';
+import type { TokenGenerator } from '../../../domain/ports/token-generator.js';
+import type { TokenHasher } from '../../../domain/ports/token-hasher.js';
+import { Session } from '../../../domain/entities/session.js';
 
-export class LoginUseCase {
+export class LoginCommand {
     constructor(
         private userRepository: UserRepository,
         private sessionRepository: SessionRepository,

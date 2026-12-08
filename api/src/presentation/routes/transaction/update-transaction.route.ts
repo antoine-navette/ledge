@@ -1,8 +1,8 @@
 import type { FastifyPluginAsync } from 'fastify';
 import type { FastifyZodOpenApiSchema, FastifyZodOpenApiTypeProvider } from 'fastify-zod-openapi';
 import z from 'zod';
-import type { UpdateTransactionUseCase } from '../../../application/transaction/update-transaction.use-case.js';
-import type { AuthenticateUseCase } from '../../../application/auth/authenticate.use-case.js';
+import type { UpdateTransactionCommand } from '../../../application/use-cases/transaction/update-transaction.command.js';
+import type { AuthenticateCommand } from '../../../application/use-cases/auth/authenticate.command.js';
 import type { Transaction } from '../../../domain/entities/transaction.js';
 import { isAuthenticated } from '../../middlewares/is-authenticated.middleware.js';
 import { transactionSchema } from '../../schemas/transaction.schema.js';
@@ -20,13 +20,13 @@ import { TransactionPresenter } from '../../presenters/transaction.presenter.js'
 import { unprocessableContentSchema } from '../../schemas/unprocessable-content.schema.js';
 
 type Options = {
-    updateTransactionUseCase: UpdateTransactionUseCase;
-    authenticateUseCase: AuthenticateUseCase;
+    updateTransactionCommand: UpdateTransactionCommand;
+    authenticateCommand: AuthenticateCommand;
 };
 
 export const updateTransactionRoute: FastifyPluginAsync<Options> = async (
     app,
-    { updateTransactionUseCase, authenticateUseCase },
+    { updateTransactionCommand, authenticateCommand },
 ) => {
     app.withTypeProvider<FastifyZodOpenApiTypeProvider>().route({
         method: 'PUT',
@@ -55,11 +55,11 @@ export const updateTransactionRoute: FastifyPluginAsync<Options> = async (
                 500: internalServerErrorSchema,
             },
         } satisfies FastifyZodOpenApiSchema,
-        preHandler: isAuthenticated(authenticateUseCase),
+        preHandler: isAuthenticated(authenticateCommand),
         handler: async (request, reply) => {
             const { name, amount, kind, date } = request.body;
 
-            const [transaction, code] = await updateTransactionUseCase.execute(
+            const [transaction, code] = await updateTransactionCommand.execute(
                 request.params.id as Transaction['id'],
                 request.session.userId,
                 name,

@@ -1,9 +1,9 @@
-import type { User } from '../../domain/entities/user.js';
-import type { Transaction } from '../../domain/entities/transaction.js';
-import { CalendarDate } from '../../domain/value-objects/calendar-date.js';
-import type { TransactionRepository } from '../../domain/repositories/transaction.repository.js';
+import type { User } from '../../../domain/entities/user.js';
+import type { Transaction } from '../../../domain/entities/transaction.js';
+import { CalendarDate } from '../../../domain/value-objects/calendar-date.js';
+import type { TransactionRepository } from '../../../domain/repositories/transaction.repository.js';
 
-export class UpdateTransactionUseCase {
+export class UpdateTransactionCommand {
     constructor(private transactionRepository: TransactionRepository) {}
 
     execute = async (

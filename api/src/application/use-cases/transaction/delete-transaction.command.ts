@@ -1,8 +1,8 @@
-import type { User } from '../../domain/entities/user.js';
-import type { Transaction } from '../../domain/entities/transaction.js';
-import type { TransactionRepository } from '../../domain/repositories/transaction.repository.js';
+import type { User } from '../../../domain/entities/user.js';
+import type { Transaction } from '../../../domain/entities/transaction.js';
+import type { TransactionRepository } from '../../../domain/repositories/transaction.repository.js';
 
-export class DeleteTransactionUseCase {
+export class DeleteTransactionCommand {
     constructor(private transactionRepository: TransactionRepository) {}
 
     execute = async (id: Transaction['id'], userId: User['id']) => {

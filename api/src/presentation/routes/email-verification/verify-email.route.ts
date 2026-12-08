@@ -1,7 +1,7 @@
 import type { FastifyPluginAsync } from 'fastify';
 import type { FastifyZodOpenApiSchema, FastifyZodOpenApiTypeProvider } from 'fastify-zod-openapi';
 import z from 'zod';
-import type { VerifyEmailUseCase } from '../../../application/email-verification/verify-email.use-case.js';
+import type { VerifyEmailCommand } from '../../../application/use-cases/email-verification/verify-email.command.js';
 import { emailVerificationNotFoundSchema } from '../../schemas/email-verification-not-found.schema.js';
 import { emailVerificationExpiredSchema } from '../../schemas/email-verification-expired.schema.js';
 import { badRequestSchema } from '../../schemas/bad-request.schema.js';
@@ -11,10 +11,10 @@ import { tooManyRequestsSchema } from '../../schemas/too-many-requests.schema.js
 import { internalServerErrorSchema } from '../../schemas/internal-server-error.schema.js';
 
 type Options = {
-    verifyEmailUseCase: VerifyEmailUseCase;
+    verifyEmailCommand: VerifyEmailCommand;
 };
 
-export const verifyEmailRoute: FastifyPluginAsync<Options> = async (app, { verifyEmailUseCase }) => {
+export const verifyEmailRoute: FastifyPluginAsync<Options> = async (app, { verifyEmailCommand }) => {
     app.withTypeProvider<FastifyZodOpenApiTypeProvider>().route({
         method: 'POST',
         url: '/email-verifications/:token/verify',
@@ -35,7 +35,7 @@ export const verifyEmailRoute: FastifyPluginAsync<Options> = async (app, { verif
             },
         } satisfies FastifyZodOpenApiSchema,
         handler: async (request, reply) => {
-            const [user, code] = await verifyEmailUseCase.execute(request.params.token);
+            const [user, code] = await verifyEmailCommand.execute(request.params.token);
             if (code) {
                 if (code === 'EMAIL_VERIFICATION_NOT_FOUND') {
                     request.log.warn({ code }, 'Not found');

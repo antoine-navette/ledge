@@ -1,8 +1,8 @@
 import type { FastifyPluginAsync } from 'fastify';
 import type { FastifyZodOpenApiSchema, FastifyZodOpenApiTypeProvider } from 'fastify-zod-openapi';
 import z from 'zod';
-import type { RequestEmailVerificationUseCase } from '../../../application/email-verification/request-email-verification.use-case.js';
-import type { AuthenticateUseCase } from '../../../application/auth/authenticate.use-case.js';
+import type { RequestEmailVerificationCommand } from '../../../application/use-cases/email-verification/request-email-verification.command.js';
+import type { AuthenticateCommand } from '../../../application/use-cases/auth/authenticate.command.js';
 import { isAuthenticated } from '../../middlewares/is-authenticated.middleware.js';
 import { unauthorizedSchema } from '../../schemas/unauthorized.schema.js';
 import { emailVerificationCooldownActiveSchema } from '../../schemas/email-verification-cooldown-active.schema.js';
@@ -14,13 +14,13 @@ import { tooManyRequestsSchema } from '../../schemas/too-many-requests.schema.js
 import { internalServerErrorSchema } from '../../schemas/internal-server-error.schema.js';
 
 type Options = {
-    requestEmailVerificationUseCase: RequestEmailVerificationUseCase;
-    authenticateUseCase: AuthenticateUseCase;
+    requestEmailVerificationCommand: RequestEmailVerificationCommand;
+    authenticateCommand: AuthenticateCommand;
 };
 
 export const requestEmailVerificationRoute: FastifyPluginAsync<Options> = async (
     app,
-    { requestEmailVerificationUseCase, authenticateUseCase },
+    { requestEmailVerificationCommand, authenticateCommand },
 ) => {
     app.withTypeProvider<FastifyZodOpenApiTypeProvider>().route({
         method: 'POST',
@@ -38,9 +38,9 @@ export const requestEmailVerificationRoute: FastifyPluginAsync<Options> = async 
                 500: internalServerErrorSchema,
             },
         } satisfies FastifyZodOpenApiSchema,
-        preHandler: isAuthenticated(authenticateUseCase),
+        preHandler: isAuthenticated(authenticateCommand),
         handler: async (request, reply) => {
-            const [, code] = await requestEmailVerificationUseCase.execute(request.session.user);
+            const [, code] = await requestEmailVerificationCommand.execute(request.session.user);
             if (code) {
                 if (code === 'EMAIL_VERIFICATION_COOLDOWN_ACTIVE') {
                     request.log.warn({ code }, 'Conflict');

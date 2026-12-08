@@ -1,9 +1,9 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
-import type { AuthenticateUseCase } from '../../application/auth/authenticate.use-case.js';
+import type { AuthenticateCommand } from '../../application/use-cases/auth/authenticate.command.js';
 import { SESSION_COOKIE_NAME } from '../constants/session-cookie.js';
 import type { UnauthorizedSchema } from '../schemas/unauthorized.schema.js';
 
-export const isAuthenticated = (authenticateUseCase: AuthenticateUseCase) => {
+export const isAuthenticated = (authenticateCommand: AuthenticateCommand) => {
     return async (request: FastifyRequest, reply: FastifyReply) => {
         const sessionToken = request.cookies[SESSION_COOKIE_NAME];
         if (!sessionToken) {
@@ -11,7 +11,7 @@ export const isAuthenticated = (authenticateUseCase: AuthenticateUseCase) => {
             return reply.status(401).send({ code: 'UNAUTHORIZED' } satisfies UnauthorizedSchema);
         }
 
-        const [session, code] = await authenticateUseCase.execute(sessionToken);
+        const [session, code] = await authenticateCommand.execute(sessionToken);
         if (code) {
             request.log.warn({ code }, 'Unauthorized');
             return reply.status(401).send({ code: 'UNAUTHORIZED' } satisfies UnauthorizedSchema);

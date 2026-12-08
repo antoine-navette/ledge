@@ -1,7 +1,7 @@
 import type { FastifyPluginAsync } from 'fastify';
 import type { FastifyZodOpenApiSchema, FastifyZodOpenApiTypeProvider } from 'fastify-zod-openapi';
 import z from 'zod';
-import type { RegisterUseCase } from '../../../application/auth/register.use-case.js';
+import type { RegisterCommand } from '../../../application/use-cases/auth/register.command.js';
 import { userSchema } from '../../schemas/user.schema.js';
 import { userPreferencesSchema } from '../../schemas/user-preferences.schema.js';
 import { emailAlreadyInUseSchema } from '../../schemas/email-already-in-use.schema.js';
@@ -14,10 +14,10 @@ import { unprocessableContentSchema } from '../../schemas/unprocessable-content.
 import { UserPresenter } from '../../presenters/user.presenter.js';
 
 type Options = {
-    registerUseCase: RegisterUseCase;
+    registerCommand: RegisterCommand;
 };
 
-export const registerRoute: FastifyPluginAsync<Options> = async (app, { registerUseCase }) => {
+export const registerRoute: FastifyPluginAsync<Options> = async (app, { registerCommand }) => {
     app.withTypeProvider<FastifyZodOpenApiTypeProvider>().route({
         method: 'POST',
         url: '/auth/register',
@@ -43,7 +43,7 @@ export const registerRoute: FastifyPluginAsync<Options> = async (app, { register
         handler: async (request, reply) => {
             const { email, password, locale } = request.body;
 
-            const [session, code] = await registerUseCase.execute(email, password, locale);
+            const [session, code] = await registerCommand.execute(email, password, locale);
             if (code) {
                 if (code === 'EMAIL_ALREADY_IN_USE') {
                     request.log.warn({ code }, 'Conflict');

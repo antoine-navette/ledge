@@ -1,10 +1,10 @@
-import { User } from '../../domain/entities/user.js';
-import type { EmailSender } from '../../domain/ports/email-sender.js';
-import type { UserRepository } from '../../domain/repositories/user.repository.js';
-import type { TokenGenerator } from '../../domain/ports/token-generator.js';
-import type { TokenHasher } from '../../domain/ports/token-hasher.js';
+import { User } from '../../../domain/entities/user.js';
+import type { EmailSender } from '../../../domain/ports/email-sender.js';
+import type { UserRepository } from '../../../domain/repositories/user.repository.js';
+import type { TokenGenerator } from '../../../domain/ports/token-generator.js';
+import type { TokenHasher } from '../../../domain/ports/token-hasher.js';
 
-export class RequestEmailVerificationUseCase {
+export class RequestEmailVerificationCommand {
     constructor(
         private userRepository: UserRepository,
         private emailSender: EmailSender,
@@ -12,7 +12,7 @@ export class RequestEmailVerificationUseCase {
         private tokenHasher: TokenHasher,
     ) {}
 
-    // Takes the User rather than its id, like LogoutUseCase takes the Session: isAuthenticated already loaded it
+    // Takes the User rather than its id, like LogoutCommand takes the Session: isAuthenticated already loaded it
     execute = async (user: User) => {
         const now = new Date();
 

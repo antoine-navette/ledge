@@ -1,8 +1,8 @@
 import type { FastifyPluginAsync } from 'fastify';
 import type { FastifyZodOpenApiSchema, FastifyZodOpenApiTypeProvider } from 'fastify-zod-openapi';
 import z from 'zod';
-import type { CreateTransactionUseCase } from '../../../application/transaction/create-transaction.use-case.js';
-import type { AuthenticateUseCase } from '../../../application/auth/authenticate.use-case.js';
+import type { CreateTransactionCommand } from '../../../application/use-cases/transaction/create-transaction.command.js';
+import type { AuthenticateCommand } from '../../../application/use-cases/auth/authenticate.command.js';
 import { isAuthenticated } from '../../middlewares/is-authenticated.middleware.js';
 import { transactionSchema } from '../../schemas/transaction.schema.js';
 import { calendarDateSchema } from '../../schemas/calendar-date.schema.js';
@@ -17,13 +17,13 @@ import { TransactionPresenter } from '../../presenters/transaction.presenter.js'
 import { unprocessableContentSchema } from '../../schemas/unprocessable-content.schema.js';
 
 type Options = {
-    createTransactionUseCase: CreateTransactionUseCase;
-    authenticateUseCase: AuthenticateUseCase;
+    createTransactionCommand: CreateTransactionCommand;
+    authenticateCommand: AuthenticateCommand;
 };
 
 export const createTransactionRoute: FastifyPluginAsync<Options> = async (
     app,
-    { createTransactionUseCase, authenticateUseCase },
+    { createTransactionCommand, authenticateCommand },
 ) => {
     app.withTypeProvider<FastifyZodOpenApiTypeProvider>().route({
         method: 'POST',
@@ -47,11 +47,11 @@ export const createTransactionRoute: FastifyPluginAsync<Options> = async (
                 500: internalServerErrorSchema,
             },
         } satisfies FastifyZodOpenApiSchema,
-        preHandler: isAuthenticated(authenticateUseCase),
+        preHandler: isAuthenticated(authenticateCommand),
         handler: async (request, reply) => {
             const { name, amount, kind, date } = request.body;
 
-            const [transaction, code] = await createTransactionUseCase.execute(
+            const [transaction, code] = await createTransactionCommand.execute(
                 request.session.userId,
                 name,
                 amount,

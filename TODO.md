@@ -6,13 +6,8 @@ entrée terminée est retirée dans le commit qui la termine.
 
 ## Alignement sur les conventions
 
-Dans cet ordre, une étape par branche ou par commit :
-
-1. **Renommages, sans changement de comportement** :
-   - API : séparer les use cases en `commands/` et `queries/` (`LoginCommand`, `GetUserTransactionsQuery`…).
-2. **Le reste** :
-   - Prolonger la session au plus une fois par jour (`EXTENSION_INTERVAL`, comme dans Saffy), au lieu d'une écriture en
-     base à chaque requête authentifiée.
+- Prolonger la session au plus une fois par jour (`EXTENSION_INTERVAL`, comme dans Saffy), au lieu d'une écriture en
+  base à chaque requête authentifiée.
 
 ## Fonctionnalités
 
@@ -44,8 +39,12 @@ Dans cet ordre, une étape par branche ou par commit :
 
 ## API
 
+- **Faire respecter l'architecture par le lint** (`eslint-plugin-boundaries` ou `dependency-cruiser`, par exemple), d'un
+  coup plutôt que règle par règle : le domaine n'importe rien, l'application seulement le domaine, l'infrastructure et la
+  présentation jamais l'une l'autre, et une commande n'importe pas de reader, puisque commandes et queries partagent
+  maintenant un dossier par ressource. Rien de tout ça n'est vérifié aujourd'hui.
 - **Reader CQRS pour l'authentification**, si besoin d'optimiser : charger la session et son user en une seule requête,
-  au lieu de deux lectures dans `AuthenticateUseCase`.
+  au lieu de deux lectures dans `AuthenticateCommand`.
 - **Un script de seed** pour remplir la base de développement en une commande (`npm run seed`, à côté des scripts de
   migration) : un utilisateur de test et quelques mois de transactions variées (revenus, dépenses de chaque catégorie,
   plusieurs « Courses » le même mois). Passe par les entités, donc les données respectent les règles, et refuse de

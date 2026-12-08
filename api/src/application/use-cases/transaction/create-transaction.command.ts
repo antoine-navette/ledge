@@ -1,10 +1,10 @@
-import type { User } from '../../domain/entities/user.js';
-import { CalendarDate } from '../../domain/value-objects/calendar-date.js';
-import type { TransactionRepository } from '../../domain/repositories/transaction.repository.js';
-import { Transaction } from '../../domain/entities/transaction.js';
-import type { IdGenerator } from '../../domain/ports/id-generator.js';
+import type { User } from '../../../domain/entities/user.js';
+import { CalendarDate } from '../../../domain/value-objects/calendar-date.js';
+import type { TransactionRepository } from '../../../domain/repositories/transaction.repository.js';
+import { Transaction } from '../../../domain/entities/transaction.js';
+import type { IdGenerator } from '../../../domain/ports/id-generator.js';
 
-export class CreateTransactionUseCase {
+export class CreateTransactionCommand {
     constructor(
         private transactionRepository: TransactionRepository,
         private idGenerator: IdGenerator,

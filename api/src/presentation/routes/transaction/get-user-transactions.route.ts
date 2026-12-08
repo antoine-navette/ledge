@@ -1,8 +1,8 @@
 import type { FastifyPluginAsync } from 'fastify';
 import type { FastifyZodOpenApiSchema, FastifyZodOpenApiTypeProvider } from 'fastify-zod-openapi';
 import z from 'zod';
-import type { GetUserTransactionsUseCase } from '../../../application/transaction/get-user-transactions.use-case.js';
-import type { AuthenticateUseCase } from '../../../application/auth/authenticate.use-case.js';
+import type { GetUserTransactionsQuery } from '../../../application/use-cases/transaction/get-user-transactions.query.js';
+import type { AuthenticateCommand } from '../../../application/use-cases/auth/authenticate.command.js';
 import { isAuthenticated } from '../../middlewares/is-authenticated.middleware.js';
 import { transactionSchema } from '../../schemas/transaction.schema.js';
 import { badRequestSchema } from '../../schemas/bad-request.schema.js';
@@ -12,13 +12,13 @@ import { internalServerErrorSchema } from '../../schemas/internal-server-error.s
 import { TransactionPresenter } from '../../presenters/transaction.presenter.js';
 
 type Options = {
-    getUserTransactionsUseCase: GetUserTransactionsUseCase;
-    authenticateUseCase: AuthenticateUseCase;
+    getUserTransactionsQuery: GetUserTransactionsQuery;
+    authenticateCommand: AuthenticateCommand;
 };
 
 export const getUserTransactionsRoute: FastifyPluginAsync<Options> = async (
     app,
-    { getUserTransactionsUseCase, authenticateUseCase },
+    { getUserTransactionsQuery, authenticateCommand },
 ) => {
     app.withTypeProvider<FastifyZodOpenApiTypeProvider>().route({
         method: 'GET',
@@ -39,11 +39,11 @@ export const getUserTransactionsRoute: FastifyPluginAsync<Options> = async (
                 500: internalServerErrorSchema,
             },
         } satisfies FastifyZodOpenApiSchema,
-        preHandler: isAuthenticated(authenticateUseCase),
+        preHandler: isAuthenticated(authenticateCommand),
         handler: async (request, reply) => {
             const { year, month } = request.query;
 
-            const transactions = await getUserTransactionsUseCase.execute(request.session.userId, year, month);
+            const transactions = await getUserTransactionsQuery.execute(request.session.userId, year, month);
 
             return reply.status(200).send(transactions.map(TransactionPresenter.toSchema));
         },
