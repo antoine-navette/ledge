@@ -5,6 +5,7 @@ import type { GetUserTransactionsQuery } from '../../../application/use-cases/tr
 import type { AuthenticateCommand } from '../../../application/use-cases/auth/authenticate.command.js';
 import { isAuthenticated } from '../../middlewares/is-authenticated.middleware.js';
 import { transactionSchema } from '../../schemas/transaction.schema.js';
+import { plainYearMonthSchema } from '../../schemas/plain-year-month.schema.js';
 import { badRequestSchema } from '../../schemas/bad-request.schema.js';
 import { unauthorizedSchema } from '../../schemas/unauthorized.schema.js';
 import { tooManyRequestsSchema } from '../../schemas/too-many-requests.schema.js';
@@ -25,11 +26,8 @@ export const getUserTransactionsRoute: FastifyPluginAsync<Options> = async (
         url: '/transactions',
         schema: {
             tags: ['Transaction'],
-            // Only the types: a filter matching nothing (month 13) just finds nothing. Coerced since a query string only
-            // holds text, which also lets loose forms through (" 2026", "02"): harmless, they read as the same number
             querystring: z.object({
-                year: z.coerce.number().int(),
-                month: z.coerce.number().int(),
+                month: plainYearMonthSchema,
             }),
             response: {
                 200: z.array(transactionSchema),
@@ -41,9 +39,9 @@ export const getUserTransactionsRoute: FastifyPluginAsync<Options> = async (
         } satisfies FastifyZodOpenApiSchema,
         preHandler: isAuthenticated(authenticateCommand),
         handler: async (request, reply) => {
-            const { year, month } = request.query;
+            const { month } = request.query;
 
-            const transactions = await getUserTransactionsQuery.execute(request.session.userId, year, month);
+            const transactions = await getUserTransactionsQuery.execute(request.session.userId, month);
 
             return reply.status(200).send(transactions.map(TransactionPresenter.toSchema));
         },

@@ -653,8 +653,7 @@ export interface paths {
         get: {
             parameters: {
                 query: {
-                    year: number;
-                    month: number;
+                    month: string;
                 };
                 header?: never;
                 path?: never;
@@ -723,7 +722,8 @@ export interface paths {
                         name: string;
                         amount: number;
                         kind: components["schemas"]["TransactionKind"];
-                        date: components["schemas"]["CalendarDate"];
+                        /** Format: date */
+                        date: string;
                     };
                 };
             };
@@ -831,7 +831,8 @@ export interface paths {
                         name: string;
                         amount: number;
                         kind: components["schemas"]["TransactionKind"];
-                        date: components["schemas"]["CalendarDate"];
+                        /** Format: date */
+                        date: string;
                     };
                 };
             };
@@ -1048,11 +1049,6 @@ export interface components {
             /** @constant */
             type: "investment";
         };
-        CalendarDate: {
-            year: number;
-            month: number;
-            day: number;
-        };
         User: {
             id: string;
             email: string;
@@ -1121,7 +1117,8 @@ export interface components {
             name: string;
             amount: number;
             kind: components["schemas"]["TransactionKindOutput"];
-            date: components["schemas"]["CalendarDateOutput"];
+            /** Format: date */
+            date: string;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -1152,11 +1149,6 @@ export interface components {
         } | {
             /** @constant */
             type: "investment";
-        };
-        CalendarDateOutput: {
-            year: number;
-            month: number;
-            day: number;
         };
     };
     responses: never;
