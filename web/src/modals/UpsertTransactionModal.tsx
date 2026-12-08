@@ -10,8 +10,7 @@ import { CalendarDate } from '../value-objects/CalendarDate.ts';
 // same colors as the category badges of the month page
 const CATEGORY_COLORS: Record<TransactionCategory, string> = {
     need: 'bg-blue-500',
-    want: 'bg-red-500',
-    investment: 'bg-green-500',
+    want: 'bg-orange-500',
 };
 
 interface Props {
@@ -57,14 +56,14 @@ const UpsertTransactionModal = ({ onClose, transaction, type, year, month, onUps
         name === transaction.name &&
         amount === transaction.amount &&
         day === transaction.date.day &&
-        (transaction.kind.type === 'income' || form.category === transaction.kind.category);
+        (transaction.kind.type !== 'expense' || form.category === transaction.kind.category);
 
     const handleSubmit = async (e: FormEvent) => {
         e.preventDefault();
 
         // Can't happen: the browser requires a category before submitting
         const kind =
-            type === 'income'
+            type !== 'expense'
                 ? ({ type } as const)
                 : form.category
                   ? ({ type, category: form.category } as const)

@@ -59,6 +59,8 @@ Dans cet ordre, une étape par branche ou par commit :
 - **Surligner la transaction ajoutée ou modifiée** une seconde ou deux, avec un fond qui s'estompe : la liste est
   triée par montant, donc une petite dépense ajoutée atterrit souvent hors de l'écran. Complète le toast, qui confirme
   l'action sans montrer où est la transaction.
+- **Des onglets sur mobile dans la page d'un mois** (revenus, dépenses, investissements) : les trois colonnes s'y
+  empilent, et il faut défiler longtemps pour atteindre la dernière.
 - **Une vraie fenêtre pour l'échec du logout**, à la place de l'`alert()` du navigateur : c'est une erreur, pas une
   simple confirmation comme les toasts, mais l'`alert()` ne suit pas le style de l'application.
 
