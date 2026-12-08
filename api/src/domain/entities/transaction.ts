@@ -1,5 +1,4 @@
 import type { User } from './user.js';
-import { CalendarDate } from '../value-objects/calendar-date.js';
 
 export class Transaction {
     // Never set at runtime: only makes the class nominal, so a plain object can't be passed off as a Transaction without
@@ -21,7 +20,8 @@ export class Transaction {
             | { readonly type: 'income' }
             | { readonly type: 'expense'; readonly category: 'need' | 'want' }
             | { readonly type: 'investment' },
-        public readonly date: CalendarDate,
+        // A day of the calendar, without time nor time zone: the same day wherever it is read
+        public readonly date: Temporal.PlainDate,
         public readonly createdAt: Date,
         public readonly updatedAt: Date,
     ) {}
@@ -32,7 +32,7 @@ export class Transaction {
         name: string,
         amount: number,
         kind: Transaction['kind'],
-        date: CalendarDate,
+        date: Temporal.PlainDate,
         now: Date,
     ) => {
         const code = Transaction.validate(name, amount, date, now);
@@ -41,14 +41,14 @@ export class Transaction {
         return [new Transaction(id, userId, name, amount, kind, date, now, now), null] as const;
     };
 
-    update = (name: string, amount: number, kind: Transaction['kind'], date: CalendarDate, now: Date) => {
+    update = (name: string, amount: number, kind: Transaction['kind'], date: Temporal.PlainDate, now: Date) => {
         const code = Transaction.validate(name, amount, date, now);
         if (code) return [null, code] as const;
 
         return [new Transaction(this.id, this.userId, name, amount, kind, date, this.createdAt, now), null] as const;
     };
 
-    private static validate = (name: string, amount: number, date: CalendarDate, now: Date) => {
+    private static validate = (name: string, amount: number, date: Temporal.PlainDate, now: Date) => {
         // Strict on purpose: the name must already be trimmed, it is stored exactly as sent
         if (name !== name.trim() || name.length < 1 || name.length > 99) {
             return 'TRANSACTION_NAME_INVALID' as const;
@@ -61,9 +61,10 @@ export class Transaction {
 
         // From 1970 to today, where today is taken as tomorrow in UTC: the user may already be on the next day (up to
         // UTC+14), so today in UTC would refuse a transaction made just after midnight in France. A future date may then
-        // pass one day early, which is harmless
-        const tomorrow = CalendarDate.fromUtc(new Date(now.getTime() + 24 * 60 * 60 * 1000));
-        if (date.year < 1970 || date.isAfter(tomorrow)) {
+        // pass one day early, which is harmless. Only in the ISO calendar: another one (Japanese, Hebrew…) would number
+        // its years and months differently, and break the grouping by month
+        const tomorrow = now.toTemporalInstant().toZonedDateTimeISO('UTC').toPlainDate().add({ days: 1 });
+        if (date.calendarId !== 'iso8601' || date.year < 1970 || Temporal.PlainDate.compare(date, tomorrow) > 0) {
             return 'TRANSACTION_DATE_INVALID' as const;
         }
 
@@ -76,7 +77,7 @@ export class Transaction {
         name: string,
         amount: number,
         kind: Transaction['kind'],
-        date: CalendarDate,
+        date: Temporal.PlainDate,
         createdAt: Date,
         updatedAt: Date,
     ) => {

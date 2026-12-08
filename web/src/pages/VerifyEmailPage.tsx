@@ -4,7 +4,7 @@ import { useParams } from 'react-router-dom';
 import type { ErrorCode } from '../services/types/ErrorCode.ts';
 import { useLocale } from '../hooks/useLocale.ts';
 
-export default function VerifyEmailPage() {
+const VerifyEmailPage = () => {
     const [state, setState] = useState<
         { status: 'idle' } | { status: 'loading' } | { status: 'success' } | { status: 'error'; code: ErrorCode }
     >({ status: 'idle' });
@@ -56,4 +56,6 @@ export default function VerifyEmailPage() {
             </div>
         </div>
     );
-}
+};
+
+export default VerifyEmailPage;

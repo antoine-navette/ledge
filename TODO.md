@@ -37,6 +37,12 @@ entrée terminée est retirée dans le commit qui la termine.
   dépenses mois après mois, le moment du mois où l'on dépense le plus… Avec la même case « Hide investments » que la
   page d'un mois.
 
+- **Une page d'accueil**, qui répondrait à « où en suis-je ce mois-ci ? » sans naviguer : le mois en cours en résumé
+  (avec la barre besoins / envies / épargne), un ajout rapide d'une transaction datée d'aujourd'hui, les dernières
+  transactions saisies, une comparaison avec le mois précédent ou la moyenne, un rappel si rien n'a été saisi depuis
+  plusieurs jours. À trancher après la page de statistiques, qui en couvrira une partie. `/` redirige aujourd'hui vers
+  l'année en cours.
+
 ## API
 
 - **Faire respecter l'architecture par le lint** (`eslint-plugin-boundaries` ou `dependency-cruiser`, par exemple), d'un
@@ -45,6 +51,10 @@ entrée terminée est retirée dans le commit qui la termine.
   maintenant un dossier par ressource. Rien de tout ça n'est vérifié aujourd'hui.
 - **Reader CQRS pour l'authentification**, si besoin d'optimiser : charger la session et son user en une seule requête,
   au lieu de deux lectures dans `AuthenticateCommand`.
+- **Passer les instants en `Temporal.Instant`** (`now`, `createdAt`, `updatedAt`, les expirations de session…), à la
+  place de `Date` : immuable, sans heure locale implicite, et jamais invalide. Aucun changement de comportement
+  aujourd'hui, puisque nos `Date` viennent toujours de `new Date()`. Les mappers Mongo convertiront, puisque Mongo stocke
+  des `Date`.
 - **Un script de seed** pour remplir la base de développement en une commande (`npm run seed`, à côté des scripts de
   migration) : un utilisateur de test et quelques mois de transactions variées (revenus, dépenses de chaque catégorie,
   plusieurs « Courses » le même mois). Passe par les entités, donc les données respectent les règles, et refuse de
@@ -52,6 +62,10 @@ entrée terminée est retirée dans le commit qui la termine.
 
 ## Web
 
+- **Remplacer `openapi-typescript`**, en mode maintenance : il ne recevra plus de mises à jour. Ses peer dependencies
+  s'arrêtent à TypeScript 5, ce qui fait échouer `npm ci` avec TypeScript 6 : un `overrides` dans `web/package.json` lui
+  donne notre TypeScript, avec lequel il génère les types sans problème. Vérifier aussi `openapi-fetch`, du même
+  projet. Pistes : `@hey-api/openapi-ts`, Orval, Kubb, à comparer sur le poids côté client et la qualité des types.
 - **Indenter le front à 2 espaces** au lieu de 4 : la norme de l'écosystème React et la valeur par défaut de Prettier, et
   le JSX s'imbrique vite. Un réglage dans la config Prettier du web, puis un `prettier --write`, dans un commit à part
   qui ne contient que ça.
@@ -70,6 +84,11 @@ entrée terminée est retirée dans le commit qui la termine.
   SASL PLAIN). CVE-2026-129930 nous concerne en théorie : une `MONGO_URL` mal formée met son mot de passe dans le message
   d'erreur, que le démarrage journalise jusqu'à Better Stack. Il faudrait une erreur de configuration au déploiement, et
   seul nous lisons ces logs. Corrigées en 7.9.1. Montée de version majeure du driver, à faire à part.
+- **Passer à TypeScript 7**, le compilateur réécrit en Go : une vérification des types bien plus rapide, en CI comme
+  dans l'éditeur. Il supprime les options dépréciées par TypeScript 6, que notre config stricte n'utilise pas. À faire
+  quand `typescript-eslint` le supportera : il s'arrête aujourd'hui à TypeScript 6.0 (`<6.1.0`).
+- **Retirer `temporal-polyfill`** du web (son import dans `main.tsx`, environ 20 kB gzippés) quand tous les navigateurs
+  visés auront Temporal nativement : Safari est le dernier.
 - **Approuver les scripts d'installation de `bcrypt` et `esbuild`** (`npm install-scripts approve`, côté API et web) :
   npm 11 prévient qu'ils ne sont pas couverts par `allowScripts`, mais les exécute encore. S'il finit par les bloquer
   par défaut, `bcrypt` ne compilera plus son module natif. Les approuver explicitement protège aussi d'un script ajouté

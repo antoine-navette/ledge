@@ -81,31 +81,6 @@
                 ],
                 "type": "object"
             },
-            "CalendarDate": {
-                "type": "object",
-                "properties": {
-                    "year": {
-                        "type": "integer",
-                        "minimum": -9007199254740991,
-                        "maximum": 9007199254740991
-                    },
-                    "month": {
-                        "type": "integer",
-                        "minimum": -9007199254740991,
-                        "maximum": 9007199254740991
-                    },
-                    "day": {
-                        "type": "integer",
-                        "minimum": -9007199254740991,
-                        "maximum": 9007199254740991
-                    }
-                },
-                "required": [
-                    "year",
-                    "month",
-                    "day"
-                ]
-            },
             "User": {
                 "type": "object",
                 "properties": {
@@ -332,7 +307,9 @@
                         "$ref": "#/components/schemas/TransactionKindOutput"
                     },
                     "date": {
-                        "$ref": "#/components/schemas/CalendarDateOutput"
+                        "type": "string",
+                        "format": "date",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
                     },
                     "createdAt": {
                         "type": "string",
@@ -461,32 +438,6 @@
                     }
                 ],
                 "type": "object"
-            },
-            "CalendarDateOutput": {
-                "type": "object",
-                "properties": {
-                    "year": {
-                        "type": "integer",
-                        "minimum": -9007199254740991,
-                        "maximum": 9007199254740991
-                    },
-                    "month": {
-                        "type": "integer",
-                        "minimum": -9007199254740991,
-                        "maximum": 9007199254740991
-                    },
-                    "day": {
-                        "type": "integer",
-                        "minimum": -9007199254740991,
-                        "maximum": 9007199254740991
-                    }
-                },
-                "required": [
-                    "year",
-                    "month",
-                    "day"
-                ],
-                "additionalProperties": false
             }
         }
     },
@@ -1127,7 +1078,9 @@
                                         "$ref": "#/components/schemas/TransactionKind"
                                     },
                                     "date": {
-                                        "$ref": "#/components/schemas/CalendarDate"
+                                        "type": "string",
+                                        "format": "date",
+                                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
                                     }
                                 },
                                 "required": [
@@ -1230,19 +1183,8 @@
                 "parameters": [
                     {
                         "schema": {
-                            "type": "integer",
-                            "minimum": -9007199254740991,
-                            "maximum": 9007199254740991
-                        },
-                        "in": "query",
-                        "name": "year",
-                        "required": true
-                    },
-                    {
-                        "schema": {
-                            "type": "integer",
-                            "minimum": -9007199254740991,
-                            "maximum": 9007199254740991
+                            "type": "string",
+                            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
                         },
                         "in": "query",
                         "name": "month",
@@ -1330,7 +1272,9 @@
                                         "$ref": "#/components/schemas/TransactionKind"
                                     },
                                     "date": {
-                                        "$ref": "#/components/schemas/CalendarDate"
+                                        "type": "string",
+                                        "format": "date",
+                                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
                                     }
                                 },
                                 "required": [

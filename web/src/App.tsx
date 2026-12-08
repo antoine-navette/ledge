@@ -10,10 +10,10 @@ import { useEffect } from 'react';
 import AuthGuard from './guards/AuthGuard.tsx';
 import GuestGuard from './guards/GuestGuard.tsx';
 import AppLayout from './layouts/AppLayout.tsx';
-import { CalendarDate } from './value-objects/CalendarDate.ts';
+import { yearPath } from './routes.ts';
 import { useLocale } from './hooks/useLocale.ts';
 
-function App() {
+const App = () => {
     const { pathname } = useLocation();
 
     useEffect(() => {
@@ -36,12 +36,9 @@ function App() {
 
             <Route element={<AuthGuard />}>
                 <Route element={<AppLayout />}>
-                    <Route
-                        path="/"
-                        element={<Navigate to={CalendarDate.yearPath(CalendarDate.today().year)} replace />}
-                    />
-                    <Route path="/:year" element={<YearPage />} />
-                    <Route path="/:year/:month" element={<MonthPage />} />
+                    <Route path="/" element={<Navigate to={yearPath(Temporal.Now.plainDateISO().year)} replace />} />
+                    <Route path="/year/:year" element={<YearPage />} />
+                    <Route path="/month/:month" element={<MonthPage />} />
                     <Route path="/profile" element={<ProfilePage />} />
                     {/* Under the guard: the app is private, so a visitor who isn't signed in is sent to the login
                         page, and a signed-in user sees the 404 within the app, with the navigation */}
@@ -53,6 +50,6 @@ function App() {
             <Route path="/verify-email/:token" element={<VerifyEmailPage />} />
         </Routes>
     );
-}
+};
 
 export default App;

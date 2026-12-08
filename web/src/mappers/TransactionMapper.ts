@@ -11,7 +11,7 @@ export const TransactionMapper = {
             schema.kind.type === 'expense'
                 ? { type: 'expense', category: schema.kind.category }
                 : { type: schema.kind.type },
-        date: { year: schema.date.year, month: schema.date.month, day: schema.date.day },
+        date: Temporal.PlainDate.from(schema.date),
         createdAt: new Date(schema.createdAt),
         updatedAt: new Date(schema.updatedAt),
     }),

@@ -1,5 +1,4 @@
 import z from 'zod';
-import { calendarDateSchema } from './calendar-date.schema.js';
 import { transactionKindSchema } from './transaction-kind.schema.js';
 
 export const transactionSchema = z
@@ -9,7 +8,7 @@ export const transactionSchema = z
         name: z.string(),
         amount: z.int(),
         kind: transactionKindSchema,
-        date: calendarDateSchema,
+        date: z.iso.date(),
         createdAt: z.iso.datetime(),
         updatedAt: z.iso.datetime(),
     })

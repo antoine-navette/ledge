@@ -6,7 +6,7 @@ import type { AuthenticateCommand } from '../../../application/use-cases/auth/au
 import type { Transaction } from '../../../domain/entities/transaction.js';
 import { isAuthenticated } from '../../middlewares/is-authenticated.middleware.js';
 import { transactionSchema } from '../../schemas/transaction.schema.js';
-import { calendarDateSchema } from '../../schemas/calendar-date.schema.js';
+import { plainDateSchema } from '../../schemas/plain-date.schema.js';
 import { transactionKindSchema } from '../../schemas/transaction-kind.schema.js';
 import { badRequestSchema } from '../../schemas/bad-request.schema.js';
 import { unauthorizedSchema } from '../../schemas/unauthorized.schema.js';
@@ -40,7 +40,7 @@ export const updateTransactionRoute: FastifyPluginAsync<Options> = async (
                 name: z.string(),
                 amount: z.int(),
                 kind: transactionKindSchema,
-                date: calendarDateSchema,
+                date: plainDateSchema,
             }),
             response: {
                 200: transactionSchema,
@@ -79,8 +79,7 @@ export const updateTransactionRoute: FastifyPluginAsync<Options> = async (
                 if (
                     code === 'TRANSACTION_NAME_INVALID' ||
                     code === 'TRANSACTION_AMOUNT_INVALID' ||
-                    code === 'TRANSACTION_DATE_INVALID' ||
-                    code === 'CALENDAR_DATE_INVALID'
+                    code === 'TRANSACTION_DATE_INVALID'
                 ) {
                     request.log.warn({ code }, 'Unprocessable content');
                     return reply.status(422).send({ code: 'UNPROCESSABLE_CONTENT' });

@@ -2,7 +2,6 @@ import type { User } from '../../../domain/entities/user.js';
 import { Transaction } from '../../../domain/entities/transaction.js';
 import type { MongoTransactionDocument } from '../documents/mongo.transaction.document.js';
 import { ObjectId } from 'mongodb';
-import { MongoCalendarDateMapper } from './mongo.calendar-date.mapper.js';
 
 export const MongoTransactionMapper = {
     toInfrastructure: (transaction: Transaction): MongoTransactionDocument => ({
@@ -14,7 +13,7 @@ export const MongoTransactionMapper = {
             transaction.kind.type === 'expense'
                 ? { type: 'expense', category: transaction.kind.category }
                 : { type: transaction.kind.type },
-        date: MongoCalendarDateMapper.toInfrastructure(transaction.date),
+        date: transaction.date.toString(),
         createdAt: transaction.createdAt,
         updatedAt: transaction.updatedAt,
     }),
@@ -28,7 +27,7 @@ export const MongoTransactionMapper = {
             document.kind.type === 'expense'
                 ? { type: 'expense', category: document.kind.category }
                 : { type: document.kind.type },
-            MongoCalendarDateMapper.toDomain(document.date),
+            Temporal.PlainDate.from(document.date),
             document.createdAt,
             document.updatedAt,
         ),

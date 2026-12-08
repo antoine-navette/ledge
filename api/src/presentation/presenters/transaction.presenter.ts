@@ -12,7 +12,7 @@ export const TransactionPresenter = {
             transaction.kind.type === 'expense'
                 ? { type: 'expense', category: transaction.kind.category }
                 : { type: transaction.kind.type },
-        date: { year: transaction.date.year, month: transaction.date.month, day: transaction.date.day },
+        date: transaction.date.toString(),
         createdAt: transaction.createdAt.toISOString(),
         updatedAt: transaction.updatedAt.toISOString(),
     }),
