@@ -53,7 +53,7 @@ const MonthPage = () => {
 
     const currentMonth = Temporal.Now.plainDateISO().toPlainYearMonth();
     // Before the hooks, which the early returns below can't precede: null when the URL isn't a month
-    const month = parseMonth(params.year, params.month);
+    const month = parseMonth(params.month);
 
     const [state, setState] = useState<
         | { status: 'loading' }

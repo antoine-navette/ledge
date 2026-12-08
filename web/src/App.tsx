@@ -37,8 +37,8 @@ const App = () => {
             <Route element={<AuthGuard />}>
                 <Route element={<AppLayout />}>
                     <Route path="/" element={<Navigate to={yearPath(Temporal.Now.plainDateISO().year)} replace />} />
-                    <Route path="/:year" element={<YearPage />} />
-                    <Route path="/:year/:month" element={<MonthPage />} />
+                    <Route path="/year/:year" element={<YearPage />} />
+                    <Route path="/month/:month" element={<MonthPage />} />
                     <Route path="/profile" element={<ProfilePage />} />
                     {/* Under the guard: the app is private, so a visitor who isn't signed in is sent to the login
                         page, and a signed-in user sees the 404 within the app, with the navigation */}

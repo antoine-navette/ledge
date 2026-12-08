@@ -28,7 +28,6 @@ export const fr: Translations = {
         login: 'Se connecter',
     },
     navigation: {
-        home: 'Accueil',
         profile: 'Profil',
         logout: 'Se déconnecter',
         loggingOut: 'Déconnexion...',
