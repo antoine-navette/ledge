@@ -99,6 +99,9 @@ const UpsertTransactionModal = ({ onClose, transaction, type, month, onUpsert }:
                     </label>
                     <select
                         id="day"
+                        // The first field: typed on the keyboard, a number picks its day (1 then 2 for the 12th). On
+                        // mobile, unlike the name, it doesn't bring up the keyboard as soon as the modal opens
+                        autoFocus
                         value={form.day}
                         onChange={(e) => setForm((prev) => ({ ...prev, day: e.target.value }))}
                         className="w-full border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors border-gray-300"
@@ -124,7 +127,6 @@ const UpsertTransactionModal = ({ onClose, transaction, type, month, onUpsert }:
                     </label>
                     <input
                         id="name"
-                        autoFocus
                         type="text"
                         value={form.name}
                         onChange={(e) => setForm((prev) => ({ ...prev, name: e.target.value }))}
