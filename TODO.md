@@ -45,6 +45,10 @@ entrée terminée est retirée dans le commit qui la termine.
   maintenant un dossier par ressource. Rien de tout ça n'est vérifié aujourd'hui.
 - **Reader CQRS pour l'authentification**, si besoin d'optimiser : charger la session et son user en une seule requête,
   au lieu de deux lectures dans `AuthenticateCommand`.
+- **Passer les instants en `Temporal.Instant`** (`now`, `createdAt`, `updatedAt`, les expirations de session…), à la
+  place de `Date` : immuable, sans heure locale implicite, et jamais invalide. Aucun changement de comportement
+  aujourd'hui, puisque nos `Date` viennent toujours de `new Date()`. Les mappers Mongo convertiront, puisque Mongo stocke
+  des `Date`.
 - **Un script de seed** pour remplir la base de développement en une commande (`npm run seed`, à côté des scripts de
   migration) : un utilisateur de test et quelques mois de transactions variées (revenus, dépenses de chaque catégorie,
   plusieurs « Courses » le même mois). Passe par les entités, donc les données respectent les règles, et refuse de

@@ -4,7 +4,7 @@ import type { TransactionRepository } from '../../../domain/repositories/transac
 export class GetUserTransactionsQuery {
     constructor(private transactionRepository: TransactionRepository) {}
 
-    execute = async (userId: User['id'], year: number, month: number) => {
-        return await this.transactionRepository.findByUserIdAndYearAndMonth(userId, year, month);
+    execute = async (userId: User['id'], month: Temporal.PlainYearMonth) => {
+        return await this.transactionRepository.findByUserIdAndMonth(userId, month);
     };
 }
