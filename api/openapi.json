@@ -57,14 +57,25 @@
                                 "type": "string",
                                 "enum": [
                                     "need",
-                                    "want",
-                                    "investment"
+                                    "want"
                                 ]
                             }
                         },
                         "required": [
                             "type",
                             "category"
+                        ]
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "type": {
+                                "type": "string",
+                                "const": "investment"
+                            }
+                        },
+                        "required": [
+                            "type"
                         ]
                     }
                 ],
@@ -425,14 +436,26 @@
                                 "type": "string",
                                 "enum": [
                                     "need",
-                                    "want",
-                                    "investment"
+                                    "want"
                                 ]
                             }
                         },
                         "required": [
                             "type",
                             "category"
+                        ],
+                        "additionalProperties": false
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "type": {
+                                "type": "string",
+                                "const": "investment"
+                            }
+                        },
+                        "required": [
+                            "type"
                         ],
                         "additionalProperties": false
                     }

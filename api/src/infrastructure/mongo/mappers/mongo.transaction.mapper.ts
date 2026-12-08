@@ -11,9 +11,9 @@ export const MongoTransactionMapper = {
         name: transaction.name,
         amount: transaction.amount,
         kind:
-            transaction.kind.type === 'income'
-                ? { type: 'income' }
-                : { type: 'expense', category: transaction.kind.category },
+            transaction.kind.type === 'expense'
+                ? { type: 'expense', category: transaction.kind.category }
+                : { type: transaction.kind.type },
         date: MongoCalendarDateMapper.toInfrastructure(transaction.date),
         createdAt: transaction.createdAt,
         updatedAt: transaction.updatedAt,
@@ -25,9 +25,9 @@ export const MongoTransactionMapper = {
             document.userId.toString() as User['id'],
             document.name,
             document.amount,
-            document.kind.type === 'income'
-                ? { type: 'income' }
-                : { type: 'expense', category: document.kind.category },
+            document.kind.type === 'expense'
+                ? { type: 'expense', category: document.kind.category }
+                : { type: document.kind.type },
             MongoCalendarDateMapper.toDomain(document.date),
             document.createdAt,
             document.updatedAt,

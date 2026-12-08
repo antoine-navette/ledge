@@ -113,3 +113,10 @@ De simples détails, notés pour ne pas les redécouvrir, sans action prévue.
   repart sans cache npm, et l'audit du `npm install` retélécharge les fiches de chaque paquet vulnérable : environ 30
   secondes avec une vingtaine de vulnérabilités, une demi-seconde avec aucune. `--no-audit` est écarté exprès : cette
   lenteur sert d'alerte qu'il y a des dépendances à corriger.
+- **Les investissements ne suivent que l'argent versé.** Ledge suit un budget, pas un patrimoine : ni la valeur des
+  placements ni leurs performances. Un investissement n'est pas une dépense, donc l'argent qui en revient n'est pas un
+  revenu, sauf ce qui est réellement gagné : les intérêts, les dividendes versés en liquide et la plus-value d'une vente
+  sont des revenus, le capital récupéré n'est noté nulle part (sinon il serait compté deux fois dans l'épargne), une
+  moins-value non plus. Les impôts sur ces gains sont une dépense, notée quand ils sont payés. Le capital récupéré ne
+  fait donc pas baisser le total investi : s'il faut un jour le suivre, ce sera un type « désinvestissement », sans
+  rien changer aux données existantes.
