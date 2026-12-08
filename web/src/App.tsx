@@ -13,7 +13,7 @@ import AppLayout from './layouts/AppLayout.tsx';
 import { yearPath } from './routes.ts';
 import { useLocale } from './hooks/useLocale.ts';
 
-function App() {
+const App = () => {
     const { pathname } = useLocation();
 
     useEffect(() => {
@@ -50,6 +50,6 @@ function App() {
             <Route path="/verify-email/:token" element={<VerifyEmailPage />} />
         </Routes>
     );
-}
+};
 
 export default App;
