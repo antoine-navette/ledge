@@ -70,6 +70,9 @@ entrée terminée est retirée dans le commit qui la termine.
   SASL PLAIN). CVE-2026-129930 nous concerne en théorie : une `MONGO_URL` mal formée met son mot de passe dans le message
   d'erreur, que le démarrage journalise jusqu'à Better Stack. Il faudrait une erreur de configuration au déploiement, et
   seul nous lisons ces logs. Corrigées en 7.9.1. Montée de version majeure du driver, à faire à part.
+- **Passer à TypeScript 7**, le compilateur réécrit en Go : une vérification des types bien plus rapide, en CI comme
+  dans l'éditeur. Il supprime les options dépréciées par TypeScript 6, que notre config stricte n'utilise pas. À faire
+  quand `typescript-eslint` le supportera : il s'arrête aujourd'hui à TypeScript 6.0 (`<6.1.0`).
 - **Approuver les scripts d'installation de `bcrypt` et `esbuild`** (`npm install-scripts approve`, côté API et web) :
   npm 11 prévient qu'ils ne sont pas couverts par `allowScripts`, mais les exécute encore. S'il finit par les bloquer
   par défaut, `bcrypt` ne compilera plus son module natif. Les approuver explicitement protège aussi d'un script ajouté
