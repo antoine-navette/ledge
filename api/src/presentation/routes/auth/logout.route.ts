@@ -1,7 +1,7 @@
 import type { FastifyPluginAsync } from 'fastify';
 import type { FastifyZodOpenApiSchema, FastifyZodOpenApiTypeProvider } from 'fastify-zod-openapi';
-import type { AuthenticateUseCase } from '../../../application/auth/authenticate.use-case.js';
-import type { LogoutUseCase } from '../../../application/auth/logout.use-case.js';
+import type { AuthenticateCommand } from '../../../application/use-cases/auth/authenticate.command.js';
+import type { LogoutCommand } from '../../../application/use-cases/auth/logout.command.js';
 import { isAuthenticated } from '../../middlewares/is-authenticated.middleware.js';
 import { unauthorizedSchema } from '../../schemas/unauthorized.schema.js';
 import { badRequestSchema } from '../../schemas/bad-request.schema.js';
@@ -11,11 +11,11 @@ import { tooManyRequestsSchema } from '../../schemas/too-many-requests.schema.js
 import { internalServerErrorSchema } from '../../schemas/internal-server-error.schema.js';
 
 type Options = {
-    authenticateUseCase: AuthenticateUseCase;
-    logoutUseCase: LogoutUseCase;
+    authenticateCommand: AuthenticateCommand;
+    logoutCommand: LogoutCommand;
 };
 
-export const logoutRoute: FastifyPluginAsync<Options> = async (app, { authenticateUseCase, logoutUseCase }) => {
+export const logoutRoute: FastifyPluginAsync<Options> = async (app, { authenticateCommand, logoutCommand }) => {
     app.withTypeProvider<FastifyZodOpenApiTypeProvider>().route({
         method: 'POST',
         url: '/auth/logout',
@@ -31,9 +31,9 @@ export const logoutRoute: FastifyPluginAsync<Options> = async (app, { authentica
                 500: internalServerErrorSchema,
             },
         } satisfies FastifyZodOpenApiSchema,
-        preHandler: isAuthenticated(authenticateUseCase),
+        preHandler: isAuthenticated(authenticateCommand),
         handler: async (request, reply) => {
-            await logoutUseCase.execute(request.session);
+            await logoutCommand.execute(request.session);
 
             request.log.info('User logged out');
             reply.clearSessionCookie();

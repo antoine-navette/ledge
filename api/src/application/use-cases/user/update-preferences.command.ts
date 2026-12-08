@@ -1,10 +1,10 @@
-import type { User } from '../../domain/entities/user.js';
-import type { UserRepository } from '../../domain/repositories/user.repository.js';
+import type { User } from '../../../domain/entities/user.js';
+import type { UserRepository } from '../../../domain/repositories/user.repository.js';
 
-export class UpdatePreferencesUseCase {
+export class UpdatePreferencesCommand {
     constructor(private userRepository: UserRepository) {}
 
-    // Takes the User rather than its id, like RequestEmailVerificationUseCase: isAuthenticated already loaded it
+    // Takes the User rather than its id, like RequestEmailVerificationCommand: isAuthenticated already loaded it
     execute = async (user: User, preferences: User['preferences']) => {
         const now = new Date();
 

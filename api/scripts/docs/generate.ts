@@ -2,17 +2,17 @@ import { writeFile } from 'node:fs/promises';
 import { initPino } from '../../src/infrastructure/config/pino.js';
 import { loadEnv } from '../../src/infrastructure/config/env.js';
 import { createApp } from '../../src/presentation/app.js';
-import type { AuthenticateUseCase } from '../../src/application/auth/authenticate.use-case.js';
-import type { LogoutUseCase } from '../../src/application/auth/logout.use-case.js';
-import type { LoginUseCase } from '../../src/application/auth/login.use-case.js';
-import type { RegisterUseCase } from '../../src/application/auth/register.use-case.js';
-import type { RequestEmailVerificationUseCase } from '../../src/application/email-verification/request-email-verification.use-case.js';
-import type { VerifyEmailUseCase } from '../../src/application/email-verification/verify-email.use-case.js';
-import type { CreateTransactionUseCase } from '../../src/application/transaction/create-transaction.use-case.js';
-import type { GetUserTransactionsUseCase } from '../../src/application/transaction/get-user-transactions.use-case.js';
-import type { UpdateTransactionUseCase } from '../../src/application/transaction/update-transaction.use-case.js';
-import type { DeleteTransactionUseCase } from '../../src/application/transaction/delete-transaction.use-case.js';
-import type { UpdatePreferencesUseCase } from '../../src/application/user/update-preferences.use-case.js';
+import type { AuthenticateCommand } from '../../src/application/use-cases/auth/authenticate.command.js';
+import type { LogoutCommand } from '../../src/application/use-cases/auth/logout.command.js';
+import type { LoginCommand } from '../../src/application/use-cases/auth/login.command.js';
+import type { RegisterCommand } from '../../src/application/use-cases/auth/register.command.js';
+import type { RequestEmailVerificationCommand } from '../../src/application/use-cases/email-verification/request-email-verification.command.js';
+import type { VerifyEmailCommand } from '../../src/application/use-cases/email-verification/verify-email.command.js';
+import type { CreateTransactionCommand } from '../../src/application/use-cases/transaction/create-transaction.command.js';
+import type { GetUserTransactionsQuery } from '../../src/application/use-cases/transaction/get-user-transactions.query.js';
+import type { UpdateTransactionCommand } from '../../src/application/use-cases/transaction/update-transaction.command.js';
+import type { DeleteTransactionCommand } from '../../src/application/use-cases/transaction/delete-transaction.command.js';
+import type { UpdatePreferencesCommand } from '../../src/application/use-cases/user/update-preferences.command.js';
 
 // No logger yet: the logs config itself may be what's wrong. A config error is deterministic and also makes the
 // migrations fail during deployment, so it doesn't need to reach Better Stack, unlike a startup failure below (e.g.
@@ -32,17 +32,17 @@ const generate = async () => {
         // No route is ever called: only the schemas attached to each route matter for the OpenAPI spec.
         const app = createApp(
             pino.logger,
-            {} as AuthenticateUseCase,
-            {} as LogoutUseCase,
-            {} as LoginUseCase,
-            {} as RegisterUseCase,
-            {} as RequestEmailVerificationUseCase,
-            {} as VerifyEmailUseCase,
-            {} as CreateTransactionUseCase,
-            {} as GetUserTransactionsUseCase,
-            {} as UpdateTransactionUseCase,
-            {} as DeleteTransactionUseCase,
-            {} as UpdatePreferencesUseCase,
+            {} as AuthenticateCommand,
+            {} as LogoutCommand,
+            {} as LoginCommand,
+            {} as RegisterCommand,
+            {} as RequestEmailVerificationCommand,
+            {} as VerifyEmailCommand,
+            {} as CreateTransactionCommand,
+            {} as GetUserTransactionsQuery,
+            {} as UpdateTransactionCommand,
+            {} as DeleteTransactionCommand,
+            {} as UpdatePreferencesCommand,
         );
         await app.ready();
 

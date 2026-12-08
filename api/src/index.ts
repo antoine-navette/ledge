@@ -11,18 +11,18 @@ import { MongoIdGenerator } from './infrastructure/adapters/mongo.id-generator.j
 import { CryptoTokenGenerator } from './infrastructure/adapters/crypto.token-generator.js';
 import { CryptoTokenHasher } from './infrastructure/adapters/crypto.token-hasher.js';
 import { BcryptPasswordHasher } from './infrastructure/adapters/bcrypt.password-hasher.js';
-import { AuthenticateUseCase } from './application/auth/authenticate.use-case.js';
-import { LogoutUseCase } from './application/auth/logout.use-case.js';
-import { LoginUseCase } from './application/auth/login.use-case.js';
-import { RegisterUseCase } from './application/auth/register.use-case.js';
-import { RequestEmailVerificationUseCase } from './application/email-verification/request-email-verification.use-case.js';
-import { VerifyEmailUseCase } from './application/email-verification/verify-email.use-case.js';
+import { AuthenticateCommand } from './application/use-cases/auth/authenticate.command.js';
+import { LogoutCommand } from './application/use-cases/auth/logout.command.js';
+import { LoginCommand } from './application/use-cases/auth/login.command.js';
+import { RegisterCommand } from './application/use-cases/auth/register.command.js';
+import { RequestEmailVerificationCommand } from './application/use-cases/email-verification/request-email-verification.command.js';
+import { VerifyEmailCommand } from './application/use-cases/email-verification/verify-email.command.js';
 import { MongoTransactionRepository } from './infrastructure/mongo/repositories/mongo.transaction.repository.js';
-import { CreateTransactionUseCase } from './application/transaction/create-transaction.use-case.js';
-import { GetUserTransactionsUseCase } from './application/transaction/get-user-transactions.use-case.js';
-import { UpdateTransactionUseCase } from './application/transaction/update-transaction.use-case.js';
-import { DeleteTransactionUseCase } from './application/transaction/delete-transaction.use-case.js';
-import { UpdatePreferencesUseCase } from './application/user/update-preferences.use-case.js';
+import { CreateTransactionCommand } from './application/use-cases/transaction/create-transaction.command.js';
+import { GetUserTransactionsQuery } from './application/use-cases/transaction/get-user-transactions.query.js';
+import { UpdateTransactionCommand } from './application/use-cases/transaction/update-transaction.command.js';
+import { DeleteTransactionCommand } from './application/use-cases/transaction/delete-transaction.command.js';
+import { UpdatePreferencesCommand } from './application/use-cases/user/update-preferences.command.js';
 
 // No logger yet: the logs config itself may be what's wrong. A config error is deterministic and also makes the
 // migrations fail during deployment, so it doesn't need to reach Better Stack, unlike a startup failure below (e.g.
@@ -51,9 +51,9 @@ try {
     const tokenHasher = new CryptoTokenHasher();
     const passwordHasher = new BcryptPasswordHasher();
 
-    const authenticateUseCase = new AuthenticateUseCase(sessionRepository, userRepository, tokenHasher);
-    const logoutUseCase = new LogoutUseCase(sessionRepository);
-    const loginUseCase = new LoginUseCase(
+    const authenticateCommand = new AuthenticateCommand(sessionRepository, userRepository, tokenHasher);
+    const logoutCommand = new LogoutCommand(sessionRepository);
+    const loginCommand = new LoginCommand(
         userRepository,
         sessionRepository,
         passwordHasher,
@@ -61,7 +61,7 @@ try {
         tokenGenerator,
         tokenHasher,
     );
-    const registerUseCase = new RegisterUseCase(
+    const registerCommand = new RegisterCommand(
         userRepository,
         sessionRepository,
         passwordHasher,
@@ -69,32 +69,32 @@ try {
         tokenGenerator,
         tokenHasher,
     );
-    const requestEmailVerificationUseCase = new RequestEmailVerificationUseCase(
+    const requestEmailVerificationCommand = new RequestEmailVerificationCommand(
         userRepository,
         emailSender,
         tokenGenerator,
         tokenHasher,
     );
-    const verifyEmailUseCase = new VerifyEmailUseCase(userRepository, tokenHasher);
-    const createTransactionUseCase = new CreateTransactionUseCase(transactionRepository, idGenerator);
-    const getUserTransactionsUseCase = new GetUserTransactionsUseCase(transactionRepository);
-    const updateTransactionUseCase = new UpdateTransactionUseCase(transactionRepository);
-    const deleteTransactionUseCase = new DeleteTransactionUseCase(transactionRepository);
-    const updatePreferencesUseCase = new UpdatePreferencesUseCase(userRepository);
+    const verifyEmailCommand = new VerifyEmailCommand(userRepository, tokenHasher);
+    const createTransactionCommand = new CreateTransactionCommand(transactionRepository, idGenerator);
+    const getUserTransactionsQuery = new GetUserTransactionsQuery(transactionRepository);
+    const updateTransactionCommand = new UpdateTransactionCommand(transactionRepository);
+    const deleteTransactionCommand = new DeleteTransactionCommand(transactionRepository);
+    const updatePreferencesCommand = new UpdatePreferencesCommand(userRepository);
 
     const app = createApp(
         pino.logger,
-        authenticateUseCase,
-        logoutUseCase,
-        loginUseCase,
-        registerUseCase,
-        requestEmailVerificationUseCase,
-        verifyEmailUseCase,
-        createTransactionUseCase,
-        getUserTransactionsUseCase,
-        updateTransactionUseCase,
-        deleteTransactionUseCase,
-        updatePreferencesUseCase,
+        authenticateCommand,
+        logoutCommand,
+        loginCommand,
+        registerCommand,
+        requestEmailVerificationCommand,
+        verifyEmailCommand,
+        createTransactionCommand,
+        getUserTransactionsQuery,
+        updateTransactionCommand,
+        deleteTransactionCommand,
+        updatePreferencesCommand,
     );
 
     await startServer(app);

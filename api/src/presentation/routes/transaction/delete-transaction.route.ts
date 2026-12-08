@@ -1,8 +1,8 @@
 import type { FastifyPluginAsync } from 'fastify';
 import type { FastifyZodOpenApiSchema, FastifyZodOpenApiTypeProvider } from 'fastify-zod-openapi';
 import z from 'zod';
-import type { DeleteTransactionUseCase } from '../../../application/transaction/delete-transaction.use-case.js';
-import type { AuthenticateUseCase } from '../../../application/auth/authenticate.use-case.js';
+import type { DeleteTransactionCommand } from '../../../application/use-cases/transaction/delete-transaction.command.js';
+import type { AuthenticateCommand } from '../../../application/use-cases/auth/authenticate.command.js';
 import type { Transaction } from '../../../domain/entities/transaction.js';
 import { isAuthenticated } from '../../middlewares/is-authenticated.middleware.js';
 import { badRequestSchema } from '../../schemas/bad-request.schema.js';
@@ -15,13 +15,13 @@ import { tooManyRequestsSchema } from '../../schemas/too-many-requests.schema.js
 import { internalServerErrorSchema } from '../../schemas/internal-server-error.schema.js';
 
 type Options = {
-    deleteTransactionUseCase: DeleteTransactionUseCase;
-    authenticateUseCase: AuthenticateUseCase;
+    deleteTransactionCommand: DeleteTransactionCommand;
+    authenticateCommand: AuthenticateCommand;
 };
 
 export const deleteTransactionRoute: FastifyPluginAsync<Options> = async (
     app,
-    { deleteTransactionUseCase, authenticateUseCase },
+    { deleteTransactionCommand, authenticateCommand },
 ) => {
     app.withTypeProvider<FastifyZodOpenApiTypeProvider>().route({
         method: 'DELETE',
@@ -43,9 +43,9 @@ export const deleteTransactionRoute: FastifyPluginAsync<Options> = async (
                 500: internalServerErrorSchema,
             },
         } satisfies FastifyZodOpenApiSchema,
-        preHandler: isAuthenticated(authenticateUseCase),
+        preHandler: isAuthenticated(authenticateCommand),
         handler: async (request, reply) => {
-            const [transaction, code] = await deleteTransactionUseCase.execute(
+            const [transaction, code] = await deleteTransactionCommand.execute(
                 request.params.id as Transaction['id'],
                 request.session.userId,
             );

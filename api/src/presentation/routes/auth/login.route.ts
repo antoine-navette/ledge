@@ -1,7 +1,7 @@
 import type { FastifyPluginAsync } from 'fastify';
 import type { FastifyZodOpenApiSchema, FastifyZodOpenApiTypeProvider } from 'fastify-zod-openapi';
 import z from 'zod';
-import type { LoginUseCase } from '../../../application/auth/login.use-case.js';
+import type { LoginCommand } from '../../../application/use-cases/auth/login.command.js';
 import { userSchema } from '../../schemas/user.schema.js';
 import { credentialsInvalidSchema } from '../../schemas/credentials-invalid.schema.js';
 import { badRequestSchema } from '../../schemas/bad-request.schema.js';
@@ -12,10 +12,10 @@ import { internalServerErrorSchema } from '../../schemas/internal-server-error.s
 import { UserPresenter } from '../../presenters/user.presenter.js';
 
 type Options = {
-    loginUseCase: LoginUseCase;
+    loginCommand: LoginCommand;
 };
 
-export const loginRoute: FastifyPluginAsync<Options> = async (app, { loginUseCase }) => {
+export const loginRoute: FastifyPluginAsync<Options> = async (app, { loginCommand }) => {
     app.withTypeProvider<FastifyZodOpenApiTypeProvider>().route({
         method: 'POST',
         url: '/auth/login',
@@ -38,7 +38,7 @@ export const loginRoute: FastifyPluginAsync<Options> = async (app, { loginUseCas
         handler: async (request, reply) => {
             const { email, password } = request.body;
 
-            const [session, code] = await loginUseCase.execute(email, password);
+            const [session, code] = await loginCommand.execute(email, password);
             if (code) {
                 if (code === 'USER_NOT_FOUND' || code === 'PASSWORD_WRONG') {
                     request.log.warn({ code }, 'Unauthorized');

@@ -11,17 +11,17 @@ import {
     validatorCompiler,
 } from 'fastify-zod-openapi';
 import type { Logger } from 'pino';
-import type { AuthenticateUseCase } from '../application/auth/authenticate.use-case.js';
-import type { LogoutUseCase } from '../application/auth/logout.use-case.js';
-import type { LoginUseCase } from '../application/auth/login.use-case.js';
-import type { RegisterUseCase } from '../application/auth/register.use-case.js';
-import type { RequestEmailVerificationUseCase } from '../application/email-verification/request-email-verification.use-case.js';
-import type { VerifyEmailUseCase } from '../application/email-verification/verify-email.use-case.js';
-import type { CreateTransactionUseCase } from '../application/transaction/create-transaction.use-case.js';
-import type { GetUserTransactionsUseCase } from '../application/transaction/get-user-transactions.use-case.js';
-import type { UpdateTransactionUseCase } from '../application/transaction/update-transaction.use-case.js';
-import type { DeleteTransactionUseCase } from '../application/transaction/delete-transaction.use-case.js';
-import type { UpdatePreferencesUseCase } from '../application/user/update-preferences.use-case.js';
+import type { AuthenticateCommand } from '../application/use-cases/auth/authenticate.command.js';
+import type { LogoutCommand } from '../application/use-cases/auth/logout.command.js';
+import type { LoginCommand } from '../application/use-cases/auth/login.command.js';
+import type { RegisterCommand } from '../application/use-cases/auth/register.command.js';
+import type { RequestEmailVerificationCommand } from '../application/use-cases/email-verification/request-email-verification.command.js';
+import type { VerifyEmailCommand } from '../application/use-cases/email-verification/verify-email.command.js';
+import type { CreateTransactionCommand } from '../application/use-cases/transaction/create-transaction.command.js';
+import type { GetUserTransactionsQuery } from '../application/use-cases/transaction/get-user-transactions.query.js';
+import type { UpdateTransactionCommand } from '../application/use-cases/transaction/update-transaction.command.js';
+import type { DeleteTransactionCommand } from '../application/use-cases/transaction/delete-transaction.command.js';
+import type { UpdatePreferencesCommand } from '../application/use-cases/user/update-preferences.command.js';
 import type { Session } from '../domain/entities/session.js';
 import type { User } from '../domain/entities/user.js';
 import { SESSION_COOKIE_NAME } from './constants/session-cookie.js';
@@ -56,17 +56,17 @@ declare module 'fastify' {
 
 export const createApp = (
     logger: Logger,
-    authenticateUseCase: AuthenticateUseCase,
-    logoutUseCase: LogoutUseCase,
-    loginUseCase: LoginUseCase,
-    registerUseCase: RegisterUseCase,
-    requestEmailVerificationUseCase: RequestEmailVerificationUseCase,
-    verifyEmailUseCase: VerifyEmailUseCase,
-    createTransactionUseCase: CreateTransactionUseCase,
-    getUserTransactionsUseCase: GetUserTransactionsUseCase,
-    updateTransactionUseCase: UpdateTransactionUseCase,
-    deleteTransactionUseCase: DeleteTransactionUseCase,
-    updatePreferencesUseCase: UpdatePreferencesUseCase,
+    authenticateCommand: AuthenticateCommand,
+    logoutCommand: LogoutCommand,
+    loginCommand: LoginCommand,
+    registerCommand: RegisterCommand,
+    requestEmailVerificationCommand: RequestEmailVerificationCommand,
+    verifyEmailCommand: VerifyEmailCommand,
+    createTransactionCommand: CreateTransactionCommand,
+    getUserTransactionsQuery: GetUserTransactionsQuery,
+    updateTransactionCommand: UpdateTransactionCommand,
+    deleteTransactionCommand: DeleteTransactionCommand,
+    updatePreferencesCommand: UpdatePreferencesCommand,
 ) => {
     const app = Fastify({
         loggerInstance: logger,
@@ -140,17 +140,17 @@ export const createApp = (
     });
 
     // Routes
-    app.register(registerRoute, { registerUseCase });
-    app.register(loginRoute, { loginUseCase });
-    app.register(logoutRoute, { authenticateUseCase, logoutUseCase });
-    app.register(meRoute, { authenticateUseCase });
-    app.register(updatePreferencesRoute, { updatePreferencesUseCase, authenticateUseCase });
-    app.register(requestEmailVerificationRoute, { requestEmailVerificationUseCase, authenticateUseCase });
-    app.register(verifyEmailRoute, { verifyEmailUseCase });
-    app.register(createTransactionRoute, { createTransactionUseCase, authenticateUseCase });
-    app.register(getUserTransactionsRoute, { getUserTransactionsUseCase, authenticateUseCase });
-    app.register(updateTransactionRoute, { updateTransactionUseCase, authenticateUseCase });
-    app.register(deleteTransactionRoute, { deleteTransactionUseCase, authenticateUseCase });
+    app.register(registerRoute, { registerCommand });
+    app.register(loginRoute, { loginCommand });
+    app.register(logoutRoute, { authenticateCommand, logoutCommand });
+    app.register(meRoute, { authenticateCommand });
+    app.register(updatePreferencesRoute, { updatePreferencesCommand, authenticateCommand });
+    app.register(requestEmailVerificationRoute, { requestEmailVerificationCommand, authenticateCommand });
+    app.register(verifyEmailRoute, { verifyEmailCommand });
+    app.register(createTransactionRoute, { createTransactionCommand, authenticateCommand });
+    app.register(getUserTransactionsRoute, { getUserTransactionsQuery, authenticateCommand });
+    app.register(updateTransactionRoute, { updateTransactionCommand, authenticateCommand });
+    app.register(deleteTransactionRoute, { deleteTransactionCommand, authenticateCommand });
 
     // Not found
     app.setNotFoundHandler(async (request, reply) => {
