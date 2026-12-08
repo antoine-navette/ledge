@@ -37,6 +37,12 @@ entrée terminée est retirée dans le commit qui la termine.
   dépenses mois après mois, le moment du mois où l'on dépense le plus… Avec la même case « Hide investments » que la
   page d'un mois.
 
+- **Une page d'accueil**, qui répondrait à « où en suis-je ce mois-ci ? » sans naviguer : le mois en cours en résumé
+  (avec la barre besoins / envies / épargne), un ajout rapide d'une transaction datée d'aujourd'hui, les dernières
+  transactions saisies, une comparaison avec le mois précédent ou la moyenne, un rappel si rien n'a été saisi depuis
+  plusieurs jours. À trancher après la page de statistiques, qui en couvrira une partie. `/` redirige aujourd'hui vers
+  l'année en cours.
+
 ## API
 
 - **Faire respecter l'architecture par le lint** (`eslint-plugin-boundaries` ou `dependency-cruiser`, par exemple), d'un
