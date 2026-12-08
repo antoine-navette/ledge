@@ -1,7 +1,6 @@
 import { useContext } from 'react';
 import { AuthContext } from '../contexts/AuthContext.ts';
 import type { User } from '../entities/User.ts';
-import type { CalendarDate } from '../value-objects/CalendarDate.ts';
 import { en, type Translations } from '../translations/en.ts';
 import { fr } from '../translations/fr.ts';
 
@@ -54,24 +53,14 @@ export const useLocale = () => {
         decimalSeparator: amountFormat.formatToParts(0.5).find((part) => part.type === 'decimal')?.value ?? '.',
         // An instant (a creation date), shown in the user's time zone
         formatDate: (date: Date) => new Intl.DateTimeFormat(locale).format(date),
-        // A day without time zone: read as UTC, so that no time zone can move it to the day before or after
-        formatCalendarDate: (date: CalendarDate) =>
-            new Intl.DateTimeFormat(locale, { timeZone: 'UTC' }).format(
-                new Date(Date.UTC(date.year, date.month - 1, date.day)),
-            ),
-        // month from 1 to 12, like in the routes and CalendarDate. Capitalized, since it is shown on its own as a heading:
-        // French writes its month names in lowercase within a sentence (décembre 2026)
-        formatMonth: (year: number, month: number) =>
-            capitalize(
-                new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
-                    new Date(Date.UTC(year, month - 1)),
-                ),
-            ),
-        formatMonthName: (month: number) =>
-            capitalize(
-                new Intl.DateTimeFormat(locale, { month: 'long', timeZone: 'UTC' }).format(
-                    new Date(Date.UTC(2000, month - 1)),
-                ),
-            ),
+        // A day without time zone, which no time zone can move to the day before or after
+        formatPlainDate: (date: Temporal.PlainDate) => date.toLocaleString(locale),
+        // Through its first day: a PlainYearMonth only formats in the locale's own calendar (Gregorian), and refuses its
+        // ISO one ("Mismatched calendars"). Capitalized, since it is shown on its own as a heading: French writes its
+        // month names in lowercase within a sentence (décembre 2026)
+        formatMonth: (month: Temporal.PlainYearMonth) =>
+            capitalize(month.toPlainDate({ day: 1 }).toLocaleString(locale, { month: 'long', year: 'numeric' })),
+        formatMonthName: (month: Temporal.PlainYearMonth) =>
+            capitalize(month.toPlainDate({ day: 1 }).toLocaleString(locale, { month: 'long' })),
     };
 };

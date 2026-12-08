@@ -5,11 +5,11 @@ import DateNavigator from '../components/DateNavigator';
 import UpsertTransactionModal from '../modals/UpsertTransactionModal.tsx';
 import DeleteTransactionModal from '../modals/DeleteTransactionModal.tsx';
 import { getUserTransactions } from '../services/transaction.ts';
-import type { Transaction, TransactionCategory } from '../entities/Transaction';
+import { Transaction, type TransactionCategory } from '../entities/Transaction';
 import ErrorPage from './ErrorPage.tsx';
 import type { ErrorCode } from '../services/types/ErrorCode.ts';
 import { useLocale } from '../hooks/useLocale.ts';
-import { CalendarDate } from '../value-objects/CalendarDate.ts';
+import { monthPath, parseMonth, yearPath } from '../routes.ts';
 
 // Records, so that a new type or category without its colors fails the build. Full class names, so that Tailwind finds
 // them in the code
@@ -48,12 +48,12 @@ const CATEGORY_BADGE_COLORS: Record<TransactionCategory, string> = {
 
 const MonthPage = () => {
     const navigate = useNavigate();
-    const { t, formatAmount, formatCalendarDate, formatMonth } = useLocale();
+    const { t, formatAmount, formatPlainDate, formatMonth } = useLocale();
     const params = useParams();
 
-    const today = CalendarDate.today();
+    const currentMonth = Temporal.Now.plainDateISO().toPlainYearMonth();
     // Before the hooks, which the early returns below can't precede: null when the URL isn't a month
-    const date = CalendarDate.parseMonth(params.year, params.month);
+    const month = parseMonth(params.year, params.month);
 
     const [state, setState] = useState<
         | { status: 'loading' }
@@ -83,20 +83,19 @@ const MonthPage = () => {
         return () => clearTimeout(timeout);
     }, [toast]);
 
-    // Numbers rather than the date object, which is new on each render, so that the month is only loaded when it changes
-    const year = date?.year;
-    const month = date?.month;
+    // A string rather than the month, which is a new object on each render, so that it is only loaded when it changes
+    const monthKey = month?.toString();
 
     useEffect(() => {
         // Not a month: the page shows an error below, with nothing to load
-        if (year === undefined || month === undefined) return;
+        if (monthKey === undefined) return;
 
         let ignore = false; // Permet d'ignorer les réponses des anciennes requêtes lorsque l'on change de page trop vite
 
         const fetchData = async () => {
             setState({ status: 'loading' });
 
-            const [transactions, code] = await getUserTransactions(year, month);
+            const [transactions, code] = await getUserTransactions(Temporal.PlainYearMonth.from(monthKey));
             if (ignore) return;
             if (code) {
                 setState({ status: 'error', code });
@@ -111,7 +110,7 @@ const MonthPage = () => {
         return () => {
             ignore = true;
         };
-    }, [year, month]);
+    }, [monthKey]);
 
     const handleUpsert = (transaction: Transaction) => {
         const isUpdate = state.status === 'success' && state.transactions.some((t) => t.id === transaction.id);
@@ -139,21 +138,21 @@ const MonthPage = () => {
         });
     };
 
-    // Not a date at all: this page doesn't exist. A real date out of range is a plausible navigation instead
-    if (!date) {
+    // Not a month at all: this page doesn't exist. A real month out of range is a plausible navigation instead
+    if (!month) {
         return <ErrorPage code="ROUTE_NOT_FOUND" />;
     }
 
-    if (!CalendarDate.isSelectableYear(date.year)) {
+    if (!Transaction.isSelectableYear(month.year)) {
         return <Navigate to="/" replace />;
     }
 
-    if (!CalendarDate.isSelectableMonth(date)) {
-        return <Navigate to={CalendarDate.yearPath(date.year)} replace />;
+    if (!Transaction.isSelectableMonth(month)) {
+        return <Navigate to={yearPath(month.year)} replace />;
     }
 
-    const previousMonth = CalendarDate.previousMonth(date);
-    const nextMonth = CalendarDate.nextMonth(date);
+    const previousMonth = month.subtract({ months: 1 });
+    const nextMonth = month.add({ months: 1 });
 
     // Empty until the month is loaded: only shown on success anyway
     const transactions = state.status === 'success' ? state.transactions : [];
@@ -171,13 +170,13 @@ const MonthPage = () => {
             <h1 className="text-3xl font-bold mb-6 text-gray-800">Ledge</h1>
 
             <DateNavigator
-                label={formatMonth(date.year, date.month)}
-                onPrev={() => navigate(CalendarDate.monthPath(previousMonth))}
-                onToday={() => navigate(CalendarDate.monthPath(today))}
-                onNext={() => navigate(CalendarDate.monthPath(nextMonth))}
-                isPrevDisabled={!CalendarDate.isSelectableMonth(previousMonth)}
-                isTodayDisabled={CalendarDate.isSameMonth(date, today)}
-                isNextDisabled={!CalendarDate.isSelectableMonth(nextMonth)}
+                label={formatMonth(month)}
+                onPrev={() => navigate(monthPath(previousMonth))}
+                onToday={() => navigate(monthPath(currentMonth))}
+                onNext={() => navigate(monthPath(nextMonth))}
+                isPrevDisabled={!Transaction.isSelectableMonth(previousMonth)}
+                isTodayDisabled={month.equals(currentMonth)}
+                isNextDisabled={!Transaction.isSelectableMonth(nextMonth)}
             />
 
             {state.status === 'loading' && <p className="text-gray-500">{t.common.loading}</p>}
@@ -241,7 +240,7 @@ const MonthPage = () => {
                                                                 </h4>
 
                                                                 <p className="text-gray-400 text-xs mt-0.5">
-                                                                    {formatCalendarDate(transaction.date)}
+                                                                    {formatPlainDate(transaction.date)}
                                                                 </p>
                                                             </div>
 
@@ -307,8 +306,7 @@ const MonthPage = () => {
                             onClose={() => setModal({ status: 'closed' })}
                             transaction={modal.transaction}
                             type={modal.type}
-                            year={date.year}
-                            month={date.month}
+                            month={month}
                             onUpsert={handleUpsert}
                         />
                     )}
@@ -340,7 +338,7 @@ const MonthPage = () => {
                                 <span className={TYPE_COLORS[toast.transaction.kind.type].amount}>
                                     {formatAmount(toast.transaction.amount)}
                                 </span>{' '}
-                                {t.month.toast.date(formatCalendarDate(toast.transaction.date))}
+                                {t.month.toast.date(formatPlainDate(toast.transaction.date))}
                                 {/* Same badge as in the list, so the category can be checked without looking for the
                                     transaction there */}
                                 {toast.transaction.kind.type === 'expense' && (

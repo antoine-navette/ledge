@@ -1,10 +1,9 @@
 import { useState, FormEvent } from 'react';
 import { createTransaction, updateTransaction } from '../services/transaction.ts';
-import type { Transaction, TransactionCategory } from '../entities/Transaction';
+import { Transaction, type TransactionCategory } from '../entities/Transaction';
 import Modal from '../components/Modal.tsx';
 import type { ErrorCode } from '../services/types/ErrorCode.ts';
 import { useLocale } from '../hooks/useLocale.ts';
-import { CalendarDate } from '../value-objects/CalendarDate.ts';
 
 // A Record, so that a new category without a color fails the build. Full class names, so that Tailwind finds them. The
 // same colors as the category badges of the month page
@@ -17,20 +16,19 @@ interface Props {
     onClose: () => void;
     transaction: Transaction | null;
     type: Transaction['kind']['type'];
-    year: number;
-    month: number;
+    month: Temporal.PlainYearMonth;
     onUpsert: (transaction: Transaction) => void;
 }
 
-const UpsertTransactionModal = ({ onClose, transaction, type, year, month, onUpsert }: Props) => {
+const UpsertTransactionModal = ({ onClose, transaction, type, month, onUpsert }: Props) => {
     const { t, currencySymbol, decimalSeparator } = useLocale();
 
     const [state, setState] = useState<
         { status: 'idle' } | { status: 'loading' } | { status: 'error'; code: ErrorCode }
     >({ status: 'idle' });
 
-    // The page sets the year and the month, so only the day is chosen
-    const days = Array.from({ length: CalendarDate.lastSelectableDay({ year, month }) }, (_, index) => index + 1);
+    // The page sets the month, so only the day is chosen
+    const days = Array.from({ length: Transaction.lastSelectableDay(month) }, (_, index) => index + 1);
 
     const [form, setForm] = useState({
         name: transaction ? transaction.name : '',
@@ -72,7 +70,8 @@ const UpsertTransactionModal = ({ onClose, transaction, type, year, month, onUps
 
         setState({ status: 'loading' });
 
-        const date: CalendarDate = { year, month, day };
+        // Always a day of the list above: the browser requires one
+        const date = month.toPlainDate({ day });
         const [upserted, code] = transaction
             ? await updateTransaction(transaction.id, name, amount, kind, date)
             : await createTransaction(name, amount, kind, date);
