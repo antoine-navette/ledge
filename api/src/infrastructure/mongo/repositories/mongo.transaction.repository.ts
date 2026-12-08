@@ -13,15 +13,18 @@ export class MongoTransactionRepository implements TransactionRepository {
         await this.transactionCollection.insertOne(document);
     };
 
-    findByUserIdAndYearAndMonth = async (
+    findByUserIdAndMonth = async (
         userId: Transaction['userId'],
-        year: number,
-        month: number,
+        month: Temporal.PlainYearMonth,
     ): Promise<Transaction[]> => {
         if (!ObjectId.isValid(userId)) return [];
 
+        // From the first day of the month, up to the first day of the next one: ISO dates sort like strings
+        const from = month.toPlainDate({ day: 1 }).toString();
+        const to = month.add({ months: 1 }).toPlainDate({ day: 1 }).toString();
+
         const documents = await this.transactionCollection
-            .find({ userId: new ObjectId(userId), 'date.year': year, 'date.month': month })
+            .find({ userId: new ObjectId(userId), date: { $gte: from, $lt: to } })
             .toArray();
 
         return documents.map((document) => MongoTransactionMapper.toDomain(document));
