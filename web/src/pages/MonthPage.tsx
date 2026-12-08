@@ -48,7 +48,7 @@ const CATEGORY_BADGE_COLORS: Record<TransactionCategory, string> = {
 
 const MonthPage = () => {
     const navigate = useNavigate();
-    const { t, formatAmount, formatPlainDate, formatMonth } = useLocale();
+    const { t, formatAmount, formatPlainDate, formatMonth, formatPercent } = useLocale();
     const params = useParams();
 
     const currentMonth = Temporal.Now.plainDateISO().toPlainYearMonth();
@@ -165,6 +165,20 @@ const MonthPage = () => {
     // Investments aren't spent, so they don't lower it: their total is their column's
     const savings = totalIncomes - totalExpenses;
 
+    // How the incomes split between needs, wants and savings, each as a share of the incomes: the savings one is the
+    // savings rate. The bar is drawn against the incomes, or against the expenses when they exceed them, so that it
+    // never overflows: the savings then have no segment, and their negative share is only written
+    const totalNeeds = expenses
+        .filter((t) => t.kind.type === 'expense' && t.kind.category === 'need')
+        .reduce((acc, t) => acc + t.amount, 0);
+    const totalWants = totalExpenses - totalNeeds;
+    const barBase = Math.max(totalIncomes, totalExpenses);
+    const shares = [
+        { key: 'need', label: t.transaction.categories.need, amount: totalNeeds, color: 'bg-blue-500' },
+        { key: 'want', label: t.transaction.categories.want, amount: totalWants, color: 'bg-orange-500' },
+        { key: 'savings', label: t.month.savings, amount: savings, color: 'bg-green-500' },
+    ];
+
     return (
         <div className="flex flex-col flex-1 items-center p-4">
             <h1 className="text-3xl font-bold mb-6 text-gray-800">Ledge</h1>
@@ -192,6 +206,42 @@ const MonthPage = () => {
                         >
                             {formatAmount(savings)}
                         </p>
+
+                        {/* Without incomes, there's nothing to split: no share can be computed */}
+                        {totalIncomes > 0 && (
+                            <>
+                                {/* Hidden from screen readers: the legend below gives the same values */}
+                                <div
+                                    aria-hidden="true"
+                                    className="flex h-3 mt-4 rounded-full overflow-hidden bg-gray-100"
+                                >
+                                    {shares.map(
+                                        (share) =>
+                                            share.amount > 0 && (
+                                                <div
+                                                    key={share.key}
+                                                    className={share.color}
+                                                    style={{ width: `${(share.amount / barBase) * 100}%` }}
+                                                />
+                                            ),
+                                    )}
+                                </div>
+
+                                <div className="flex flex-wrap justify-center gap-x-6 gap-y-1 mt-2 text-sm text-gray-600">
+                                    {shares.map((share) => (
+                                        <span key={share.key} className="flex items-center gap-2">
+                                            <span className={`size-2.5 rounded-full ${share.color}`} />
+                                            {share.label}
+                                            <span
+                                                className={`font-semibold ${share.amount < 0 ? 'text-red-700' : 'text-gray-800'}`}
+                                            >
+                                                {formatPercent(share.amount / totalIncomes)}
+                                            </span>
+                                        </span>
+                                    ))}
+                                </div>
+                            </>
+                        )}
                     </div>
 
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 w-full max-w-6xl">

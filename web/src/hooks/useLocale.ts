@@ -39,6 +39,8 @@ export const useLocale = () => {
         currencyDisplay: 'narrowSymbol',
     });
 
+    const percentFormat = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 });
+
     const capitalize = (text: string) => text.charAt(0).toLocaleUpperCase(locale) + text.slice(1);
 
     return {
@@ -53,6 +55,8 @@ export const useLocale = () => {
         decimalSeparator: amountFormat.formatToParts(0.5).find((part) => part.type === 'decimal')?.value ?? '.',
         // An instant (a creation date), shown in the user's time zone
         formatDate: (date: Date) => new Intl.DateTimeFormat(locale).format(date),
+        // A ratio, 0.5 for 50 %: rounded to the unit, enough to compare shares
+        formatPercent: (ratio: number) => percentFormat.format(ratio),
         // A day without time zone, which no time zone can move to the day before or after
         formatPlainDate: (date: Temporal.PlainDate) => date.toLocaleString(locale),
         // Through its first day: a PlainYearMonth only formats in the locale's own calendar (Gregorian), and refuses its
