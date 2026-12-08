@@ -63,11 +63,17 @@ const transactionTypes: Record<
         addTitle: 'Add expense',
         editTitle: 'Edit expense',
     },
+    investment: {
+        title: 'Investments',
+        add: 'Investment',
+        empty: 'No investment for this month.',
+        addTitle: 'Add investment',
+        editTitle: 'Edit investment',
+    },
 };
 const categoryLabels: Record<TransactionCategory, string> = {
     need: 'Need',
     want: 'Want',
-    investment: 'Investment',
 };
 
 // The reference language: its shape is the type every other language must follow, so that a missing text fails the
@@ -133,8 +139,7 @@ export const en = {
         categories: categoryLabels,
     },
     month: {
-        totalBalance: 'Total balance',
-        hideInvestments: 'Hide investments',
+        savings: 'Savings',
         edit: 'Edit',
         delete: 'Delete',
         toast: {

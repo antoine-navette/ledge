@@ -31,13 +31,19 @@ const TYPE_COLORS: Record<
         amount: 'text-red-700',
         button: 'bg-red-600 hover:bg-red-700',
     },
+    investment: {
+        background: 'bg-violet-50',
+        heading: 'text-violet-700',
+        total: 'text-violet-800',
+        amount: 'text-violet-700',
+        button: 'bg-violet-600 hover:bg-violet-700',
+    },
 };
 
 // The same colors as the category buttons of the upsert modal
 const CATEGORY_BADGE_COLORS: Record<TransactionCategory, string> = {
     need: 'bg-blue-100 text-blue-700',
-    want: 'bg-red-100 text-red-700',
-    investment: 'bg-green-100 text-green-700',
+    want: 'bg-orange-100 text-orange-700',
 };
 
 const MonthPage = () => {
@@ -61,10 +67,6 @@ const MonthPage = () => {
         | { status: 'upsert'; type: Transaction['kind']['type']; transaction: Transaction | null }
         | { status: 'delete'; transaction: Transaction }
     >({ status: 'closed' });
-
-    // Off on each load, so that the full month stays the default view. Kept from one month to the next, since the page
-    // stays mounted, to compare months without investments
-    const [hideInvestments, setHideInvestments] = useState(false);
 
     // A short confirmation of the last action. A new one replaces it, rather than piling up
     // The transaction is shown whole, enough to spot a typo in the amount or the day
@@ -156,12 +158,13 @@ const MonthPage = () => {
     // Empty until the month is loaded: only shown on success anyway
     const transactions = state.status === 'success' ? state.transactions : [];
     const incomes = transactions.filter((t) => t.kind.type === 'income').sort((a, b) => b.amount - a.amount);
-    const expenses = transactions
-        .filter((t) => t.kind.type === 'expense' && !(hideInvestments && t.kind.category === 'investment'))
-        .sort((a, b) => b.amount - a.amount);
+    const expenses = transactions.filter((t) => t.kind.type === 'expense').sort((a, b) => b.amount - a.amount);
+    const investments = transactions.filter((t) => t.kind.type === 'investment').sort((a, b) => b.amount - a.amount);
     const totalIncomes = incomes.reduce((acc, t) => acc + t.amount, 0);
     const totalExpenses = expenses.reduce((acc, t) => acc + t.amount, 0);
-    const total = totalIncomes - totalExpenses;
+    const totalInvestments = investments.reduce((acc, t) => acc + t.amount, 0);
+    // Investments aren't spent, so they don't lower it: their total is their column's
+    const savings = totalIncomes - totalExpenses;
 
     return (
         <div className="flex flex-col flex-1 items-center p-4">
@@ -183,24 +186,24 @@ const MonthPage = () => {
 
             {state.status === 'success' && (
                 <>
-                    <div className="w-full max-w-5xl bg-white shadow-md rounded-lg p-4 mb-6 text-center">
-                        <h3 className="text-xl font-semibold text-gray-800">{t.month.totalBalance}</h3>
+                    <div className="w-full max-w-6xl bg-white shadow-md rounded-lg p-4 mb-6 text-center">
+                        <h3 className="text-xl font-semibold text-gray-800">{t.month.savings}</h3>
                         <p
-                            className={`text-2xl font-bold ${total > 0 ? 'text-green-900' : total < 0 ? 'text-red-900' : 'text-black'}`}
+                            className={`text-2xl font-bold ${savings > 0 ? 'text-green-900' : savings < 0 ? 'text-red-900' : 'text-black'}`}
                         >
-                            {formatAmount(total)}
+                            {formatAmount(savings)}
                         </p>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-5xl">
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 w-full max-w-6xl">
                         {(
                             [
                                 { type: 'income', transactions: incomes, total: totalIncomes },
                                 { type: 'expense', transactions: expenses, total: totalExpenses },
+                                { type: 'investment', transactions: investments, total: totalInvestments },
                             ] as const
                         ).map((section) => {
                             const colors = TYPE_COLORS[section.type];
-                            const sign = section.type === 'income' ? '+' : '-';
                             const texts = t.transaction.types[section.type];
 
                             return (
@@ -224,18 +227,6 @@ const MonthPage = () => {
                                             </p>
                                         </div>
 
-                                        {section.type === 'expense' && (
-                                            <label className="flex items-center justify-end gap-2 mb-3 text-sm text-gray-600 cursor-pointer select-none">
-                                                {t.month.hideInvestments}
-                                                <input
-                                                    type="checkbox"
-                                                    checked={hideInvestments}
-                                                    onChange={(e) => setHideInvestments(e.target.checked)}
-                                                    className="cursor-pointer"
-                                                />
-                                            </label>
-                                        )}
-
                                         <div className="flex flex-col gap-2">
                                             {section.transactions.length > 0 ? (
                                                 section.transactions.map((transaction) => (
@@ -256,7 +247,7 @@ const MonthPage = () => {
 
                                                             <div className="flex flex-col items-end">
                                                                 <p className={`font-bold ${colors.amount}`}>
-                                                                    {sign} {formatAmount(transaction.amount)}
+                                                                    {formatAmount(transaction.amount)}
                                                                 </p>
 
                                                                 {transaction.kind.type === 'expense' && (
@@ -347,7 +338,6 @@ const MonthPage = () => {
                             </p>
                             <p className="text-gray-500">
                                 <span className={TYPE_COLORS[toast.transaction.kind.type].amount}>
-                                    {toast.transaction.kind.type === 'income' ? '+' : '-'}{' '}
                                     {formatAmount(toast.transaction.amount)}
                                 </span>{' '}
                                 {t.month.toast.date(formatCalendarDate(toast.transaction.date))}
@@ -355,13 +345,7 @@ const MonthPage = () => {
                                     transaction there */}
                                 {toast.transaction.kind.type === 'expense' && (
                                     <span
-                                        className={`ml-2 text-xs px-2 py-0.5 rounded-full font-medium ${
-                                            toast.transaction.kind.category === 'need'
-                                                ? 'bg-blue-100 text-blue-700'
-                                                : toast.transaction.kind.category === 'want'
-                                                  ? 'bg-red-100 text-red-700'
-                                                  : 'bg-green-100 text-green-700'
-                                        }`}
+                                        className={`ml-2 text-xs px-2 py-0.5 rounded-full font-medium ${CATEGORY_BADGE_COLORS[toast.transaction.kind.category]}`}
                                     >
                                         {t.transaction.categories[toast.transaction.kind.category]}
                                     </span>

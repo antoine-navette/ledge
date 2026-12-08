@@ -79,16 +79,21 @@ export const fr: Translations = {
                 addTitle: 'Ajouter une dépense',
                 editTitle: 'Modifier une dépense',
             },
+            investment: {
+                title: 'Investissements',
+                add: 'Investissement',
+                empty: 'Aucun investissement ce mois-ci.',
+                addTitle: 'Ajouter un investissement',
+                editTitle: 'Modifier un investissement',
+            },
         },
         categories: {
             need: 'Besoin',
             want: 'Envie',
-            investment: 'Investissement',
         },
     },
     month: {
-        totalBalance: 'Solde total',
-        hideInvestments: 'Masquer les investissements',
+        savings: 'Épargne',
         edit: 'Modifier',
         delete: 'Supprimer',
         // A noun rather than a past participle, which would have to agree with a name of unknown gender

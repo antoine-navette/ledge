@@ -14,11 +14,13 @@ export class Transaction {
         // In cents, to keep amounts exact: decimals can't all be stored exactly in binary (542.42 * 100 is
         // 54241.99999999999)
         public readonly amount: number,
-        // Income or expense, with what only applies to each: an income can't have a category, since there's no field
-        // for it. Always set and replaced as a whole, so the type and the category can never disagree
+        // Income, expense or investment, with what only applies to each: only an expense has a category, the others
+        // have no field for it. Always set and replaced as a whole, so the type and the category can never disagree. An
+        // investment isn't an expense: the money changes form but is still owned, so it never counts as spent
         public readonly kind:
             | { readonly type: 'income' }
-            | { readonly type: 'expense'; readonly category: 'need' | 'want' | 'investment' },
+            | { readonly type: 'expense'; readonly category: 'need' | 'want' }
+            | { readonly type: 'investment' },
         public readonly date: CalendarDate,
         public readonly createdAt: Date,
         public readonly updatedAt: Date,
