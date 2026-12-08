@@ -1,3 +1,6 @@
+// First, before anything reads dates: installs Temporal where the browser doesn't have it yet (Safari), and keeps the
+// native one elsewhere
+import 'temporal-polyfill/global';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './index.css';
