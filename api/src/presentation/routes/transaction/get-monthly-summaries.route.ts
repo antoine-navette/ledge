@@ -1,0 +1,62 @@
+import type { FastifyPluginAsync } from 'fastify';
+import type { FastifyZodOpenApiSchema, FastifyZodOpenApiTypeProvider } from 'fastify-zod-openapi';
+import z from 'zod';
+import type { GetMonthlySummariesQuery } from '../../../application/use-cases/transaction/get-monthly-summaries.query.js';
+import type { AuthenticateCommand } from '../../../application/use-cases/auth/authenticate.command.js';
+import { isAuthenticated } from '../../middlewares/is-authenticated.middleware.js';
+import { monthlySummarySchema } from '../../schemas/monthly-summary.schema.js';
+import { plainYearMonthSchema } from '../../schemas/plain-year-month.schema.js';
+import { badRequestSchema } from '../../schemas/bad-request.schema.js';
+import { unauthorizedSchema } from '../../schemas/unauthorized.schema.js';
+import { unprocessableContentSchema } from '../../schemas/unprocessable-content.schema.js';
+import { tooManyRequestsSchema } from '../../schemas/too-many-requests.schema.js';
+import { internalServerErrorSchema } from '../../schemas/internal-server-error.schema.js';
+import { MonthlySummaryPresenter } from '../../presenters/monthly-summary.presenter.js';
+
+type Options = {
+    getMonthlySummariesQuery: GetMonthlySummariesQuery;
+    authenticateCommand: AuthenticateCommand;
+};
+
+export const getMonthlySummariesRoute: FastifyPluginAsync<Options> = async (
+    app,
+    { getMonthlySummariesQuery, authenticateCommand },
+) => {
+    app.withTypeProvider<FastifyZodOpenApiTypeProvider>().route({
+        method: 'GET',
+        url: '/transactions/monthly-summaries',
+        schema: {
+            tags: ['Transaction'],
+            // Both months included. Only their format: whether the range can be asked is the query's rule, answered
+            // with a 422
+            querystring: z.object({
+                from: plainYearMonthSchema,
+                to: plainYearMonthSchema,
+            }),
+            response: {
+                // Only the months with at least one transaction, in order
+                200: z.array(monthlySummarySchema),
+                400: badRequestSchema,
+                401: unauthorizedSchema,
+                422: unprocessableContentSchema,
+                429: tooManyRequestsSchema,
+                500: internalServerErrorSchema,
+            },
+        } satisfies FastifyZodOpenApiSchema,
+        preHandler: isAuthenticated(authenticateCommand),
+        handler: async (request, reply) => {
+            const { from, to } = request.query;
+
+            const [summaries, code] = await getMonthlySummariesQuery.execute(request.session.userId, from, to);
+            if (code) {
+                if (code === 'MONTH_RANGE_INVALID') {
+                    request.log.warn({ code }, 'Unprocessable content');
+                    return reply.status(422).send({ code: 'UNPROCESSABLE_CONTENT' });
+                }
+                return code satisfies never;
+            }
+
+            return reply.status(200).send(summaries.map(MonthlySummaryPresenter.toSchema));
+        },
+    });
+};
