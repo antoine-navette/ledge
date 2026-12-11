@@ -33,6 +33,19 @@ const AppLayout = () => {
                     <NavLink to="/" className="text-xl font-bold text-gray-800 hover:text-blue-600 transition">
                         Ledge
                     </NavLink>
+
+                    <NavLink
+                        to="/statistics"
+                        className={({ isActive }) =>
+                            `text-sm ${
+                                isActive
+                                    ? 'text-blue-600 underline underline-offset-4'
+                                    : 'text-gray-600 hover:text-blue-600'
+                            } transition`
+                        }
+                    >
+                        {t.navigation.statistics}
+                    </NavLink>
                 </div>
 
                 <div className="flex items-center gap-4">

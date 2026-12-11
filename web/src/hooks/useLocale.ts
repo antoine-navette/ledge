@@ -41,6 +41,14 @@ export const useLocale = () => {
 
     const percentFormat = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 });
 
+    // For a chart's axis, where space is short: 1,2 k€, $12K
+    const compactAmountFormat = new Intl.NumberFormat(locale, {
+        style: 'currency',
+        currency,
+        currencyDisplay: 'narrowSymbol',
+        notation: 'compact',
+    });
+
     const capitalize = (text: string) => text.charAt(0).toLocaleUpperCase(locale) + text.slice(1);
 
     return {
@@ -64,6 +72,11 @@ export const useLocale = () => {
         // month names in lowercase within a sentence (décembre 2026)
         formatMonth: (month: Temporal.PlainYearMonth) =>
             capitalize(month.toPlainDate({ day: 1 }).toLocaleString(locale, { month: 'long', year: 'numeric' })),
+        // Short, for a chart's axis or a table: Déc. 26
+        formatShortMonth: (month: Temporal.PlainYearMonth) =>
+            capitalize(month.toPlainDate({ day: 1 }).toLocaleString(locale, { month: 'short', year: '2-digit' })),
+        // Amounts are in cents, like formatAmount
+        formatCompactAmount: (cents: number) => compactAmountFormat.format(cents / 100),
         formatMonthName: (month: Temporal.PlainYearMonth) =>
             capitalize(month.toPlainDate({ day: 1 }).toLocaleString(locale, { month: 'long' })),
     };

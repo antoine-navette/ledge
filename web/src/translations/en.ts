@@ -104,6 +104,7 @@ export const en = {
         login: 'Login',
     },
     navigation: {
+        statistics: 'Statistics',
         profile: 'Profile',
         logout: 'Logout',
         loggingOut: 'Logging out...',
@@ -147,6 +148,21 @@ export const en = {
             deleted: 'Deleted',
             date: (date: string) => `on ${date}`,
         },
+    },
+    statistics: {
+        lastTwelveMonths: 'Last 12 months',
+        byYear: 'By year',
+        average: (amount: string) => `${amount} a month on average`,
+        // Months without transactions are left out of the averages: an empty month is one that wasn't entered yet
+        averagesHint: (count: number) =>
+            count === 1
+                ? 'Averages over the only month with transactions.'
+                : `Averages over the ${count} months with transactions.`,
+        breakdown: 'Where the incomes go',
+        byMonth: 'Month by month',
+        month: 'Month',
+        savingsRate: 'Savings rate',
+        empty: 'No transaction over this period.',
     },
     upsertTransaction: {
         day: 'Day',

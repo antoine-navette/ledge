@@ -5,7 +5,7 @@ import ErrorPage from './ErrorPage.tsx';
 import { useLocale } from '../hooks/useLocale.ts';
 import { Transaction } from '../entities/Transaction.ts';
 import { monthPath, parseYear, yearPath } from '../routes.ts';
-import type { MonthlySummary } from '../entities/MonthlySummary.ts';
+import { MonthlySummary } from '../entities/MonthlySummary.ts';
 import type { ErrorCode } from '../services/types/ErrorCode.ts';
 import { getMonthlySummaries } from '../services/transaction.ts';
 
@@ -97,8 +97,7 @@ const YearPage = () => {
                     // Only the months with at least one transaction have a summary: the others show their name alone
                     const summary =
                         state.status === 'success' ? state.summaries.find((s) => s.month.equals(month)) : undefined;
-                    // Investments aren't spent, so they don't lower it, as on the month page
-                    const savings = summary ? summary.incomes - summary.needs - summary.wants : null;
+                    const savings = summary ? MonthlySummary.savings(summary) : null;
 
                     return (
                         <Link

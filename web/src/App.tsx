@@ -6,12 +6,15 @@ import RegisterPage from './pages/RegisterPage.tsx';
 import ProfilePage from './pages/ProfilePage.tsx';
 import VerifyEmailPage from './pages/VerifyEmailPage.tsx';
 import ErrorPage from './pages/ErrorPage.tsx';
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import AuthGuard from './guards/AuthGuard.tsx';
 import GuestGuard from './guards/GuestGuard.tsx';
 import AppLayout from './layouts/AppLayout.tsx';
 import { yearPath } from './routes.ts';
 import { useLocale } from './hooks/useLocale.ts';
+
+// Loaded on first visit: Recharts weighs more than the rest of the app, so the other pages don't download it
+const StatisticsPage = lazy(() => import('./pages/StatisticsPage.tsx'));
 
 const App = () => {
     const { pathname } = useLocation();
@@ -22,7 +25,7 @@ const App = () => {
 
     // index.html starts in English: the attribute then follows the locale, for screen readers, spell checkers and
     // translation tools
-    const { locale } = useLocale();
+    const { t, locale } = useLocale();
     useEffect(() => {
         document.documentElement.lang = locale;
     }, [locale]);
@@ -39,6 +42,14 @@ const App = () => {
                     <Route path="/" element={<Navigate to={yearPath(Temporal.Now.plainDateISO().year)} replace />} />
                     <Route path="/year/:year" element={<YearPage />} />
                     <Route path="/month/:month" element={<MonthPage />} />
+                    <Route
+                        path="/statistics"
+                        element={
+                            <Suspense fallback={<p className="text-gray-500 text-center p-4">{t.common.loading}</p>}>
+                                <StatisticsPage />
+                            </Suspense>
+                        }
+                    />
                     <Route path="/profile" element={<ProfilePage />} />
                     {/* Under the guard: the app is private, so a visitor who isn't signed in is sent to the login
                         page, and a signed-in user sees the 404 within the app, with the navigation */}

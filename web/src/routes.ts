@@ -18,3 +18,6 @@ export const parseMonth = (month: string | undefined) => {
 export const yearPath = (year: number) => `/year/${year}`;
 
 export const monthPath = (month: Temporal.PlainYearMonth) => `/month/${month.toString()}`;
+
+// The last 12 months without a year, a calendar year with one
+export const statisticsPath = (year: number | null) => (year === null ? '/statistics' : `/statistics?year=${year}`);
