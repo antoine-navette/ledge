@@ -4,11 +4,6 @@ Ce qu'il reste à faire sur le projet, par catégorie. Les conventions sont cell
 `web-conventions` et `docker-conventions` (`antoine-navette/claude-plugins`, déclarés dans `.claude/settings.json`). Une
 entrée terminée est retirée dans le commit qui la termine.
 
-## Alignement sur les conventions
-
-- Prolonger la session au plus une fois par jour (`EXTENSION_INTERVAL`, comme dans Saffy), au lieu d'une écriture en
-  base à chaque requête authentifiée.
-
 ## Fonctionnalités
 
 - **Revoir l'authentification**, dans une même branche :
@@ -58,8 +53,6 @@ entrée terminée est retirée dans le commit qui la termine.
   d'autres qui servent dans les deux sens (`transactionKindSchema`). Sans convention de nommage pour les distinguer.
   À trancher : un dossier ou un suffixe par sens (entrée, sortie, partagé), quand un schéma d'entrée sort de sa route,
   et comment nommer ceux qui transforment.
-- **Reader CQRS pour l'authentification**, si besoin d'optimiser : charger la session et son user en une seule requête,
-  au lieu de deux lectures dans `AuthenticateCommand`.
 - **Passer les instants en `Temporal.Instant`** (`now`, `createdAt`, `updatedAt`, les expirations de session…), à la
   place de `Date` : immuable, sans heure locale implicite, et jamais invalide. Aucun changement de comportement
   aujourd'hui, puisque nos `Date` viennent toujours de `new Date()`. Les mappers Mongo convertiront, puisque Mongo stocke
