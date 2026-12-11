@@ -4,11 +4,6 @@ Ce qu'il reste à faire sur le projet, par catégorie. Les conventions sont cell
 `web-conventions` et `docker-conventions` (`antoine-navette/claude-plugins`, déclarés dans `.claude/settings.json`). Une
 entrée terminée est retirée dans le commit qui la termine.
 
-## Alignement sur les conventions
-
-- Prolonger la session au plus une fois par jour (`EXTENSION_INTERVAL`, comme dans Saffy), au lieu d'une écriture en
-  base à chaque requête authentifiée.
-
 ## Fonctionnalités
 
 - **Revoir l'authentification**, dans une même branche :
