@@ -14,13 +14,14 @@ export class AuthenticateCommand {
 
         const session = await this.sessionRepository.findByTokenHash(this.tokenHasher.hash(token));
         if (!session) return [null, 'SESSION_NOT_FOUND'] as const;
-        if (session.expiresAt < now) return [null, 'SESSION_EXPIRED'] as const;
 
         const user = await this.userRepository.findById(session.userId);
         if (!user) return [null, 'USER_NOT_FOUND'] as const;
 
-        const extended = session.extend(now);
-        await this.sessionRepository.save(extended);
+        const [extended, code] = session.extend(now);
+        if (code) return [null, code] as const;
+        // The same session when extended less than a day ago: nothing to save
+        if (extended !== session) await this.sessionRepository.save(extended);
 
         // The token itself isn't stored, but the cookie is renewed with it
         return [Object.assign(extended, { token, user }), null] as const;
