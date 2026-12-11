@@ -20,6 +20,8 @@ import { VerifyEmailCommand } from './application/use-cases/email-verification/v
 import { MongoTransactionRepository } from './infrastructure/mongo/repositories/mongo.transaction.repository.js';
 import { CreateTransactionCommand } from './application/use-cases/transaction/create-transaction.command.js';
 import { GetUserTransactionsQuery } from './application/use-cases/transaction/get-user-transactions.query.js';
+import { GetMonthlySummariesQuery } from './application/use-cases/transaction/get-monthly-summaries.query.js';
+import { MongoMonthlySummariesReader } from './infrastructure/mongo/readers/mongo.monthly-summaries.reader.js';
 import { UpdateTransactionCommand } from './application/use-cases/transaction/update-transaction.command.js';
 import { DeleteTransactionCommand } from './application/use-cases/transaction/delete-transaction.command.js';
 import { UpdatePreferencesCommand } from './application/use-cases/user/update-preferences.command.js';
@@ -44,6 +46,8 @@ try {
     const userRepository = new MongoUserRepository(mongo.db.collection('users'));
     const sessionRepository = new MongoSessionRepository(mongo.db.collection('sessions'));
     const transactionRepository = new MongoTransactionRepository(mongo.db.collection('transactions'));
+
+    const monthlySummariesReader = new MongoMonthlySummariesReader(mongo.db.collection('transactions'));
 
     const emailSender = new NodemailerEmailSender(smtp.transporter, env.emailFrom, env.webUrl);
     const idGenerator = new MongoIdGenerator();
@@ -78,6 +82,7 @@ try {
     const verifyEmailCommand = new VerifyEmailCommand(userRepository, tokenHasher);
     const createTransactionCommand = new CreateTransactionCommand(transactionRepository, idGenerator);
     const getUserTransactionsQuery = new GetUserTransactionsQuery(transactionRepository);
+    const getMonthlySummariesQuery = new GetMonthlySummariesQuery(monthlySummariesReader);
     const updateTransactionCommand = new UpdateTransactionCommand(transactionRepository);
     const deleteTransactionCommand = new DeleteTransactionCommand(transactionRepository);
     const updatePreferencesCommand = new UpdatePreferencesCommand(userRepository);
@@ -92,6 +97,7 @@ try {
         verifyEmailCommand,
         createTransactionCommand,
         getUserTransactionsQuery,
+        getMonthlySummariesQuery,
         updateTransactionCommand,
         deleteTransactionCommand,
         updatePreferencesCommand,

@@ -19,6 +19,7 @@ import type { RequestEmailVerificationCommand } from '../application/use-cases/e
 import type { VerifyEmailCommand } from '../application/use-cases/email-verification/verify-email.command.js';
 import type { CreateTransactionCommand } from '../application/use-cases/transaction/create-transaction.command.js';
 import type { GetUserTransactionsQuery } from '../application/use-cases/transaction/get-user-transactions.query.js';
+import type { GetMonthlySummariesQuery } from '../application/use-cases/transaction/get-monthly-summaries.query.js';
 import type { UpdateTransactionCommand } from '../application/use-cases/transaction/update-transaction.command.js';
 import type { DeleteTransactionCommand } from '../application/use-cases/transaction/delete-transaction.command.js';
 import type { UpdatePreferencesCommand } from '../application/use-cases/user/update-preferences.command.js';
@@ -34,6 +35,7 @@ import { requestEmailVerificationRoute } from './routes/email-verification/reque
 import { verifyEmailRoute } from './routes/email-verification/verify-email.route.js';
 import { createTransactionRoute } from './routes/transaction/create-transaction.route.js';
 import { getUserTransactionsRoute } from './routes/transaction/get-user-transactions.route.js';
+import { getMonthlySummariesRoute } from './routes/transaction/get-monthly-summaries.route.js';
 import { updateTransactionRoute } from './routes/transaction/update-transaction.route.js';
 import { deleteTransactionRoute } from './routes/transaction/delete-transaction.route.js';
 import type { RouteNotFoundSchema } from './schemas/route-not-found.schema.js';
@@ -64,6 +66,7 @@ export const createApp = (
     verifyEmailCommand: VerifyEmailCommand,
     createTransactionCommand: CreateTransactionCommand,
     getUserTransactionsQuery: GetUserTransactionsQuery,
+    getMonthlySummariesQuery: GetMonthlySummariesQuery,
     updateTransactionCommand: UpdateTransactionCommand,
     deleteTransactionCommand: DeleteTransactionCommand,
     updatePreferencesCommand: UpdatePreferencesCommand,
@@ -149,6 +152,7 @@ export const createApp = (
     app.register(verifyEmailRoute, { verifyEmailCommand });
     app.register(createTransactionRoute, { createTransactionCommand, authenticateCommand });
     app.register(getUserTransactionsRoute, { getUserTransactionsQuery, authenticateCommand });
+    app.register(getMonthlySummariesRoute, { getMonthlySummariesQuery, authenticateCommand });
     app.register(updateTransactionRoute, { updateTransactionCommand, authenticateCommand });
     app.register(deleteTransactionRoute, { deleteTransactionCommand, authenticateCommand });
 

@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import YearPage from './pages/YearPage.tsx';
 import MonthPage from './pages/MonthPage.tsx';
+import StatisticsPage from './pages/StatisticsPage.tsx';
 import LoginPage from './pages/LoginPage.tsx';
 import RegisterPage from './pages/RegisterPage.tsx';
 import ProfilePage from './pages/ProfilePage.tsx';
@@ -39,6 +40,7 @@ const App = () => {
                     <Route path="/" element={<Navigate to={yearPath(Temporal.Now.plainDateISO().year)} replace />} />
                     <Route path="/year/:year" element={<YearPage />} />
                     <Route path="/month/:month" element={<MonthPage />} />
+                    <Route path="/statistics" element={<StatisticsPage />} />
                     <Route path="/profile" element={<ProfilePage />} />
                     {/* Under the guard: the app is private, so a visitor who isn't signed in is sent to the login
                         page, and a signed-in user sees the 404 within the app, with the navigation */}

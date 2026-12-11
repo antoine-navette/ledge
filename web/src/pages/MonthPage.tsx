@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { CircleCheck, Pencil, Trash2, X } from 'lucide-react';
 import DateNavigator from '../components/DateNavigator';
+import BreakdownBar from '../components/BreakdownBar.tsx';
 import UpsertTransactionModal from '../modals/UpsertTransactionModal.tsx';
 import DeleteTransactionModal from '../modals/DeleteTransactionModal.tsx';
 import { getUserTransactions } from '../services/transaction.ts';
@@ -165,6 +166,12 @@ const MonthPage = () => {
     // Investments aren't spent, so they don't lower it: their total is their column's
     const savings = totalIncomes - totalExpenses;
 
+    // Every expense has a category: what isn't a need is a want
+    const totalNeeds = expenses
+        .filter((t) => t.kind.type === 'expense' && t.kind.category === 'need')
+        .reduce((acc, t) => acc + t.amount, 0);
+    const totalWants = totalExpenses - totalNeeds;
+
     return (
         <div className="flex flex-col flex-1 items-center p-4">
             <h1 className="text-3xl font-bold mb-6 text-gray-800">Ledge</h1>
@@ -192,6 +199,8 @@ const MonthPage = () => {
                         >
                             {formatAmount(savings)}
                         </p>
+
+                        <BreakdownBar incomes={totalIncomes} needs={totalNeeds} wants={totalWants} />
                     </div>
 
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 w-full max-w-6xl">

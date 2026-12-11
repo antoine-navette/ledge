@@ -50,7 +50,7 @@ const transactionTypes: Record<
     { title: string; add: string; empty: string; addTitle: string; editTitle: string }
 > = {
     income: {
-        title: 'Incomes',
+        title: 'Income',
         add: 'Income',
         empty: 'No income for this month.',
         addTitle: 'Add income',
@@ -71,9 +71,14 @@ const transactionTypes: Record<
         editTitle: 'Edit investment',
     },
 };
+// Singular for one transaction (its badge, its choice in the modal), plural for totals (a breakdown, a chart, a table)
 const categoryLabels: Record<TransactionCategory, string> = {
     need: 'Need',
     want: 'Want',
+};
+const categoryTotalLabels: Record<TransactionCategory, string> = {
+    need: 'Needs',
+    want: 'Wants',
 };
 
 // The reference language: its shape is the type every other language must follow, so that a missing text fails the
@@ -104,6 +109,7 @@ export const en = {
         login: 'Login',
     },
     navigation: {
+        statistics: 'Statistics',
         profile: 'Profile',
         logout: 'Logout',
         loggingOut: 'Logging out...',
@@ -136,6 +142,7 @@ export const en = {
     transaction: {
         types: transactionTypes,
         categories: categoryLabels,
+        categoryTotals: categoryTotalLabels,
     },
     month: {
         savings: 'Savings',
@@ -147,6 +154,21 @@ export const en = {
             deleted: 'Deleted',
             date: (date: string) => `on ${date}`,
         },
+    },
+    statistics: {
+        lastTwelveMonths: 'Last 12 months',
+        byYear: 'By year',
+        average: (amount: string) => `${amount} a month on average`,
+        // Months without transactions are left out of the averages: an empty month is one that wasn't entered yet
+        averagesHint: (count: number) =>
+            count === 1
+                ? 'Averages over the only month with transactions.'
+                : `Averages over the ${count} months with transactions.`,
+        breakdown: 'Where the incomes go',
+        byMonth: 'Month by month',
+        month: 'Month',
+        savingsRate: 'Savings rate',
+        empty: 'No transaction over this period.',
     },
     upsertTransaction: {
         day: 'Day',

@@ -28,6 +28,7 @@ export const fr: Translations = {
         login: 'Se connecter',
     },
     navigation: {
+        statistics: 'Statistiques',
         profile: 'Profil',
         logout: 'Se déconnecter',
         loggingOut: 'Déconnexion...',
@@ -90,6 +91,10 @@ export const fr: Translations = {
             need: 'Besoin',
             want: 'Envie',
         },
+        categoryTotals: {
+            need: 'Besoins',
+            want: 'Envies',
+        },
     },
     month: {
         savings: 'Épargne',
@@ -102,6 +107,20 @@ export const fr: Translations = {
             deleted: 'Suppression\u00a0:',
             date: (date) => `le ${date}`,
         },
+    },
+    statistics: {
+        lastTwelveMonths: '12 derniers mois',
+        byYear: 'Par année',
+        average: (amount) => `${amount} par mois en moyenne`,
+        averagesHint: (count) =>
+            count === 1
+                ? 'Moyennes sur le seul mois qui a des transactions.'
+                : `Moyennes sur les ${count} mois qui ont des transactions.`,
+        breakdown: 'Répartition des revenus',
+        byMonth: 'Mois par mois',
+        month: 'Mois',
+        savingsRate: "Taux d'épargne",
+        empty: 'Aucune transaction sur cette période.',
     },
     upsertTransaction: {
         day: 'Jour',

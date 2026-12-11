@@ -10,6 +10,7 @@ import type { RequestEmailVerificationCommand } from '../../src/application/use-
 import type { VerifyEmailCommand } from '../../src/application/use-cases/email-verification/verify-email.command.js';
 import type { CreateTransactionCommand } from '../../src/application/use-cases/transaction/create-transaction.command.js';
 import type { GetUserTransactionsQuery } from '../../src/application/use-cases/transaction/get-user-transactions.query.js';
+import type { GetMonthlySummariesQuery } from '../../src/application/use-cases/transaction/get-monthly-summaries.query.js';
 import type { UpdateTransactionCommand } from '../../src/application/use-cases/transaction/update-transaction.command.js';
 import type { DeleteTransactionCommand } from '../../src/application/use-cases/transaction/delete-transaction.command.js';
 import type { UpdatePreferencesCommand } from '../../src/application/use-cases/user/update-preferences.command.js';
@@ -40,6 +41,7 @@ const generate = async () => {
             {} as VerifyEmailCommand,
             {} as CreateTransactionCommand,
             {} as GetUserTransactionsQuery,
+            {} as GetMonthlySummariesQuery,
             {} as UpdateTransactionCommand,
             {} as DeleteTransactionCommand,
             {} as UpdatePreferencesCommand,

@@ -33,15 +33,18 @@ entrée terminée est retirée dans le commit qui la termine.
     même règle finit par servir à plusieurs use cases (inscription, changement d'email ou de mot de passe,
     réinitialisation). `Password` ne serait jamais stocké, seulement validé. Les paramètres des use cases restent des
     `string`, puisque ce sont des données brutes.
-- **Une page de graphiques** : la répartition des dépenses par catégorie sur un mois ou une année, l'évolution des
-  dépenses mois après mois, le moment du mois où l'on dépense le plus… Avec la même case « Hide investments » que la
-  page d'un mois.
-
 - **Une page d'accueil**, qui répondrait à « où en suis-je ce mois-ci ? » sans naviguer : le mois en cours en résumé
   (avec la barre besoins / envies / épargne), un ajout rapide d'une transaction datée d'aujourd'hui, les dernières
   transactions saisies, une comparaison avec le mois précédent ou la moyenne, un rappel si rien n'a été saisi depuis
   plusieurs jours. À trancher après la page de statistiques, qui en couvrira une partie. `/` redirige aujourd'hui vers
   l'année en cours.
+- **Une heatmap des dépenses par jour**, façon GitHub, d'après la date des transactions (quand l'argent bouge, pas
+  quand il est saisi) : pour voir à quels moments du mois on dépense. Le plus simple serait un petit calendrier dans la
+  page d'un mois, qui a déjà toutes ses transactions ; une grille annuelle dans les statistiques demanderait un reader
+  qui somme par jour. À trancher : l'intensité. Le montant dépensé dit plus que le nombre de transactions, mais un gros
+  montant écrase tout le reste (le loyer, les deux tiers des dépenses du mois, ferait de chaque 1er un point vif et des
+  autres jours une teinte uniforme). Pistes : des paliers calculés sur les jours du mois (quartiles, comme GitHub), une
+  échelle logarithmique, ou seulement les envies.
 
 ## API
 
@@ -49,6 +52,12 @@ entrée terminée est retirée dans le commit qui la termine.
   coup plutôt que règle par règle : le domaine n'importe rien, l'application seulement le domaine, l'infrastructure et la
   présentation jamais l'une l'autre, et une commande n'importe pas de reader, puisque commandes et queries partagent
   maintenant un dossier par ressource. Rien de tout ça n'est vérifié aujourd'hui.
+- **Des conventions pour les schémas Zod de la présentation** : `presentation/schemas/` mélange aujourd'hui des schémas
+  qui ne servent qu'en sortie (les erreurs, une entité, un read model), d'autres en entrée, parfois écrits directement
+  dans la route plutôt que dans un fichier, d'autres qui transforment (`plainDateSchema` vers un `PlainDate`), et
+  d'autres qui servent dans les deux sens (`transactionKindSchema`). Sans convention de nommage pour les distinguer.
+  À trancher : un dossier ou un suffixe par sens (entrée, sortie, partagé), quand un schéma d'entrée sort de sa route,
+  et comment nommer ceux qui transforment.
 - **Reader CQRS pour l'authentification**, si besoin d'optimiser : charger la session et son user en une seule requête,
   au lieu de deux lectures dans `AuthenticateCommand`.
 - **Passer les instants en `Temporal.Instant`** (`now`, `createdAt`, `updatedAt`, les expirations de session…), à la
@@ -74,6 +83,12 @@ entrée terminée est retirée dans le commit qui la termine.
   l'action sans montrer où est la transaction.
 - **Des onglets sur mobile dans la page d'un mois** (revenus, dépenses, investissements) : les trois colonnes s'y
   empilent, et il faut défiler longtemps pour atteindre la dernière.
+- **Une navbar pour mobile** : sur un petit écran (iPhone SE), les liens se touchent et le bouton de déconnexion prend
+  trop de place. Par exemple un menu compact, ou des icônes à la place des textes.
+- **Découper les longues pages en sections**, si elles deviennent difficiles à lire : la page des statistiques mêle les
+  cartes, la répartition, le graphique et le tableau. Chaque section deviendrait un composant qui reçoit ses données en
+  props, la page gardant son état et son chargement. À trancher avec la convention actuelle, qui garde le HTML d'une page
+  dans la page plutôt que dans des composants utilisés une seule fois.
 - **Une vraie fenêtre pour l'échec du logout**, à la place de l'`alert()` du navigateur : c'est une erreur, pas une
   simple confirmation comme les toasts, mais l'`alert()` ne suit pas le style de l'application.
 
