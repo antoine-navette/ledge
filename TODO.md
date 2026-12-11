@@ -42,6 +42,13 @@ entrée terminée est retirée dans le commit qui la termine.
   transactions saisies, une comparaison avec le mois précédent ou la moyenne, un rappel si rien n'a été saisi depuis
   plusieurs jours. À trancher après la page de statistiques, qui en couvrira une partie. `/` redirige aujourd'hui vers
   l'année en cours.
+- **Une heatmap des dépenses par jour**, façon GitHub, d'après la date des transactions (quand l'argent bouge, pas
+  quand il est saisi) : pour voir à quels moments du mois on dépense. Le plus simple serait un petit calendrier dans la
+  page d'un mois, qui a déjà toutes ses transactions ; une grille annuelle dans les statistiques demanderait un reader
+  qui somme par jour. À trancher : l'intensité. Le montant dépensé dit plus que le nombre de transactions, mais un gros
+  montant écrase tout le reste (le loyer, les deux tiers des dépenses du mois, ferait de chaque 1er un point vif et des
+  autres jours une teinte uniforme). Pistes : des paliers calculés sur les jours du mois (quartiles, comme GitHub), une
+  échelle logarithmique, ou seulement les envies.
 
 ## API
 
