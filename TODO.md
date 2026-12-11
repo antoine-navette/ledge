@@ -49,6 +49,12 @@ entrée terminée est retirée dans le commit qui la termine.
   coup plutôt que règle par règle : le domaine n'importe rien, l'application seulement le domaine, l'infrastructure et la
   présentation jamais l'une l'autre, et une commande n'importe pas de reader, puisque commandes et queries partagent
   maintenant un dossier par ressource. Rien de tout ça n'est vérifié aujourd'hui.
+- **Des conventions pour les schémas Zod de la présentation** : `presentation/schemas/` mélange aujourd'hui des schémas
+  qui ne servent qu'en sortie (les erreurs, une entité, un read model), d'autres en entrée, parfois écrits directement
+  dans la route plutôt que dans un fichier, d'autres qui transforment (`plainDateSchema` vers un `PlainDate`), et
+  d'autres qui servent dans les deux sens (`transactionKindSchema`). Sans convention de nommage pour les distinguer.
+  À trancher : un dossier ou un suffixe par sens (entrée, sortie, partagé), quand un schéma d'entrée sort de sa route,
+  et comment nommer ceux qui transforment.
 - **Reader CQRS pour l'authentification**, si besoin d'optimiser : charger la session et son user en une seule requête,
   au lieu de deux lectures dans `AuthenticateCommand`.
 - **Passer les instants en `Temporal.Instant`** (`now`, `createdAt`, `updatedAt`, les expirations de session…), à la
