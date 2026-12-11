@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import DateNavigator from '../components/DateNavigator';
 import BreakdownBar from '../components/BreakdownBar.tsx';
 import ErrorPage from './ErrorPage.tsx';
@@ -8,7 +8,7 @@ import { MonthlySummary } from '../entities/MonthlySummary.ts';
 import type { ErrorCode } from '../services/types/ErrorCode.ts';
 import { getMonthlySummaries } from '../services/transaction.ts';
 import { useLocale } from '../hooks/useLocale.ts';
-import { parseYear, statisticsPath } from '../routes.ts';
+import { monthPath, parseYear, statisticsPath } from '../routes.ts';
 
 // The same colors as the month page and the breakdown
 const SERIES_COLORS: Record<'incomes' | 'needs' | 'wants' | 'investments', string> = {
@@ -141,6 +141,7 @@ const StatisticsPage = () => {
     // bar lists its segments from top to bottom. Empty months have none, so that the gaps show
     const chartMonths = rows.map(({ month, summary }) => ({
         key: month.toString(),
+        month,
         label: formatShortMonth(month),
         summary,
         bars: [
@@ -271,8 +272,15 @@ const StatisticsPage = () => {
                                                     key={chartMonth.key}
                                                     onMouseEnter={() => setSelectedMonth(chartMonth.key)}
                                                     onMouseLeave={() => setSelectedMonth(null)}
-                                                    onClick={() => setSelectedMonth(chartMonth.key)}
-                                                    className={`flex-1 flex items-end justify-center gap-0.5 px-1 cursor-default transition ${
+                                                    // A click on the selected month opens its page. With a mouse,
+                                                    // hovering has already selected it: one click is enough. On a
+                                                    // phone, the first tap selects it, the second opens it
+                                                    onClick={() =>
+                                                        chartMonth.key === selectedMonth
+                                                            ? navigate(monthPath(chartMonth.month))
+                                                            : setSelectedMonth(chartMonth.key)
+                                                    }
+                                                    className={`flex-1 flex items-end justify-center gap-0.5 px-1 cursor-pointer transition ${
                                                         chartMonth.key === selectedMonth ? 'bg-gray-100' : ''
                                                     }`}
                                                 >
@@ -337,7 +345,8 @@ const StatisticsPage = () => {
                     {/* Scrolled inside the card's padding, like the chart: the text never touches its edges */}
                     <div className="bg-white shadow-md rounded-lg p-4">
                         <div className="overflow-x-auto">
-                            <table className="w-full text-sm">
+                            {/* On one line: the table scrolls sideways anyway */}
+                            <table className="w-full text-sm whitespace-nowrap">
                                 <thead>
                                     <tr className="text-gray-600 border-b border-gray-200">
                                         <th className="text-left font-semibold py-2 pr-4">{t.statistics.month}</th>
@@ -368,7 +377,14 @@ const StatisticsPage = () => {
                                                 key={month.toString()}
                                                 className={`border-b border-gray-100 last:border-0 ${summary ? 'text-gray-800' : 'text-gray-400'}`}
                                             >
-                                                <td className="py-2 pr-4">{formatShortMonth(month)}</td>
+                                                <td className="py-2 pr-4">
+                                                    <Link
+                                                        to={monthPath(month)}
+                                                        className="text-blue-600 hover:underline"
+                                                    >
+                                                        {formatShortMonth(month)}
+                                                    </Link>
+                                                </td>
                                                 {/* A month without transactions has nothing to show, rather than zeros */}
                                                 {summary && monthSavings !== null ? (
                                                     <>
