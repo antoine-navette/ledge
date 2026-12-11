@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import DateNavigator from '../components/DateNavigator';
 import BreakdownBar from '../components/BreakdownBar.tsx';
 import ErrorPage from './ErrorPage.tsx';
@@ -11,13 +10,21 @@ import { getMonthlySummaries } from '../services/transaction.ts';
 import { useLocale } from '../hooks/useLocale.ts';
 import { parseYear, statisticsPath } from '../routes.ts';
 
-// The same colors as the month page. The bars take Tailwind's through the CSS variables it defines, since the chart
-// draws in SVG rather than with classes, and the legend's dots take its classes
-const CHART_COLORS: Record<'incomes' | 'needs' | 'wants' | 'investments', { fill: string; dot: string }> = {
-    incomes: { fill: 'var(--color-green-500)', dot: 'bg-green-500' },
-    needs: { fill: 'var(--color-blue-500)', dot: 'bg-blue-500' },
-    wants: { fill: 'var(--color-orange-500)', dot: 'bg-orange-500' },
-    investments: { fill: 'var(--color-violet-500)', dot: 'bg-violet-500' },
+// The same colors as the month page and the breakdown
+const SERIES_COLORS: Record<'incomes' | 'needs' | 'wants' | 'investments', string> = {
+    incomes: 'bg-green-500',
+    needs: 'bg-blue-500',
+    wants: 'bg-orange-500',
+    investments: 'bg-violet-500',
+};
+
+// The step between two graduations of the chart: 1, 2 or 5 times a power of ten (500 €, 1 000 €, 2 000 €…), about a
+// quarter of the highest bar, so that there are four or five of them. A cent at least, which amounts are counted in
+const axisStep = (max: number) => {
+    const rough = max / 4;
+    const power = 10 ** Math.floor(Math.log10(rough));
+    const step = [1, 2, 5, 10].map((factor) => factor * power).find((step) => step >= rough) ?? 10 * power;
+    return Math.max(step, 1);
 };
 
 const StatisticsPage = () => {
@@ -38,6 +45,9 @@ const StatisticsPage = () => {
         year === null ? currentMonth.subtract({ months: 11 }) : Temporal.PlainYearMonth.from({ year, month: 1 });
     const yearEnd = year === null ? currentMonth : Temporal.PlainYearMonth.from({ year, month: 12 });
     const to = Temporal.PlainYearMonth.compare(yearEnd, currentMonth) > 0 ? currentMonth : yearEnd;
+
+    // The month of the chart whose amounts the legend shows: hovered with a mouse, tapped on a phone
+    const [selectedMonth, setSelectedMonth] = useState<string | null>(null);
 
     const [state, setState] = useState<
         | { status: 'loading' }
@@ -121,20 +131,36 @@ const StatisticsPage = () => {
 
     // Incomes, needs, wants, investments: the order of the other pages
     const series = [
-        { key: 'incomes', label: t.transaction.types.income.title, stackId: 'incomes' },
-        { key: 'needs', label: t.transaction.categories.need, stackId: 'expenses' },
-        { key: 'wants', label: t.transaction.categories.want, stackId: 'expenses' },
-        { key: 'investments', label: t.transaction.types.investment.title, stackId: 'investments' },
+        { key: 'incomes', label: t.transaction.types.income.title },
+        { key: 'needs', label: t.transaction.categories.need },
+        { key: 'wants', label: t.transaction.categories.want },
+        { key: 'investments', label: t.transaction.types.investment.title },
     ] as const;
 
-    // Empty months are drawn at zero, so that the gaps show
-    const chartData = rows.map(({ month, summary }) => ({
+    // Three bars a month: the incomes, the expenses with their wants stacked over their needs, and the investments. Each
+    // bar lists its segments from top to bottom. Empty months have none, so that the gaps show
+    const chartMonths = rows.map(({ month, summary }) => ({
+        key: month.toString(),
         label: formatShortMonth(month),
-        incomes: summary?.incomes ?? 0,
-        needs: summary?.needs ?? 0,
-        wants: summary?.wants ?? 0,
-        investments: summary?.investments ?? 0,
+        summary,
+        bars: [
+            [{ key: 'incomes', amount: summary?.incomes ?? 0 }],
+            [
+                { key: 'wants', amount: summary?.wants ?? 0 },
+                { key: 'needs', amount: summary?.needs ?? 0 },
+            ],
+            [{ key: 'investments', amount: summary?.investments ?? 0 }],
+        ] as const,
     }));
+    // Rounded up to a whole number of steps, so that the top graduation is the top of the chart
+    const highestBar = Math.max(
+        ...chartMonths.flatMap(({ bars }) => bars.map((segments) => segments.reduce((acc, s) => acc + s.amount, 0))),
+    );
+    const step = axisStep(highestBar);
+    const chartTop = Math.ceil(highestBar / step) * step;
+    const graduations = Array.from({ length: chartTop / step + 1 }, (_, index) => index * step);
+    const toHeight = (amount: number) => `${(amount / chartTop) * 100}%`;
+    const selected = chartMonths.find((chartMonth) => chartMonth.key === selectedMonth) ?? null;
 
     return (
         <div className="flex flex-col flex-1 items-center p-4">
@@ -212,45 +238,97 @@ const StatisticsPage = () => {
                         <h3 className="text-xl font-semibold text-gray-800 text-center mb-4">{t.statistics.byMonth}</h3>
 
                         {/* Wide enough for every month to stay readable: scrolled sideways on a phone rather than
-                            squeezed */}
-                        <div className="overflow-x-auto">
-                            <div className="min-w-[640px]">
-                                <ResponsiveContainer width="100%" height={320}>
-                                    <BarChart data={chartData}>
-                                        <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                                        <XAxis dataKey="label" tick={{ fontSize: 12 }} />
-                                        <YAxis tickFormatter={formatCompactAmount} tick={{ fontSize: 12 }} width={64} />
-                                        {/* In the order of the series too, rather than sorted by name */}
-                                        <Tooltip
-                                            formatter={(value) => formatAmount(Number(value))}
-                                            itemSorter={(item) =>
-                                                series.findIndex((serie) => serie.key === item.dataKey)
-                                            }
-                                        />
-                                        {/* A stack for each bar, needs and wants sharing the expenses' one: Recharts
-                                            draws the stacks before the bars without one, so this keeps the order of the
-                                            series */}
-                                        {series.map((serie) => (
-                                            <Bar
-                                                key={serie.key}
-                                                dataKey={serie.key}
-                                                name={serie.label}
-                                                stackId={serie.stackId}
-                                                fill={CHART_COLORS[serie.key].fill}
+                            squeezed. Hidden from screen readers: the table below gives the same amounts. Padded at
+                            the top for the half of the top graduation's label that sits above the chart, which the
+                            scrolling would cut otherwise */}
+                        <div aria-hidden="true" className="overflow-x-auto">
+                            <div className="min-w-[640px] pt-2">
+                                <div className="flex">
+                                    <div className="relative w-16 h-64 shrink-0">
+                                        {graduations.map((graduation) => (
+                                            <span
+                                                key={graduation}
+                                                className="absolute right-2 translate-y-1/2 text-xs text-gray-500"
+                                                style={{ bottom: toHeight(graduation) }}
+                                            >
+                                                {formatCompactAmount(graduation)}
+                                            </span>
+                                        ))}
+                                    </div>
+
+                                    <div className="relative flex-1 h-64 border-b border-gray-300">
+                                        {graduations.map((graduation) => (
+                                            <div
+                                                key={graduation}
+                                                className="absolute inset-x-0 border-t border-dashed border-gray-200"
+                                                style={{ bottom: toHeight(graduation) }}
                                             />
                                         ))}
-                                    </BarChart>
-                                </ResponsiveContainer>
+
+                                        <div className="absolute inset-0 flex">
+                                            {chartMonths.map((chartMonth) => (
+                                                <div
+                                                    key={chartMonth.key}
+                                                    onMouseEnter={() => setSelectedMonth(chartMonth.key)}
+                                                    onMouseLeave={() => setSelectedMonth(null)}
+                                                    onClick={() => setSelectedMonth(chartMonth.key)}
+                                                    className={`flex-1 flex items-end justify-center gap-0.5 px-1 cursor-default transition ${
+                                                        chartMonth.key === selectedMonth ? 'bg-gray-100' : ''
+                                                    }`}
+                                                >
+                                                    {chartMonth.bars.map((segments, index) => (
+                                                        <div
+                                                            key={index}
+                                                            className="w-1/4 h-full flex flex-col justify-end"
+                                                        >
+                                                            {/* The bar's total height, split between its segments in
+                                                                proportion to their amounts */}
+                                                            <div
+                                                                className="flex flex-col rounded-t-sm overflow-hidden"
+                                                                style={{
+                                                                    height: toHeight(
+                                                                        segments.reduce((acc, s) => acc + s.amount, 0),
+                                                                    ),
+                                                                }}
+                                                            >
+                                                                {segments.map((segment) => (
+                                                                    <div
+                                                                        key={segment.key}
+                                                                        className={SERIES_COLORS[segment.key]}
+                                                                        style={{ flexGrow: segment.amount }}
+                                                                    />
+                                                                ))}
+                                                            </div>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="flex ml-16 mt-1">
+                                    {chartMonths.map((chartMonth) => (
+                                        <span key={chartMonth.key} className="flex-1 text-center text-xs text-gray-500">
+                                            {chartMonth.label}
+                                        </span>
+                                    ))}
+                                </div>
                             </div>
                         </div>
 
-                        {/* Ours rather than Recharts', which sorts its items by name: in the order of the other pages,
-                            and wrapping like the breakdown's */}
-                        <div className="flex flex-wrap justify-center gap-x-6 gap-y-1 mt-2 text-sm text-gray-600">
+                        {/* Also the amounts of the selected month, rather than a tooltip: nothing to position, and
+                            readable with a finger on a phone. Without its name, which its column already shows */}
+                        <div className="flex flex-wrap justify-center gap-x-6 gap-y-1 mt-3 text-sm text-gray-600">
                             {series.map((serie) => (
                                 <span key={serie.key} className="flex items-center gap-2">
-                                    <span className={`size-2.5 rounded-full ${CHART_COLORS[serie.key].dot}`} />
+                                    <span className={`size-2.5 rounded-full ${SERIES_COLORS[serie.key]}`} />
                                     {serie.label}
+                                    {selected && (
+                                        <span className="font-semibold text-gray-800">
+                                            {formatAmount(selected.summary?.[serie.key] ?? 0)}
+                                        </span>
+                                    )}
                                 </span>
                             ))}
                         </div>
