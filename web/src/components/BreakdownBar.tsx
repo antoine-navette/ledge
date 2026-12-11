@@ -18,8 +18,8 @@ const BreakdownBar = ({ incomes, needs, wants }: Props) => {
     const savings = incomes - needs - wants;
     const base = Math.max(incomes, needs + wants);
     const shares = [
-        { key: 'need', label: t.transaction.categories.need, amount: needs, color: 'bg-blue-500' },
-        { key: 'want', label: t.transaction.categories.want, amount: wants, color: 'bg-orange-500' },
+        { key: 'need', label: t.transaction.categoryTotals.need, amount: needs, color: 'bg-blue-500' },
+        { key: 'want', label: t.transaction.categoryTotals.want, amount: wants, color: 'bg-orange-500' },
         { key: 'savings', label: t.month.savings, amount: savings, color: 'bg-green-500' },
     ];
 

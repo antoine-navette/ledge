@@ -132,8 +132,8 @@ const StatisticsPage = () => {
     // Incomes, needs, wants, investments: the order of the other pages
     const series = [
         { key: 'incomes', label: t.transaction.types.income.title },
-        { key: 'needs', label: t.transaction.categories.need },
-        { key: 'wants', label: t.transaction.categories.want },
+        { key: 'needs', label: t.transaction.categoryTotals.need },
+        { key: 'wants', label: t.transaction.categoryTotals.want },
         { key: 'investments', label: t.transaction.types.investment.title },
     ] as const;
 
@@ -345,10 +345,10 @@ const StatisticsPage = () => {
                                             {t.transaction.types.income.title}
                                         </th>
                                         <th className="text-right font-semibold py-2 px-2">
-                                            {t.transaction.categories.need}
+                                            {t.transaction.categoryTotals.need}
                                         </th>
                                         <th className="text-right font-semibold py-2 px-2">
-                                            {t.transaction.categories.want}
+                                            {t.transaction.categoryTotals.want}
                                         </th>
                                         <th className="text-right font-semibold py-2 px-2">
                                             {t.transaction.types.investment.title}

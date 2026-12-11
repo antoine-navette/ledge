@@ -91,6 +91,10 @@ export const fr: Translations = {
             need: 'Besoin',
             want: 'Envie',
         },
+        categoryTotals: {
+            need: 'Besoins',
+            want: 'Envies',
+        },
     },
     month: {
         savings: 'Épargne',

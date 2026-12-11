@@ -50,7 +50,7 @@ const transactionTypes: Record<
     { title: string; add: string; empty: string; addTitle: string; editTitle: string }
 > = {
     income: {
-        title: 'Incomes',
+        title: 'Income',
         add: 'Income',
         empty: 'No income for this month.',
         addTitle: 'Add income',
@@ -71,9 +71,14 @@ const transactionTypes: Record<
         editTitle: 'Edit investment',
     },
 };
+// Singular for one transaction (its badge, its choice in the modal), plural for totals (a breakdown, a chart, a table)
 const categoryLabels: Record<TransactionCategory, string> = {
     need: 'Need',
     want: 'Want',
+};
+const categoryTotalLabels: Record<TransactionCategory, string> = {
+    need: 'Needs',
+    want: 'Wants',
 };
 
 // The reference language: its shape is the type every other language must follow, so that a missing text fails the
@@ -137,6 +142,7 @@ export const en = {
     transaction: {
         types: transactionTypes,
         categories: categoryLabels,
+        categoryTotals: categoryTotalLabels,
     },
     month: {
         savings: 'Savings',
