@@ -28,13 +28,6 @@ entrée terminée est retirée dans le commit qui la termine.
     même règle finit par servir à plusieurs use cases (inscription, changement d'email ou de mot de passe,
     réinitialisation). `Password` ne serait jamais stocké, seulement validé. Les paramètres des use cases restent des
     `string`, puisque ce sont des données brutes.
-- **Une heatmap des dépenses par jour**, façon GitHub, d'après la date des transactions (quand l'argent bouge, pas
-  quand il est saisi) : pour voir à quels moments du mois on dépense. Le plus simple serait un petit calendrier dans la
-  page d'un mois, qui a déjà toutes ses transactions ; une grille annuelle dans les statistiques demanderait un reader
-  qui somme par jour. À trancher : l'intensité. Le montant dépensé dit plus que le nombre de transactions, mais un gros
-  montant écrase tout le reste (le loyer, les deux tiers des dépenses du mois, ferait de chaque 1er un point vif et des
-  autres jours une teinte uniforme). Pistes : des paliers calculés sur les jours du mois (quartiles, comme GitHub), une
-  échelle logarithmique, ou seulement les envies.
 
 ## API
 
@@ -63,22 +56,14 @@ entrée terminée est retirée dans le commit qui la termine.
   s'arrêtent à TypeScript 5, ce qui fait échouer `npm ci` avec TypeScript 6 : un `overrides` dans `web/package.json` lui
   donne notre TypeScript, avec lequel il génère les types sans problème. Vérifier aussi `openapi-fetch`, du même
   projet. Pistes : `@hey-api/openapi-ts`, Orval, Kubb, à comparer sur le poids côté client et la qualité des types.
-- **Indenter le front à 2 espaces** au lieu de 4 : la norme de l'écosystème React et la valeur par défaut de Prettier, et
-  le JSX s'imbrique vite. Un réglage dans la config Prettier du web, puis un `prettier --write`, dans un commit à part
-  qui ne contient que ça.
-- **Surligner la transaction ajoutée ou modifiée** une seconde ou deux, avec un fond qui s'estompe : la liste est
-  triée par montant, donc une petite dépense ajoutée atterrit souvent hors de l'écran. Complète le toast, qui confirme
-  l'action sans montrer où est la transaction.
-- **Découper les longues pages en sections**, si elles deviennent difficiles à lire : la page des statistiques mêle les
-  cartes, la répartition, le graphique et le tableau. Chaque section deviendrait un composant qui reçoit ses données en
-  props, la page gardant son état et son chargement. À trancher avec la convention actuelle, qui garde le HTML d'une page
-  dans la page plutôt que dans des composants utilisés une seule fois.
 
 ## Infra
 
 - **Passer à TypeScript 7**, le compilateur réécrit en Go : une vérification des types bien plus rapide, en CI comme
   dans l'éditeur. Il supprime les options dépréciées par TypeScript 6, que notre config stricte n'utilise pas. À faire
-  quand `typescript-eslint` le supportera : il s'arrête aujourd'hui à TypeScript 6.0 (`<6.1.0`).
+  quand `typescript-eslint` le supportera : il s'arrête aujourd'hui à TypeScript 6.0 (`<6.1.0`). Un `overrides` ne
+  suffit pas : TypeScript 7 n'exporte plus l'API JavaScript du compilateur (`createProgram`, le vérificateur de types),
+  sur laquelle reposent les règles typées de `typescript-eslint`.
 - **Retirer `temporal-polyfill`** du web (son import dans `main.tsx`, environ 20 kB gzippés) quand tous les navigateurs
   visés auront Temporal nativement : Safari est le dernier.
 - **Sauvegardes de Mongo** :
