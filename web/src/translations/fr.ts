@@ -97,6 +97,12 @@ export const fr: Translations = {
             want: 'Envies',
         },
     },
+    home: {
+        thisMonth: 'Ce mois-ci',
+        thisYear: 'Cette année',
+        savingsSinceJanuary: 'Épargne depuis janvier',
+        noTransactions: 'Aucune transaction pour le moment.',
+    },
     month: {
         savings: 'Épargne',
         edit: 'Modifier',
