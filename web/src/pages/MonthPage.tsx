@@ -69,6 +69,10 @@ const MonthPage = () => {
         | { status: 'delete'; transaction: Transaction }
     >({ status: 'closed' });
 
+    // The column shown on a small screen, where they would otherwise stack: expenses first, the most often added. Kept
+    // from one month to the next
+    const [activeType, setActiveType] = useState<Transaction['kind']['type']>('expense');
+
     // A short confirmation of the last action. A new one replaces it, rather than piling up
     // The transaction is shown whole, enough to spot a typo in the amount or the day
     const [toast, setToast] = useState<{
@@ -172,6 +176,12 @@ const MonthPage = () => {
         .reduce((acc, t) => acc + t.amount, 0);
     const totalWants = totalExpenses - totalNeeds;
 
+    const sections = [
+        { type: 'income', transactions: incomes, total: totalIncomes },
+        { type: 'expense', transactions: expenses, total: totalExpenses },
+        { type: 'investment', transactions: investments, total: totalInvestments },
+    ] as const;
+
     return (
         <div className="flex flex-col flex-1 items-center p-4">
             <h1 className="text-3xl font-bold mb-6 text-gray-800">Ledge</h1>
@@ -208,19 +218,36 @@ const MonthPage = () => {
                         <BreakdownBar incomes={totalIncomes} needs={totalNeeds} wants={totalWants} />
                     </div>
 
+                    {/* Tabs on a small screen only: the three columns side by side don't fit, and stacked they take a
+                        long scroll to reach the last one */}
+                    <div className="lg:hidden flex gap-2 w-full max-w-6xl mb-4">
+                        {sections.map((section) => (
+                            <button
+                                key={section.type}
+                                onClick={() => setActiveType(section.type)}
+                                disabled={section.type === activeType}
+                                className={`flex-1 flex flex-col items-center rounded-md px-2 py-2 text-sm font-medium select-none transition ${
+                                    section.type === activeType
+                                        ? `${TYPE_COLORS[section.type].button} text-white cursor-default`
+                                        : 'bg-gray-200 text-gray-700 hover:bg-gray-300 cursor-pointer'
+                                }`}
+                            >
+                                {t.transaction.types[section.type].title}
+                                <span className="text-xs">{formatAmount(section.total)}</span>
+                            </button>
+                        ))}
+                    </div>
+
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 w-full max-w-6xl">
-                        {(
-                            [
-                                { type: 'income', transactions: incomes, total: totalIncomes },
-                                { type: 'expense', transactions: expenses, total: totalExpenses },
-                                { type: 'investment', transactions: investments, total: totalInvestments },
-                            ] as const
-                        ).map((section) => {
+                        {sections.map((section) => {
                             const colors = TYPE_COLORS[section.type];
                             const texts = t.transaction.types[section.type];
 
                             return (
-                                <div key={section.type} className="flex flex-col gap-3">
+                                <div
+                                    key={section.type}
+                                    className={`flex-col gap-3 ${section.type === activeType ? 'flex' : 'hidden lg:flex'}`}
+                                >
                                     <button
                                         onClick={() =>
                                             setModal({ status: 'upsert', type: section.type, transaction: null })

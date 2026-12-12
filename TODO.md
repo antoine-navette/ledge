@@ -69,8 +69,6 @@ entrée terminée est retirée dans le commit qui la termine.
 - **Surligner la transaction ajoutée ou modifiée** une seconde ou deux, avec un fond qui s'estompe : la liste est
   triée par montant, donc une petite dépense ajoutée atterrit souvent hors de l'écran. Complète le toast, qui confirme
   l'action sans montrer où est la transaction.
-- **Des onglets sur mobile dans la page d'un mois** (revenus, dépenses, investissements) : les trois colonnes s'y
-  empilent, et il faut défiler longtemps pour atteindre la dernière.
 - **Découper les longues pages en sections**, si elles deviennent difficiles à lire : la page des statistiques mêle les
   cartes, la répartition, le graphique et le tableau. Chaque section deviendrait un composant qui reçoit ses données en
   props, la page gardant son état et son chargement. À trancher avec la convention actuelle, qui garde le HTML d'une page
