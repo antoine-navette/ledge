@@ -86,10 +86,6 @@ entrée terminée est retirée dans le commit qui la termine.
   quand `typescript-eslint` le supportera : il s'arrête aujourd'hui à TypeScript 6.0 (`<6.1.0`).
 - **Retirer `temporal-polyfill`** du web (son import dans `main.tsx`, environ 20 kB gzippés) quand tous les navigateurs
   visés auront Temporal nativement : Safari est le dernier.
-- **Approuver les scripts d'installation de `bcrypt` et `esbuild`** (`npm install-scripts approve`, côté API et web) :
-  npm 11 prévient qu'ils ne sont pas couverts par `allowScripts`, mais les exécute encore. S'il finit par les bloquer
-  par défaut, `bcrypt` ne compilera plus son module natif. Les approuver explicitement protège aussi d'un script ajouté
-  par une dépendance compromise.
 - **Sauvegardes de Mongo** :
   - Les copier hors du serveur, chiffrées (par exemple une étape `rclone` à la fin de `backup/backup.sh`) : elles ne
     protègent aujourd'hui que d'une erreur ou d'une migration ratée, pas d'une panne du serveur ni de son disque.
