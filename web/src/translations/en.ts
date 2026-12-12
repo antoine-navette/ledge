@@ -109,11 +109,9 @@ export const en = {
         login: 'Login',
     },
     navigation: {
+        home: 'Home',
         statistics: 'Statistics',
         profile: 'Profile',
-        logout: 'Logout',
-        loggingOut: 'Logging out...',
-        logoutFailed: (error: string) => `Logout failed, you are still signed in. ${error}`,
     },
     dateNavigator: {
         previous: 'Previous',
@@ -122,6 +120,9 @@ export const en = {
     },
     profile: {
         title: 'Profile',
+        logout: 'Log out',
+        loggingOut: 'Logging out...',
+        logoutFailed: (error: string) => `Logout failed, you are still signed in. ${error}`,
         account: 'Account',
         emailVerified: 'Email verified',
         yes: 'Yes',

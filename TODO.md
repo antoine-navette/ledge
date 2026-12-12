@@ -82,8 +82,6 @@ entrée terminée est retirée dans le commit qui la termine.
   cartes, la répartition, le graphique et le tableau. Chaque section deviendrait un composant qui reçoit ses données en
   props, la page gardant son état et son chargement. À trancher avec la convention actuelle, qui garde le HTML d'une page
   dans la page plutôt que dans des composants utilisés une seule fois.
-- **Une vraie fenêtre pour l'échec du logout**, à la place de l'`alert()` du navigateur : c'est une erreur, pas une
-  simple confirmation comme les toasts, mais l'`alert()` ne suit pas le style de l'application.
 
 ## Infra
 

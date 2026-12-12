@@ -28,11 +28,9 @@ export const fr: Translations = {
         login: 'Se connecter',
     },
     navigation: {
+        home: 'Accueil',
         statistics: 'Statistiques',
         profile: 'Profil',
-        logout: 'Se déconnecter',
-        loggingOut: 'Déconnexion...',
-        logoutFailed: (error: string) => `La déconnexion a échoué, votre session est toujours active. ${error}`,
     },
     dateNavigator: {
         previous: 'Précédent',
@@ -41,6 +39,9 @@ export const fr: Translations = {
     },
     profile: {
         title: 'Profil',
+        logout: 'Se déconnecter',
+        loggingOut: 'Déconnexion...',
+        logoutFailed: (error: string) => `La déconnexion a échoué, votre session est toujours active. ${error}`,
         account: 'Compte',
         emailVerified: 'Email vérifié',
         yes: 'Oui',
