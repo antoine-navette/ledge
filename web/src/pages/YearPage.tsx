@@ -80,14 +80,15 @@ const YearPage = () => {
 
             {state.status === 'error' && <p className="text-red-600 mb-4">{t.errors.messages[state.code]}</p>}
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 w-full max-w-3xl">
+            {/* Three columns from the smallest screens, so that the whole year fits on a phone without scrolling */}
+            <div className="grid grid-cols-3 md:grid-cols-4 gap-2 sm:gap-4 w-full max-w-3xl">
                 {months.map((month) => {
                     if (!Transaction.isSelectableMonth(month)) {
                         return (
                             <div
                                 key={month.month}
                                 aria-disabled="true"
-                                className="rounded-lg p-6 w-full h-24 flex items-center justify-center text-center font-medium shadow-sm select-none border bg-gray-50 border-gray-200 text-gray-400"
+                                className="rounded-lg p-2 sm:p-4 w-full h-20 sm:h-24 text-sm sm:text-base flex items-center justify-center text-center font-medium shadow-sm select-none border bg-gray-50 border-gray-200 text-gray-400"
                             >
                                 {formatMonthName(month)}
                             </div>
@@ -106,7 +107,7 @@ const YearPage = () => {
                             className="w-full focus:outline-none focus:ring-2 focus:ring-blue-500 rounded-lg"
                         >
                             <div
-                                className={`rounded-lg p-6 w-full h-24 flex flex-col items-center justify-center gap-1 text-center font-medium transition shadow-sm select-none border ${
+                                className={`rounded-lg p-2 sm:p-4 w-full h-20 sm:h-24 text-sm sm:text-base flex flex-col items-center justify-center gap-1 text-center font-medium transition shadow-sm select-none border ${
                                     month.equals(today.toPlainYearMonth())
                                         ? 'bg-blue-50 border-blue-200 text-blue-700 hover:bg-blue-100 hover:border-blue-300'
                                         : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-900'
@@ -116,7 +117,7 @@ const YearPage = () => {
                                 {savings !== null && (
                                     <span
                                         title={t.month.savings}
-                                        className={`text-sm ${savings > 0 ? 'text-green-700' : savings < 0 ? 'text-red-700' : 'text-gray-500'}`}
+                                        className={`text-xs sm:text-sm ${savings > 0 ? 'text-green-700' : savings < 0 ? 'text-red-700' : 'text-gray-500'}`}
                                     >
                                         {formatAmount(savings)}
                                     </span>

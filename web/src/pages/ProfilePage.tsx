@@ -1,6 +1,7 @@
 import { FormEvent, useState } from 'react';
 import { requestEmailVerification } from '../services/email-verification.ts';
 import { updatePreferences } from '../services/user.ts';
+import { logout } from '../services/auth.ts';
 import { useAuth } from '../contexts/AuthContext.ts';
 import type { User } from '../entities/User.ts';
 import type { ErrorCode } from '../services/types/ErrorCode.ts';
@@ -24,6 +25,9 @@ const ProfilePage = () => {
     >({ status: 'idle' });
     const [preferencesState, setPreferencesState] = useState<
         { status: 'idle' } | { status: 'loading' } | { status: 'success' } | { status: 'error'; code: ErrorCode }
+    >({ status: 'idle' });
+    const [logoutState, setLogoutState] = useState<
+        { status: 'idle' } | { status: 'loading' } | { status: 'error'; code: ErrorCode }
     >({ status: 'idle' });
 
     // null until a preference is changed: the saved ones are shown meanwhile, and sent only on submit
@@ -60,6 +64,20 @@ const ProfilePage = () => {
         auth.setUser(user);
         setForm(null);
         setPreferencesState({ status: 'success' });
+    };
+
+    const handleLogout = async () => {
+        setLogoutState({ status: 'loading' });
+
+        // Only the server can end the session, since its cookie is HttpOnly: on failure, the user is still signed in.
+        // UNAUTHORIZED (already signed out) never comes back here, request() signs the user out itself
+        const code = await logout();
+        if (code) {
+            setLogoutState({ status: 'error', code });
+            return;
+        }
+
+        auth.setUser(null); // AuthGuard will redirect us to login
     };
 
     const isPreferencesUnchanged =
@@ -189,6 +207,22 @@ const ProfilePage = () => {
                         </button>
                     </form>
                 </section>
+
+                <div className="flex flex-col items-center gap-4">
+                    {logoutState.status === 'error' && (
+                        <div className="w-full p-3 rounded bg-red-50 text-red-600 text-sm text-center font-medium border border-red-100">
+                            {t.profile.logoutFailed(t.errors.messages[logoutState.code])}
+                        </div>
+                    )}
+
+                    <button
+                        className="px-4 py-2 bg-gray-200 text-gray-700 rounded hover:bg-gray-300 cursor-pointer transition disabled:opacity-50 select-none"
+                        onClick={handleLogout}
+                        disabled={logoutState.status === 'loading'}
+                    >
+                        {logoutState.status === 'loading' ? t.profile.loggingOut : t.profile.logout}
+                    </button>
+                </div>
             </div>
         </div>
     );

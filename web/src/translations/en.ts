@@ -109,11 +109,9 @@ export const en = {
         login: 'Login',
     },
     navigation: {
+        home: 'Home',
         statistics: 'Statistics',
         profile: 'Profile',
-        logout: 'Logout',
-        loggingOut: 'Logging out...',
-        logoutFailed: (error: string) => `Logout failed, you are still signed in. ${error}`,
     },
     dateNavigator: {
         previous: 'Previous',
@@ -122,6 +120,9 @@ export const en = {
     },
     profile: {
         title: 'Profile',
+        logout: 'Log out',
+        loggingOut: 'Logging out...',
+        logoutFailed: (error: string) => `Logout failed, you are still signed in. ${error}`,
         account: 'Account',
         emailVerified: 'Email verified',
         yes: 'Yes',
@@ -143,6 +144,12 @@ export const en = {
         types: transactionTypes,
         categories: categoryLabels,
         categoryTotals: categoryTotalLabels,
+    },
+    home: {
+        thisMonth: 'This month',
+        thisYear: 'This year',
+        savingsSinceJanuary: 'Savings since January',
+        noTransactions: 'No transactions yet.',
     },
     month: {
         savings: 'Savings',

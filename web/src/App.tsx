@@ -1,5 +1,6 @@
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { Route, Routes, useLocation } from 'react-router-dom';
 import YearPage from './pages/YearPage.tsx';
+import HomePage from './pages/HomePage.tsx';
 import MonthPage from './pages/MonthPage.tsx';
 import StatisticsPage from './pages/StatisticsPage.tsx';
 import LoginPage from './pages/LoginPage.tsx';
@@ -11,7 +12,6 @@ import { useEffect } from 'react';
 import AuthGuard from './guards/AuthGuard.tsx';
 import GuestGuard from './guards/GuestGuard.tsx';
 import AppLayout from './layouts/AppLayout.tsx';
-import { yearPath } from './routes.ts';
 import { useLocale } from './hooks/useLocale.ts';
 
 const App = () => {
@@ -37,7 +37,7 @@ const App = () => {
 
             <Route element={<AuthGuard />}>
                 <Route element={<AppLayout />}>
-                    <Route path="/" element={<Navigate to={yearPath(Temporal.Now.plainDateISO().year)} replace />} />
+                    <Route path="/" element={<HomePage />} />
                     <Route path="/year/:year" element={<YearPage />} />
                     <Route path="/month/:month" element={<MonthPage />} />
                     <Route path="/statistics" element={<StatisticsPage />} />

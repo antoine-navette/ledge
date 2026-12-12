@@ -28,11 +28,6 @@ entrée terminée est retirée dans le commit qui la termine.
     même règle finit par servir à plusieurs use cases (inscription, changement d'email ou de mot de passe,
     réinitialisation). `Password` ne serait jamais stocké, seulement validé. Les paramètres des use cases restent des
     `string`, puisque ce sont des données brutes.
-- **Une page d'accueil**, qui répondrait à « où en suis-je ce mois-ci ? » sans naviguer : le mois en cours en résumé
-  (avec la barre besoins / envies / épargne), un ajout rapide d'une transaction datée d'aujourd'hui, les dernières
-  transactions saisies, une comparaison avec le mois précédent ou la moyenne, un rappel si rien n'a été saisi depuis
-  plusieurs jours. À trancher après la page de statistiques, qui en couvrira une partie. `/` redirige aujourd'hui vers
-  l'année en cours.
 - **Une heatmap des dépenses par jour**, façon GitHub, d'après la date des transactions (quand l'argent bouge, pas
   quand il est saisi) : pour voir à quels moments du mois on dépense. Le plus simple serait un petit calendrier dans la
   page d'un mois, qui a déjà toutes ses transactions ; une grille annuelle dans les statistiques demanderait un reader
@@ -76,14 +71,10 @@ entrée terminée est retirée dans le commit qui la termine.
   l'action sans montrer où est la transaction.
 - **Des onglets sur mobile dans la page d'un mois** (revenus, dépenses, investissements) : les trois colonnes s'y
   empilent, et il faut défiler longtemps pour atteindre la dernière.
-- **Une navbar pour mobile** : sur un petit écran (iPhone SE), les liens se touchent et le bouton de déconnexion prend
-  trop de place. Par exemple un menu compact, ou des icônes à la place des textes.
 - **Découper les longues pages en sections**, si elles deviennent difficiles à lire : la page des statistiques mêle les
   cartes, la répartition, le graphique et le tableau. Chaque section deviendrait un composant qui reçoit ses données en
   props, la page gardant son état et son chargement. À trancher avec la convention actuelle, qui garde le HTML d'une page
   dans la page plutôt que dans des composants utilisés une seule fois.
-- **Une vraie fenêtre pour l'échec du logout**, à la place de l'`alert()` du navigateur : c'est une erreur, pas une
-  simple confirmation comme les toasts, mais l'`alert()` ne suit pas le style de l'application.
 
 ## Infra
 
