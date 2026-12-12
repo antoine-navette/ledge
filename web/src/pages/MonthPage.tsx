@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Navigate, useNavigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { CircleCheck, Pencil, Trash2, X } from 'lucide-react';
 import DateNavigator from '../components/DateNavigator';
 import BreakdownBar from '../components/BreakdownBar.tsx';
@@ -175,6 +175,11 @@ const MonthPage = () => {
     return (
         <div className="flex flex-col flex-1 items-center p-4">
             <h1 className="text-3xl font-bold mb-6 text-gray-800">Ledge</h1>
+
+            {/* Back to the month's year, to pick another one */}
+            <Link to={yearPath(month.year)} className="text-sm text-blue-600 hover:underline mb-2 select-none">
+                ‹ {month.year}
+            </Link>
 
             <DateNavigator
                 label={formatMonth(month)}
