@@ -76,11 +76,6 @@ entrée terminée est retirée dans le commit qui la termine.
 
 ## Infra
 
-- **Passer `mongodb` en v7** : seule la v7 corrige quatre CVE du driver, dont trois ne nous concernent pas :
-  CVE-2026-126837 (URL `mongodb+srv://`), CVE-2026-126835 (authentification OIDC) et CVE-2026-129929 (authentification
-  SASL PLAIN). CVE-2026-129930 nous concerne en théorie : une `MONGO_URL` mal formée met son mot de passe dans le message
-  d'erreur, que le démarrage journalise jusqu'à Better Stack. Il faudrait une erreur de configuration au déploiement, et
-  seul nous lisons ces logs. Corrigées en 7.9.1. Montée de version majeure du driver, à faire à part.
 - **Passer à TypeScript 7**, le compilateur réécrit en Go : une vérification des types bien plus rapide, en CI comme
   dans l'éditeur. Il supprime les options dépréciées par TypeScript 6, que notre config stricte n'utilise pas. À faire
   quand `typescript-eslint` le supportera : il s'arrête aujourd'hui à TypeScript 6.0 (`<6.1.0`).
