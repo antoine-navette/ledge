@@ -7,15 +7,15 @@ entrée terminée est retirée dans le commit qui la termine.
 ## Fonctionnalités
 
 - **Revoir l'authentification**, dans une même branche :
-  - **Inscription par lien envoyé par email** : on saisit son email, le lien mène au choix du mot de passe, et le compte
-    est créé avec un email forcément vérifié. Le formulaire répond toujours « vérifie ta boîte mail » (si le compte
-    existe, l'email le dit à son propriétaire) : il ne révèle plus quels emails sont utilisés, et `EmailVerification`
-    disparaît. À trancher : garder le mot de passe pour la connexion, ou se connecter par lien à chaque fois et le
-    supprimer (les deux points suivants disparaissent alors).
   - **Modifier son mot de passe** depuis le profil, et **mot de passe oublié** par lien envoyé par email.
+  - **Vérifier le lien dès l'arrivée sur la page**, plutôt qu'à l'envoi du mot de passe : l'erreur d'un lien expiré
+    ou déjà utilisé s'afficherait tout de suite, et la page pourrait montrer l'email du compte (utile aussi aux
+    gestionnaires de mots de passe). À faire avec « mot de passe oublié », qui a le même parcours, pour choisir la
+    forme de la route une seule fois : le jeton ne doit pas passer par l'URL, donc soit `POST …/lookup` avec le jeton
+    dans le corps (un POST pour une lecture), soit un GET avec le jeton en `Authorization: Bearer` (une deuxième façon
+    de s'authentifier, à côté du cookie, et une règle à écrire sur quand l'utiliser). Le nom reste à trouver :
+    `/current` évoque plutôt un état durable, comme `/users/me`.
   - **Modifier son email**, confirmé par un lien envoyé à la nouvelle adresse.
-  - **Un bouton pour afficher le mot de passe** dans les formulaires d'inscription et de connexion, si le mot de passe
-    est conservé.
   - **2FA** (TOTP, avec une application d'authentification).
   - **Une politique de rate limiting par route** : seule une limite globale existe aujourd'hui (60 requêtes par minute
     et par IP, dans `app.ts`). Brider fortement les routes sensibles (connexion, inscription, mot de passe oublié),
@@ -84,6 +84,15 @@ entrée terminée est retirée dans le commit qui la termine.
   s'arrêtent à TypeScript 5, ce qui fait échouer `npm ci` avec TypeScript 6 : un `overrides` dans `web/package.json` lui
   donne notre TypeScript, avec lequel il génère les types sans problème. Vérifier aussi `openapi-fetch`, du même
   projet. Pistes : `@hey-api/openapi-ts`, Orval, Kubb, à comparer sur le poids côté client et la qualité des types.
+- **Valider les formulaires en JS plutôt qu'en HTML** : toute l'application s'appuie sur la validation du navigateur
+  (`required`, `minLength`, `pattern`), simple mais limitée. Ses messages sont génériques (« respectez le format
+  demandé » pour un `pattern`), dans la langue du navigateur plutôt que celle choisie, et impossibles à styler. En JS :
+  des messages clairs sous chaque champ, et par exemple, pour le choix du mot de passe, la liste de ses règles cochées
+  au fil de la saisie.
+- **Remplacer `GuestGuard` par un message** : connecté, `/login` et `/register` afficheraient « vous êtes déjà
+  connecté », avec un lien vers l'accueil, plutôt que de rediriger d'office. Un lien d'email ouvert en étant connecté
+  ne serait plus perdu, et la connexion et l'inscription redirigeraient elles-mêmes après leur succès (vers la page
+  d'origine, par exemple), plutôt que de compter sur le guard.
 
 ## Infra
 
@@ -110,7 +119,7 @@ entrée terminée est retirée dans le commit qui la termine.
 
 ## Tests
 
-- **Tests unitaires des entités et des use cases** (`Transaction.validate`, `User.register` / `verifyEmail`,
+- **Tests unitaires des entités et des use cases** (`Transaction.validate`, `User.register`, `Registration.complete`,
   `Session.extend`…). Seuls les adapters sont couverts pour l'instant.
 
 ## Documentation
