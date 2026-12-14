@@ -14,9 +14,8 @@ import type { Logger } from 'pino';
 import type { AuthenticateCommand } from '../application/use-cases/auth/authenticate.command.js';
 import type { LogoutCommand } from '../application/use-cases/auth/logout.command.js';
 import type { LoginCommand } from '../application/use-cases/auth/login.command.js';
-import type { RegisterCommand } from '../application/use-cases/auth/register.command.js';
-import type { RequestEmailVerificationCommand } from '../application/use-cases/email-verification/request-email-verification.command.js';
-import type { VerifyEmailCommand } from '../application/use-cases/email-verification/verify-email.command.js';
+import type { CompleteRegistrationCommand } from '../application/use-cases/registration/complete-registration.command.js';
+import type { RequestRegistrationCommand } from '../application/use-cases/registration/request-registration.command.js';
 import type { CreateTransactionCommand } from '../application/use-cases/transaction/create-transaction.command.js';
 import type { GetUserTransactionsQuery } from '../application/use-cases/transaction/get-user-transactions.query.js';
 import type { GetMonthlySummariesQuery } from '../application/use-cases/transaction/get-monthly-summaries.query.js';
@@ -26,13 +25,12 @@ import type { UpdatePreferencesCommand } from '../application/use-cases/user/upd
 import type { Session } from '../domain/entities/session.js';
 import type { User } from '../domain/entities/user.js';
 import { SESSION_COOKIE_NAME } from './constants/session-cookie.js';
-import { registerRoute } from './routes/auth/register.route.js';
 import { loginRoute } from './routes/auth/login.route.js';
 import { logoutRoute } from './routes/auth/logout.route.js';
 import { meRoute } from './routes/user/me.route.js';
 import { updatePreferencesRoute } from './routes/user/update-preferences.route.js';
-import { requestEmailVerificationRoute } from './routes/email-verification/request-email-verification.route.js';
-import { verifyEmailRoute } from './routes/email-verification/verify-email.route.js';
+import { completeRegistrationRoute } from './routes/registration/complete-registration.route.js';
+import { requestRegistrationRoute } from './routes/registration/request-registration.route.js';
 import { createTransactionRoute } from './routes/transaction/create-transaction.route.js';
 import { getUserTransactionsRoute } from './routes/transaction/get-user-transactions.route.js';
 import { getMonthlySummariesRoute } from './routes/transaction/get-monthly-summaries.route.js';
@@ -61,9 +59,8 @@ export const createApp = (
     authenticateCommand: AuthenticateCommand,
     logoutCommand: LogoutCommand,
     loginCommand: LoginCommand,
-    registerCommand: RegisterCommand,
-    requestEmailVerificationCommand: RequestEmailVerificationCommand,
-    verifyEmailCommand: VerifyEmailCommand,
+    requestRegistrationCommand: RequestRegistrationCommand,
+    completeRegistrationCommand: CompleteRegistrationCommand,
     createTransactionCommand: CreateTransactionCommand,
     getUserTransactionsQuery: GetUserTransactionsQuery,
     getMonthlySummariesQuery: GetMonthlySummariesQuery,
@@ -143,13 +140,12 @@ export const createApp = (
     });
 
     // Routes
-    app.register(registerRoute, { registerCommand });
+    app.register(requestRegistrationRoute, { requestRegistrationCommand });
+    app.register(completeRegistrationRoute, { completeRegistrationCommand });
     app.register(loginRoute, { loginCommand });
     app.register(logoutRoute, { authenticateCommand, logoutCommand });
     app.register(meRoute, { authenticateCommand });
     app.register(updatePreferencesRoute, { updatePreferencesCommand, authenticateCommand });
-    app.register(requestEmailVerificationRoute, { requestEmailVerificationCommand, authenticateCommand });
-    app.register(verifyEmailRoute, { verifyEmailCommand });
     app.register(createTransactionRoute, { createTransactionCommand, authenticateCommand });
     app.register(getUserTransactionsRoute, { getUserTransactionsQuery, authenticateCommand });
     app.register(getMonthlySummariesRoute, { getMonthlySummariesQuery, authenticateCommand });

@@ -5,9 +5,8 @@ import { createApp } from '../../src/presentation/app.js';
 import type { AuthenticateCommand } from '../../src/application/use-cases/auth/authenticate.command.js';
 import type { LogoutCommand } from '../../src/application/use-cases/auth/logout.command.js';
 import type { LoginCommand } from '../../src/application/use-cases/auth/login.command.js';
-import type { RegisterCommand } from '../../src/application/use-cases/auth/register.command.js';
-import type { RequestEmailVerificationCommand } from '../../src/application/use-cases/email-verification/request-email-verification.command.js';
-import type { VerifyEmailCommand } from '../../src/application/use-cases/email-verification/verify-email.command.js';
+import type { CompleteRegistrationCommand } from '../../src/application/use-cases/registration/complete-registration.command.js';
+import type { RequestRegistrationCommand } from '../../src/application/use-cases/registration/request-registration.command.js';
 import type { CreateTransactionCommand } from '../../src/application/use-cases/transaction/create-transaction.command.js';
 import type { GetUserTransactionsQuery } from '../../src/application/use-cases/transaction/get-user-transactions.query.js';
 import type { GetMonthlySummariesQuery } from '../../src/application/use-cases/transaction/get-monthly-summaries.query.js';
@@ -36,9 +35,8 @@ const generate = async () => {
             {} as AuthenticateCommand,
             {} as LogoutCommand,
             {} as LoginCommand,
-            {} as RegisterCommand,
-            {} as RequestEmailVerificationCommand,
-            {} as VerifyEmailCommand,
+            {} as RequestRegistrationCommand,
+            {} as CompleteRegistrationCommand,
             {} as CreateTransactionCommand,
             {} as GetUserTransactionsQuery,
             {} as GetMonthlySummariesQuery,

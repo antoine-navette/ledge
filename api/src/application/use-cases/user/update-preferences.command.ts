@@ -4,7 +4,7 @@ import type { UserRepository } from '../../../domain/repositories/user.repositor
 export class UpdatePreferencesCommand {
     constructor(private userRepository: UserRepository) {}
 
-    // Takes the User rather than its id, like RequestEmailVerificationCommand: isAuthenticated already loaded it
+    // Takes the User rather than its id, like LogoutCommand takes the Session: isAuthenticated already loaded it
     execute = async (user: User, preferences: User['preferences']) => {
         const now = new Date();
 
