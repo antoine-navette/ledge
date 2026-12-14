@@ -1,7 +1,6 @@
 export type User = Readonly<{
     id: string;
     email: string;
-    isEmailVerified: boolean;
     // Set on the account, so they follow the user from one device to another
     preferences: {
         // The language and the regional format (dates, numbers) at once

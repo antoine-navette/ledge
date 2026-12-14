@@ -5,8 +5,8 @@ import MonthPage from './pages/MonthPage.tsx';
 import StatisticsPage from './pages/StatisticsPage.tsx';
 import LoginPage from './pages/LoginPage.tsx';
 import RegisterPage from './pages/RegisterPage.tsx';
+import CompleteRegistrationPage from './pages/CompleteRegistrationPage.tsx';
 import ProfilePage from './pages/ProfilePage.tsx';
-import VerifyEmailPage from './pages/VerifyEmailPage.tsx';
 import ErrorPage from './pages/ErrorPage.tsx';
 import { useEffect } from 'react';
 import AuthGuard from './guards/AuthGuard.tsx';
@@ -32,6 +32,8 @@ const App = () => {
         <Routes>
             <Route element={<GuestGuard />}>
                 <Route path="/register" element={<RegisterPage />} />
+                {/* Opened from the email: once the account is created, signed in, GuestGuard leaves for home */}
+                <Route path="/register/complete" element={<CompleteRegistrationPage />} />
                 <Route path="/login" element={<LoginPage />} />
             </Route>
 
@@ -47,9 +49,6 @@ const App = () => {
                     <Route path="*" element={<ErrorPage code="ROUTE_NOT_FOUND" />} />
                 </Route>
             </Route>
-
-            {/* Opened from an email, signed in or not */}
-            <Route path="/verify-email/:token" element={<VerifyEmailPage />} />
         </Routes>
     );
 };

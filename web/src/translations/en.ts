@@ -18,10 +18,9 @@ const errorMessages: Record<ErrorCode, string> = {
     CREDENTIALS_INVALID: 'Wrong email or password.',
     EMAIL_ALREADY_IN_USE: 'An account already exists with this email address.',
 
-    EMAIL_ALREADY_VERIFIED: 'Your email address is already verified.',
-    EMAIL_VERIFICATION_COOLDOWN_ACTIVE: 'A verification email was sent recently. Please wait a few minutes.',
-    EMAIL_VERIFICATION_EXPIRED: 'This verification link has expired. Request a new one from your profile.',
-    EMAIL_VERIFICATION_NOT_FOUND: "This verification link isn't valid, or was already used.",
+    REGISTRATION_COOLDOWN_ACTIVE: 'An email was sent to this address recently. Please wait a few minutes.',
+    REGISTRATION_NOT_FOUND: "This link isn't valid, or was already used.",
+    REGISTRATION_EXPIRED: 'This link has expired.',
 
     TRANSACTION_NOT_FOUND: "This transaction doesn't exist, or was deleted.",
 };
@@ -93,6 +92,8 @@ export const en = {
         saving: 'Saving...',
         cancel: 'Cancel',
         close: 'Close',
+        showPassword: 'Show password',
+        hidePassword: 'Hide password',
     },
     login: {
         title: 'Login',
@@ -103,10 +104,22 @@ export const en = {
     },
     register: {
         title: 'Create an Account',
-        submit: 'Register',
-        submitting: 'Registering...',
+        instructions: "Enter your email: we'll send you a link to choose your password.",
+        submit: 'Send the link',
+        submitting: 'Sending...',
+        checkInbox: 'Check your inbox',
+        sentTo: 'An email was just sent to',
+        linkValidity: 'The link it holds is valid for one hour. Not there? Check your spam.',
         hasAccount: 'Already have an account?',
         login: 'Login',
+    },
+    completeRegistration: {
+        title: 'Choose your password',
+        passwordRules:
+            'At least 8 characters, with an uppercase letter, a lowercase letter, a digit and a special character.',
+        submit: 'Create my account',
+        submitting: 'Creating...',
+        requestNewLink: 'Request a new link',
     },
     navigation: {
         home: 'Home',
@@ -124,13 +137,7 @@ export const en = {
         loggingOut: 'Logging out...',
         logoutFailed: (error: string) => `Logout failed, you are still signed in. ${error}`,
         account: 'Account',
-        emailVerified: 'Email verified',
-        yes: 'Yes',
-        notYet: 'Not yet',
         memberSince: 'Member since',
-        requestVerification: 'Request email verification',
-        sending: 'Sending...',
-        verificationSent: 'Email sent successfully!',
         preferences: 'Preferences',
         preferencesHint: 'Saved to your account, on all your devices.',
         locale: 'Language and format',
@@ -194,14 +201,6 @@ export const en = {
         irreversible: 'This action cannot be undone.',
         delete: 'Delete',
         deleting: 'Deleting...',
-    },
-    verifyEmail: {
-        title: 'Verify your email',
-        instructions: 'Click the button below to verify your email address.',
-        submit: 'Verify Email',
-        submitting: 'Verifying...',
-        verified: 'Email verified successfully!',
-        canLeave: 'You can now leave this page.',
     },
     errors: {
         messages: errorMessages,

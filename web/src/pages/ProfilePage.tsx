@@ -1,5 +1,4 @@
 import { FormEvent, useState } from 'react';
-import { requestEmailVerification } from '../services/email-verification.ts';
 import { updatePreferences } from '../services/user.ts';
 import { logout } from '../services/auth.ts';
 import { useAuth } from '../contexts/AuthContext.ts';
@@ -20,9 +19,6 @@ const ProfilePage = () => {
     const { t, formatDate } = useLocale();
 
     // Two independent actions, each with its own state
-    const [verificationState, setVerificationState] = useState<
-        { status: 'idle' } | { status: 'loading' } | { status: 'success' } | { status: 'error'; code: ErrorCode }
-    >({ status: 'idle' });
     const [preferencesState, setPreferencesState] = useState<
         { status: 'idle' } | { status: 'loading' } | { status: 'success' } | { status: 'error'; code: ErrorCode }
     >({ status: 'idle' });
@@ -37,18 +33,6 @@ const ProfilePage = () => {
     if (!auth.user) return;
 
     const preferences = form ?? auth.user.preferences;
-
-    const handleRequestVerification = async () => {
-        setVerificationState({ status: 'loading' });
-
-        const code = await requestEmailVerification();
-        if (code) {
-            setVerificationState({ status: 'error', code });
-            return;
-        }
-
-        setVerificationState({ status: 'success' });
-    };
 
     const handleSubmitPreferences = async (e: FormEvent) => {
         e.preventDefault();
@@ -97,40 +81,10 @@ const ProfilePage = () => {
                             <dd className="text-gray-800 font-medium break-all text-right">{auth.user.email}</dd>
                         </div>
                         <div className="flex justify-between gap-4">
-                            <dt className="text-gray-500">{t.profile.emailVerified}</dt>
-                            <dd
-                                className={`font-medium ${auth.user.isEmailVerified ? 'text-green-700' : 'text-orange-600'}`}
-                            >
-                                {auth.user.isEmailVerified ? t.profile.yes : t.profile.notYet}
-                            </dd>
-                        </div>
-                        <div className="flex justify-between gap-4">
                             <dt className="text-gray-500">{t.profile.memberSince}</dt>
                             <dd className="text-gray-800 font-medium">{formatDate(auth.user.createdAt)}</dd>
                         </div>
                     </dl>
-
-                    {!auth.user.isEmailVerified && (
-                        <div className="mt-6">
-                            <button
-                                className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition cursor-pointer disabled:opacity-50 select-none"
-                                onClick={handleRequestVerification}
-                                disabled={verificationState.status === 'loading'}
-                            >
-                                {verificationState.status === 'loading'
-                                    ? t.profile.sending
-                                    : t.profile.requestVerification}
-                            </button>
-
-                            {verificationState.status === 'success' && (
-                                <div className="mt-4 text-green-600">{t.profile.verificationSent}</div>
-                            )}
-
-                            {verificationState.status === 'error' && (
-                                <div className="mt-4 text-red-600">{t.errors.messages[verificationState.code]}</div>
-                            )}
-                        </div>
-                    )}
                 </section>
 
                 <section className="bg-white shadow-md rounded-lg p-6">

@@ -4,6 +4,7 @@ import { login } from '../services/auth.ts';
 import { useAuth } from '../contexts/AuthContext.ts';
 import type { ErrorCode } from '../services/types/ErrorCode.ts';
 import { useLocale } from '../hooks/useLocale.ts';
+import PasswordInput from '../components/PasswordInput.tsx';
 
 const LoginPage = () => {
     const auth = useAuth();
@@ -47,6 +48,7 @@ const LoginPage = () => {
                             id="email"
                             value={form.email}
                             onChange={(e) => setForm((prev) => ({ ...prev, email: e.target.value.toLowerCase() }))}
+                            autoComplete="email"
                             className="block w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors border-gray-300"
                             required
                         />
@@ -59,13 +61,11 @@ const LoginPage = () => {
                         >
                             {t.common.password}
                         </label>
-                        <input
-                            type="password"
+                        <PasswordInput
                             id="password"
                             value={form.password}
-                            onChange={(e) => setForm((prev) => ({ ...prev, password: e.target.value }))}
-                            className="block w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors border-gray-300"
-                            required
+                            onChange={(password) => setForm((prev) => ({ ...prev, password }))}
+                            autoComplete="current-password"
                         />
                     </div>
 
