@@ -17,6 +17,17 @@ entrée terminée est retirée dans le commit qui la termine.
   - **Un bouton pour afficher le mot de passe** dans les formulaires d'inscription et de connexion, si le mot de passe
     est conservé.
   - **2FA** (TOTP, avec une application d'authentification).
+  - **Une politique de rate limiting par route** : seule une limite globale existe aujourd'hui (60 requêtes par minute
+    et par IP, dans `app.ts`). Brider fortement les routes sensibles (connexion, inscription, mot de passe oublié),
+    qui envoient des emails ou vérifient un mot de passe, et laisser les autres à la limite globale.
+  - **Les passkeys** (WebAuthn), à découvrir : une connexion sans mot de passe, par une clé liée à l'appareil, en plus
+    du mot de passe plutôt qu'à sa place.
+  - **Se connecter avec Google** (OpenID Connect, au-dessus d'OAuth : Ledge y est le client), après le reste de cette
+    série, dont il a besoin (le mot de passe oublié permet de définir un mot de passe). Une bibliothèque légère pour le
+    protocole (`arctic` ou `openid-client`), l'application déclarée dans la console Google. Pas de `Registration` :
+    Google a déjà vérifié l'email, le compte est créé ou connecté directement. À trancher : `passwordHash` devient
+    optionnel (un compte créé par Google n'en a pas, et le login doit le refuser proprement), et relier
+    automatiquement un compte existant avec le même email, quand Google garantit l'email.
   - **Une case « Se souvenir de moi »** à la connexion. Cochée, la session dure comme aujourd'hui. Décochée, le cookie
     n'a plus de date d'expiration et disparaît à la fermeture du navigateur, avec une durée plus courte côté serveur,
     puisque certains navigateurs restaurent ces cookies avec leurs onglets. À trancher : la case cochée par défaut
@@ -29,12 +40,29 @@ entrée terminée est retirée dans le commit qui la termine.
     réinitialisation). `Password` ne serait jamais stocké, seulement validé. Les paramètres des use cases restent des
     `string`, puisque ce sont des données brutes.
 
+- **Un serveur MCP distant**, pour analyser son budget avec une IA (Claude, par exemple) : des outils en lecture seule
+  pour commencer (les transactions d'un mois, les résumés mensuels), qui réutilisent les queries existantes. Le vrai
+  sujet est l'authentification : un client comme claude.ai s'y connecte depuis ses serveurs, et la spécification MCP
+  demande OAuth. Ledge y devient le fournisseur (l'inverse de « Se connecter avec Google ») : se connecter, accepter
+  l'accès demandé, puis des tokens limités à cet accès et révocables. Après la refonte de l'authentification et la
+  connexion avec Google. Un bon test de l'architecture. Les données envoyées à l'IA quittent Ledge : à dire clairement
+  à l'utilisateur.
+
 ## API
 
 - **Faire respecter l'architecture par le lint** (`eslint-plugin-boundaries` ou `dependency-cruiser`, par exemple), d'un
-  coup plutôt que règle par règle : le domaine n'importe rien, l'application seulement le domaine, l'infrastructure et la
-  présentation jamais l'une l'autre, et une commande n'importe pas de reader, puisque commandes et queries partagent
-  maintenant un dossier par ressource. Rien de tout ça n'est vérifié aujourd'hui.
+  coup plutôt que règle par règle : le domaine n'importe rien, l'application seulement le domaine, l'infrastructure et
+  la présentation jamais l'une l'autre, et une commande n'importe pas de reader, puisque commandes et queries partagent
+  maintenant un dossier par ressource. Rien de tout ça n'est vérifié aujourd'hui. Durcir la config au passage, côté API
+  comme web : partir des presets stricts de `typescript-eslint` (`strictTypeChecked`, `stylisticTypeChecked`) plutôt que
+  des recommandés, ce qui demande d'activer le lint avec les types (`parserOptions.projectService`), et activer
+  `@typescript-eslint/no-deprecated`, qui aurait signalé la forme dépréciée de `createIndex` dès la montée de `mongodb`
+  en v7.
+- **Passer les migrations à la nouvelle forme de `createIndex`** : depuis `mongodb` v7, `createIndex(keys, options)` est
+  dépréciée au profit de `createIndex(keys, indexOptions, commandOptions)`, qui sépare les options de l'index
+  (`unique`, `expireAfterSeconds`) de celles de la commande. L'ancienne forme disparaîtra dans une future version
+  majeure, et les migrations ne compileraient plus. Un changement de syntaxe sans effet sur ce qui s'exécute : on peut
+  donc toucher aux migrations déjà jouées. Avant ou avec `no-deprecated`.
 - **Des conventions pour les schémas Zod de la présentation** : `presentation/schemas/` mélange aujourd'hui des schémas
   qui ne servent qu'en sortie (les erreurs, une entité, un read model), d'autres en entrée, parfois écrits directement
   dans la route plutôt que dans un fichier, d'autres qui transforment (`plainDateSchema` vers un `PlainDate`), et
