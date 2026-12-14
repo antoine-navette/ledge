@@ -69,7 +69,9 @@ export class User {
             !/[A-Z]/.test(password) ||
             !/[a-z]/.test(password) ||
             !/\d/.test(password) ||
-            !/[!@#$%^&*(),.?":{}|<>]/.test(password)
+            // Any character that is neither a letter nor a digit, rather than a fixed list that password managers'
+            // generated passwords can miss (a dash, an underscore)
+            !/[^\p{L}\p{N}]/u.test(password)
         ) {
             return 'PASSWORD_TOO_WEAK' as const;
         }
