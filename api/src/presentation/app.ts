@@ -14,6 +14,7 @@ import type { Logger } from 'pino';
 import type { AuthenticateCommand } from '../application/use-cases/auth/authenticate.command.js';
 import type { LogoutCommand } from '../application/use-cases/auth/logout.command.js';
 import type { LoginCommand } from '../application/use-cases/auth/login.command.js';
+import type { GetCurrentRegistrationQuery } from '../application/use-cases/registration/get-current-registration.query.js';
 import type { CompleteRegistrationCommand } from '../application/use-cases/registration/complete-registration.command.js';
 import type { RequestRegistrationCommand } from '../application/use-cases/registration/request-registration.command.js';
 import type { CreateTransactionCommand } from '../application/use-cases/transaction/create-transaction.command.js';
@@ -29,6 +30,7 @@ import { loginRoute } from './routes/auth/login.route.js';
 import { logoutRoute } from './routes/auth/logout.route.js';
 import { meRoute } from './routes/user/me.route.js';
 import { updatePreferencesRoute } from './routes/user/update-preferences.route.js';
+import { getCurrentRegistrationRoute } from './routes/registration/get-current-registration.route.js';
 import { completeRegistrationRoute } from './routes/registration/complete-registration.route.js';
 import { requestRegistrationRoute } from './routes/registration/request-registration.route.js';
 import { createTransactionRoute } from './routes/transaction/create-transaction.route.js';
@@ -60,6 +62,7 @@ export const createApp = (
     logoutCommand: LogoutCommand,
     loginCommand: LoginCommand,
     requestRegistrationCommand: RequestRegistrationCommand,
+    getCurrentRegistrationQuery: GetCurrentRegistrationQuery,
     completeRegistrationCommand: CompleteRegistrationCommand,
     createTransactionCommand: CreateTransactionCommand,
     getUserTransactionsQuery: GetUserTransactionsQuery,
@@ -141,6 +144,7 @@ export const createApp = (
 
     // Routes
     app.register(requestRegistrationRoute, { requestRegistrationCommand });
+    app.register(getCurrentRegistrationRoute, { getCurrentRegistrationQuery });
     app.register(completeRegistrationRoute, { completeRegistrationCommand });
     app.register(loginRoute, { loginCommand });
     app.register(logoutRoute, { authenticateCommand, logoutCommand });

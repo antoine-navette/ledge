@@ -5,6 +5,7 @@ import { createApp } from '../../src/presentation/app.js';
 import type { AuthenticateCommand } from '../../src/application/use-cases/auth/authenticate.command.js';
 import type { LogoutCommand } from '../../src/application/use-cases/auth/logout.command.js';
 import type { LoginCommand } from '../../src/application/use-cases/auth/login.command.js';
+import type { GetCurrentRegistrationQuery } from '../../src/application/use-cases/registration/get-current-registration.query.js';
 import type { CompleteRegistrationCommand } from '../../src/application/use-cases/registration/complete-registration.command.js';
 import type { RequestRegistrationCommand } from '../../src/application/use-cases/registration/request-registration.command.js';
 import type { CreateTransactionCommand } from '../../src/application/use-cases/transaction/create-transaction.command.js';
@@ -36,6 +37,7 @@ const generate = async () => {
             {} as LogoutCommand,
             {} as LoginCommand,
             {} as RequestRegistrationCommand,
+            {} as GetCurrentRegistrationQuery,
             {} as CompleteRegistrationCommand,
             {} as CreateTransactionCommand,
             {} as GetUserTransactionsQuery,
