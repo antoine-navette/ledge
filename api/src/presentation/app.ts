@@ -83,6 +83,12 @@ export const createApp = (
     app.addHook('onSend', async (request, reply) => {
         reply.header('request-id', request.id);
     });
+    // Every response is private and may change at any time: without this, a browser may reuse one on its own, by URL
+    // only (a GET answered for another token, for instance), and keep it on disk. Unless a route chose otherwise, such
+    // as the documentation's static files
+    app.addHook('onSend', async (_request, reply) => {
+        if (!reply.hasHeader('cache-control')) reply.header('cache-control', 'no-store');
+    });
 
     // Logging
     app.addHook('onResponse', async (request, reply) => {
