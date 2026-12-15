@@ -12,6 +12,8 @@ export const fr: Translations = {
         saving: 'Enregistrement...',
         cancel: 'Annuler',
         close: 'Fermer',
+        showPassword: 'Afficher le mot de passe',
+        hidePassword: 'Masquer le mot de passe',
     },
     login: {
         title: 'Connexion',
@@ -22,10 +24,22 @@ export const fr: Translations = {
     },
     register: {
         title: 'Créer un compte',
-        submit: "S'inscrire",
-        submitting: 'Inscription...',
+        instructions: 'Indiquez votre email\u00a0: nous vous enverrons un lien pour choisir votre mot de passe.',
+        submit: 'Recevoir le lien',
+        submitting: 'Envoi...',
+        checkInbox: 'Vérifiez votre boîte mail',
+        sentTo: "Un email vient d'être envoyé à",
+        linkValidity:
+            "Le lien qu'il contient est valable une heure. Vous ne le trouvez pas\u00a0? Regardez dans vos spams.",
         hasAccount: 'Déjà un compte\u00a0?',
         login: 'Se connecter',
+    },
+    completeRegistration: {
+        title: 'Choisissez votre mot de passe',
+        passwordRules: 'Au moins 8 caractères, dont une majuscule, une minuscule, un chiffre et un caractère spécial.',
+        submit: 'Créer mon compte',
+        submitting: 'Création...',
+        requestNewLink: 'Demander un nouveau lien',
     },
     navigation: {
         home: 'Accueil',
@@ -43,13 +57,7 @@ export const fr: Translations = {
         loggingOut: 'Déconnexion...',
         logoutFailed: (error: string) => `La déconnexion a échoué, votre session est toujours active. ${error}`,
         account: 'Compte',
-        emailVerified: 'Email vérifié',
-        yes: 'Oui',
-        notYet: 'Pas encore',
         memberSince: 'Membre depuis',
-        requestVerification: "Recevoir l'email de vérification",
-        sending: 'Envoi...',
-        verificationSent: 'Email envoyé\u00a0!',
         preferences: 'Préférences',
         preferencesHint: 'Enregistrées sur votre compte, sur tous vos appareils.',
         locale: 'Langue et format',
@@ -146,14 +154,6 @@ export const fr: Translations = {
         delete: 'Supprimer',
         deleting: 'Suppression...',
     },
-    verifyEmail: {
-        title: 'Vérification de votre email',
-        instructions: 'Cliquez sur le bouton ci-dessous pour vérifier votre adresse email.',
-        submit: 'Vérifier mon email',
-        submitting: 'Vérification...',
-        verified: 'Email vérifié\u00a0!',
-        canLeave: 'Vous pouvez maintenant quitter cette page.',
-    },
     errors: {
         messages: {
             NETWORK_ERROR: 'Impossible de joindre le serveur. Vérifiez votre connexion internet.',
@@ -170,11 +170,10 @@ export const fr: Translations = {
             CREDENTIALS_INVALID: 'Email ou mot de passe incorrect.',
             EMAIL_ALREADY_IN_USE: 'Un compte existe déjà avec cette adresse email.',
 
-            EMAIL_ALREADY_VERIFIED: 'Votre adresse email est déjà vérifiée.',
-            EMAIL_VERIFICATION_COOLDOWN_ACTIVE:
-                'Un email de vérification a été envoyé récemment. Veuillez patienter quelques minutes.',
-            EMAIL_VERIFICATION_EXPIRED: 'Ce lien de vérification a expiré. Demandez-en un nouveau depuis votre profil.',
-            EMAIL_VERIFICATION_NOT_FOUND: "Ce lien de vérification n'est pas valide, ou a déjà été utilisé.",
+            REGISTRATION_COOLDOWN_ACTIVE:
+                'Un email a été envoyé à cette adresse récemment. Veuillez patienter quelques minutes.',
+            REGISTRATION_NOT_FOUND: "Ce lien n'est pas valide, ou a déjà été utilisé.",
+            REGISTRATION_EXPIRED: 'Ce lien a expiré.',
 
             TRANSACTION_NOT_FOUND: "Cette transaction n'existe pas, ou a été supprimée.",
         },

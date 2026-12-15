@@ -36,14 +36,6 @@ export class MongoUserRepository implements UserRepository {
         return document ? MongoUserMapper.toDomain(document) : null;
     };
 
-    findByEmailVerificationTokenHash = async (
-        tokenHash: NonNullable<User['emailVerification']>['tokenHash'],
-    ): Promise<User | null> => {
-        const document = await this.userCollection.findOne({ 'emailVerification.tokenHash': tokenHash });
-
-        return document ? MongoUserMapper.toDomain(document) : null;
-    };
-
     save = async (user: User): Promise<void> => {
         const { _id, ...rest } = MongoUserMapper.toInfrastructure(user);
 

@@ -1,7 +1,9 @@
 import type { Transporter } from 'nodemailer';
 import type { User } from '../../domain/entities/user.js';
 import type { EmailSender } from '../../domain/ports/email-sender.js';
-import { emailVerificationTemplate } from '../templates/email-verification.template.js';
+import type { Registration } from '../../domain/entities/registration.js';
+import { registrationTemplate } from '../templates/registration.template.js';
+import { accountAlreadyExistsTemplate } from '../templates/account-already-exists.template.js';
 
 // The language of each locale: a Record, so that a new locale without one fails the build
 const LANGUAGES: Record<User['preferences']['locale'], 'en' | 'fr'> = {
@@ -17,9 +19,18 @@ export class NodemailerEmailSender implements EmailSender {
         private webUrl: string,
     ) {}
 
-    sendEmailVerification = async (user: User, token: string) => {
-        const { subject, html } = emailVerificationTemplate[LANGUAGES[user.preferences.locale]](
-            `${this.webUrl}/verify-email/${token}`,
+    sendRegistration = async (registration: Registration & { token: string }) => {
+        const { subject, html } = registrationTemplate[LANGUAGES[registration.locale]](
+            // In the fragment, which browsers never send: the token stays out of every server's logs
+            `${this.webUrl}/register/complete#${registration.token}`,
+        );
+
+        await this.transporter.sendMail({ from: this.from, to: registration.email, subject, html });
+    };
+
+    sendAccountAlreadyExists = async (user: User) => {
+        const { subject, html } = accountAlreadyExistsTemplate[LANGUAGES[user.preferences.locale]](
+            `${this.webUrl}/login`,
         );
 
         await this.transporter.sendMail({ from: this.from, to: user.email, subject, html });

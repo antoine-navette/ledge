@@ -14,9 +14,9 @@ import { BcryptPasswordHasher } from './infrastructure/adapters/bcrypt.password-
 import { AuthenticateCommand } from './application/use-cases/auth/authenticate.command.js';
 import { LogoutCommand } from './application/use-cases/auth/logout.command.js';
 import { LoginCommand } from './application/use-cases/auth/login.command.js';
-import { RegisterCommand } from './application/use-cases/auth/register.command.js';
-import { RequestEmailVerificationCommand } from './application/use-cases/email-verification/request-email-verification.command.js';
-import { VerifyEmailCommand } from './application/use-cases/email-verification/verify-email.command.js';
+import { CompleteRegistrationCommand } from './application/use-cases/registration/complete-registration.command.js';
+import { RequestRegistrationCommand } from './application/use-cases/registration/request-registration.command.js';
+import { MongoRegistrationRepository } from './infrastructure/mongo/repositories/mongo.registration.repository.js';
 import { MongoTransactionRepository } from './infrastructure/mongo/repositories/mongo.transaction.repository.js';
 import { CreateTransactionCommand } from './application/use-cases/transaction/create-transaction.command.js';
 import { GetUserTransactionsQuery } from './application/use-cases/transaction/get-user-transactions.query.js';
@@ -46,6 +46,7 @@ try {
     const userRepository = new MongoUserRepository(mongo.db.collection('users'));
     const sessionRepository = new MongoSessionRepository(mongo.db.collection('sessions'));
     const transactionRepository = new MongoTransactionRepository(mongo.db.collection('transactions'));
+    const registrationRepository = new MongoRegistrationRepository(mongo.db.collection('registrations'));
 
     const monthlySummariesReader = new MongoMonthlySummariesReader(mongo.db.collection('transactions'));
 
@@ -65,7 +66,16 @@ try {
         tokenGenerator,
         tokenHasher,
     );
-    const registerCommand = new RegisterCommand(
+    const requestRegistrationCommand = new RequestRegistrationCommand(
+        registrationRepository,
+        userRepository,
+        emailSender,
+        idGenerator,
+        tokenGenerator,
+        tokenHasher,
+    );
+    const completeRegistrationCommand = new CompleteRegistrationCommand(
+        registrationRepository,
         userRepository,
         sessionRepository,
         passwordHasher,
@@ -73,13 +83,6 @@ try {
         tokenGenerator,
         tokenHasher,
     );
-    const requestEmailVerificationCommand = new RequestEmailVerificationCommand(
-        userRepository,
-        emailSender,
-        tokenGenerator,
-        tokenHasher,
-    );
-    const verifyEmailCommand = new VerifyEmailCommand(userRepository, tokenHasher);
     const createTransactionCommand = new CreateTransactionCommand(transactionRepository, idGenerator);
     const getUserTransactionsQuery = new GetUserTransactionsQuery(transactionRepository);
     const getMonthlySummariesQuery = new GetMonthlySummariesQuery(monthlySummariesReader);
@@ -92,9 +95,8 @@ try {
         authenticateCommand,
         logoutCommand,
         loginCommand,
-        registerCommand,
-        requestEmailVerificationCommand,
-        verifyEmailCommand,
+        requestRegistrationCommand,
+        completeRegistrationCommand,
         createTransactionCommand,
         getUserTransactionsQuery,
         getMonthlySummariesQuery,
