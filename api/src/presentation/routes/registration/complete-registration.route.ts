@@ -21,12 +21,15 @@ type Options = {
 export const completeRegistrationRoute: FastifyPluginAsync<Options> = async (app, { completeRegistrationCommand }) => {
     app.withTypeProvider<FastifyZodOpenApiTypeProvider>().route({
         method: 'POST',
-        url: '/registrations/complete',
+        url: '/registrations/current/complete',
         schema: {
             tags: ['Registration'],
-            // The token in the body rather than in the URL, which the logs keep
+            // The link's token is a credential: in the Authorization header, which no log keeps, never in the URL (the
+            // access logs keep it) nor in the body. Only the shape is checked here, the token itself by the use case
+            headers: z.object({
+                authorization: z.string().startsWith('Bearer '),
+            }),
             body: z.object({
-                token: z.string(),
                 password: z.string(),
             }),
             response: {
@@ -43,9 +46,10 @@ export const completeRegistrationRoute: FastifyPluginAsync<Options> = async (app
             },
         } satisfies FastifyZodOpenApiSchema,
         handler: async (request, reply) => {
-            const { token, password } = request.body;
-
-            const [session, code] = await completeRegistrationCommand.execute(token, password);
+            const [session, code] = await completeRegistrationCommand.execute(
+                request.headers.authorization.slice('Bearer '.length),
+                request.body.password,
+            );
             if (code) {
                 if (code === 'REGISTRATION_NOT_FOUND') {
                     request.log.warn({ code }, 'Not found');

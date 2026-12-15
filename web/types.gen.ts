@@ -99,7 +99,89 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/registrations/complete": {
+    "/registrations/current": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header: {
+                    authorization: string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Registration"];
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BadRequest"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RegistrationNotFound"];
+                    };
+                };
+                /** @description Default Response */
+                410: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RegistrationExpired"];
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TooManyRequests"];
+                    };
+                };
+                /** @description Default Response */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["InternalServerError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/registrations/current/complete": {
         parameters: {
             query?: never;
             header?: never;
@@ -111,14 +193,15 @@ export interface paths {
         post: {
             parameters: {
                 query?: never;
-                header?: never;
+                header: {
+                    authorization: string;
+                };
                 path?: never;
                 cookie?: never;
             };
             requestBody: {
                 content: {
                     "application/json": {
-                        token: string;
                         password: string;
                     };
                 };
@@ -1077,6 +1160,24 @@ export interface components {
             /** @constant */
             code: "INTERNAL_SERVER_ERROR";
         };
+        Registration: {
+            id: string;
+            email: string;
+            /** @enum {string} */
+            locale: "fr-FR" | "en-GB" | "en-US";
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        RegistrationNotFound: {
+            /** @constant */
+            code: "REGISTRATION_NOT_FOUND";
+        };
+        RegistrationExpired: {
+            /** @constant */
+            code: "REGISTRATION_EXPIRED";
+        };
         User: {
             id: string;
             email: string;
@@ -1086,17 +1187,9 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
-        RegistrationNotFound: {
-            /** @constant */
-            code: "REGISTRATION_NOT_FOUND";
-        };
         EmailAlreadyInUse: {
             /** @constant */
             code: "EMAIL_ALREADY_IN_USE";
-        };
-        RegistrationExpired: {
-            /** @constant */
-            code: "REGISTRATION_EXPIRED";
         };
         CredentialsInvalid: {
             /** @constant */

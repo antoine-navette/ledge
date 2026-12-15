@@ -14,6 +14,7 @@ import { BcryptPasswordHasher } from './infrastructure/adapters/bcrypt.password-
 import { AuthenticateCommand } from './application/use-cases/auth/authenticate.command.js';
 import { LogoutCommand } from './application/use-cases/auth/logout.command.js';
 import { LoginCommand } from './application/use-cases/auth/login.command.js';
+import { GetCurrentRegistrationQuery } from './application/use-cases/registration/get-current-registration.query.js';
 import { CompleteRegistrationCommand } from './application/use-cases/registration/complete-registration.command.js';
 import { RequestRegistrationCommand } from './application/use-cases/registration/request-registration.command.js';
 import { MongoRegistrationRepository } from './infrastructure/mongo/repositories/mongo.registration.repository.js';
@@ -74,6 +75,7 @@ try {
         tokenGenerator,
         tokenHasher,
     );
+    const getCurrentRegistrationQuery = new GetCurrentRegistrationQuery(registrationRepository, tokenHasher);
     const completeRegistrationCommand = new CompleteRegistrationCommand(
         registrationRepository,
         userRepository,
@@ -96,6 +98,7 @@ try {
         logoutCommand,
         loginCommand,
         requestRegistrationCommand,
+        getCurrentRegistrationQuery,
         completeRegistrationCommand,
         createTransactionCommand,
         getUserTransactionsQuery,

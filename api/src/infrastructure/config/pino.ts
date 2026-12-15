@@ -24,7 +24,9 @@ export const initPino = (logs: Env['logs']) => {
 
     // The level is needed on both sides: the logger drops what is below it, and each target defaults to info otherwise
     const transport = pino.transport({ targets });
-    const logger = pino({ level: logs.level }, transport);
+    // A safety net: nothing logs the request headers today, but a token sent as a credential must never end up in the
+    // logs if something starts to
+    const logger = pino({ level: logs.level, redact: ['headers.authorization', '*.headers.authorization'] }, transport);
     const flush = () =>
         // Never rejects: the logs are best-effort, and a failure to write them must not change how the process exits.
         // Pino can't report its own failure, hence stderr directly
