@@ -306,6 +306,19 @@
                 ],
                 "additionalProperties": false
             },
+            "PasswordIncorrect": {
+                "type": "object",
+                "properties": {
+                    "code": {
+                        "type": "string",
+                        "const": "PASSWORD_INCORRECT"
+                    }
+                },
+                "required": [
+                    "code"
+                ],
+                "additionalProperties": false
+            },
             "Transaction": {
                 "type": "object",
                 "properties": {
@@ -1109,6 +1122,117 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/UnsupportedMediaType"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Default Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TooManyRequests"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Default Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/InternalServerError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/users/me/password": {
+            "put": {
+                "tags": [
+                    "User"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "currentPassword": {
+                                        "type": "string"
+                                    },
+                                    "newPassword": {
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "currentPassword",
+                                    "newPassword"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "204": {
+                        "description": "Default Response"
+                    },
+                    "400": {
+                        "description": "Default Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/BadRequest"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Default Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "anyOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Unauthorized"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/PasswordIncorrect"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "413": {
+                        "description": "Default Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PayloadTooLarge"
+                                }
+                            }
+                        }
+                    },
+                    "415": {
+                        "description": "Default Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UnsupportedMediaType"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Default Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UnprocessableContent"
                                 }
                             }
                         }

@@ -1,10 +1,11 @@
 import { FormEvent, useState } from 'react';
-import { updatePreferences } from '../services/user.ts';
+import { changePassword, updatePreferences } from '../services/user.ts';
 import { logout } from '../services/auth.ts';
 import { useAuth } from '../contexts/AuthContext.ts';
 import type { User } from '../entities/User.ts';
 import type { ErrorCode } from '../services/types/ErrorCode.ts';
 import { useLocale } from '../hooks/useLocale.ts';
+import PasswordInput, { NEW_PASSWORD_RULES } from '../components/PasswordInput.tsx';
 
 // A Record, so that a new locale without a label fails the build. Each locale is written in its own language rather than
 // translated, so that it can be found whatever the current one
@@ -18,8 +19,11 @@ const ProfilePage = () => {
     const auth = useAuth();
     const { t, formatDate } = useLocale();
 
-    // Two independent actions, each with its own state
+    // Three independent actions, each with its own state
     const [preferencesState, setPreferencesState] = useState<
+        { status: 'idle' } | { status: 'loading' } | { status: 'success' } | { status: 'error'; code: ErrorCode }
+    >({ status: 'idle' });
+    const [passwordState, setPasswordState] = useState<
         { status: 'idle' } | { status: 'loading' } | { status: 'success' } | { status: 'error'; code: ErrorCode }
     >({ status: 'idle' });
     const [logoutState, setLogoutState] = useState<
@@ -28,6 +32,7 @@ const ProfilePage = () => {
 
     // null until a preference is changed: the saved ones are shown meanwhile, and sent only on submit
     const [form, setForm] = useState<User['preferences'] | null>(null);
+    const [passwordForm, setPasswordForm] = useState({ currentPassword: '', newPassword: '' });
 
     // Always nested in AuthGuard
     if (!auth.user) return;
@@ -48,6 +53,22 @@ const ProfilePage = () => {
         auth.setUser(user);
         setForm(null);
         setPreferencesState({ status: 'success' });
+    };
+
+    const handleSubmitPassword = async (e: FormEvent) => {
+        e.preventDefault();
+
+        setPasswordState({ status: 'loading' });
+
+        const code = await changePassword(passwordForm.currentPassword, passwordForm.newPassword);
+        if (code) {
+            setPasswordState({ status: 'error', code });
+            return;
+        }
+
+        // Emptied, so that the passwords don't stay on screen
+        setPasswordForm({ currentPassword: '', newPassword: '' });
+        setPasswordState({ status: 'success' });
     };
 
     const handleLogout = async () => {
@@ -158,6 +179,64 @@ const ProfilePage = () => {
                             className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed select-none"
                         >
                             {preferencesState.status === 'loading' ? t.common.saving : t.profile.save}
+                        </button>
+                    </form>
+                </section>
+
+                <section className="bg-white shadow-md rounded-lg p-6">
+                    <h2 className="text-xl font-semibold text-gray-800 mb-4">{t.profile.password}</h2>
+
+                    <form onSubmit={handleSubmitPassword} className="space-y-4">
+                        <div>
+                            <label
+                                htmlFor="currentPassword"
+                                className="block text-sm font-medium mb-1 text-gray-700 cursor-pointer select-none"
+                            >
+                                {t.profile.currentPassword}
+                            </label>
+                            <PasswordInput
+                                id="currentPassword"
+                                value={passwordForm.currentPassword}
+                                onChange={(currentPassword) =>
+                                    setPasswordForm((prev) => ({ ...prev, currentPassword }))
+                                }
+                                autoComplete="current-password"
+                            />
+                        </div>
+
+                        <div>
+                            <label
+                                htmlFor="newPassword"
+                                className="block text-sm font-medium mb-1 text-gray-700 cursor-pointer select-none"
+                            >
+                                {t.profile.newPassword}
+                            </label>
+                            <PasswordInput
+                                id="newPassword"
+                                value={passwordForm.newPassword}
+                                onChange={(newPassword) => setPasswordForm((prev) => ({ ...prev, newPassword }))}
+                                autoComplete="new-password"
+                                rules={{ ...NEW_PASSWORD_RULES, description: t.common.passwordRules }}
+                            />
+                            <p className="mt-1 text-xs text-gray-500">{t.common.passwordRules}</p>
+                        </div>
+
+                        {passwordState.status === 'error' && (
+                            <div className="p-3 rounded bg-red-50 text-red-600 text-sm text-center font-medium border border-red-100">
+                                {t.errors.messages[passwordState.code]}
+                            </div>
+                        )}
+
+                        {passwordState.status === 'success' && (
+                            <div className="text-sm text-green-600">{t.profile.passwordChanged}</div>
+                        )}
+
+                        <button
+                            type="submit"
+                            disabled={passwordState.status === 'loading'}
+                            className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed select-none"
+                        >
+                            {passwordState.status === 'loading' ? t.common.saving : t.profile.changePassword}
                         </button>
                     </form>
                 </section>

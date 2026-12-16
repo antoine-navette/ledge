@@ -25,6 +25,7 @@ import { GetMonthlySummariesQuery } from './application/use-cases/transaction/ge
 import { MongoMonthlySummariesReader } from './infrastructure/mongo/readers/mongo.monthly-summaries.reader.js';
 import { UpdateTransactionCommand } from './application/use-cases/transaction/update-transaction.command.js';
 import { DeleteTransactionCommand } from './application/use-cases/transaction/delete-transaction.command.js';
+import { ChangePasswordCommand } from './application/use-cases/user/change-password.command.js';
 import { UpdatePreferencesCommand } from './application/use-cases/user/update-preferences.command.js';
 
 // No logger yet: the logs config itself may be what's wrong. A config error is deterministic and also makes the
@@ -91,6 +92,12 @@ try {
     const updateTransactionCommand = new UpdateTransactionCommand(transactionRepository);
     const deleteTransactionCommand = new DeleteTransactionCommand(transactionRepository);
     const updatePreferencesCommand = new UpdatePreferencesCommand(userRepository);
+    const changePasswordCommand = new ChangePasswordCommand(
+        userRepository,
+        sessionRepository,
+        passwordHasher,
+        emailSender,
+    );
 
     const app = createApp(
         pino.logger,
@@ -106,6 +113,7 @@ try {
         updateTransactionCommand,
         deleteTransactionCommand,
         updatePreferencesCommand,
+        changePasswordCommand,
     );
 
     await startServer(app);

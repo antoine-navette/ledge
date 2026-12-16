@@ -7,7 +7,8 @@ entrée terminée est retirée dans le commit qui la termine.
 ## Fonctionnalités
 
 - **Revoir l'authentification**, dans une même branche :
-  - **Modifier son mot de passe** depuis le profil, et **mot de passe oublié** par lien envoyé par email.
+  - **Mot de passe oublié**, par lien envoyé par email, sur le modèle de l'inscription. À la fin, toutes les sessions
+    sont supprimées, et l'email « votre mot de passe a été modifié » gagne un bouton pour le réinitialiser.
   - **Vérifier le lien dès l'arrivée sur la page**, plutôt qu'à l'envoi du mot de passe : l'erreur d'un lien expiré
     ou déjà utilisé s'afficherait tout de suite, et la page pourrait montrer l'email du compte (utile aussi aux
     gestionnaires de mots de passe). À faire avec « mot de passe oublié », qui a le même parcours, pour choisir la
@@ -16,7 +17,9 @@ entrée terminée est retirée dans le commit qui la termine.
     de s'authentifier, à côté du cookie, et une règle à écrire sur quand l'utiliser). Le nom reste à trouver :
     `/current` évoque plutôt un état durable, comme `/users/me`.
   - **Modifier son email**, confirmé par un lien envoyé à la nouvelle adresse.
-  - **2FA** (TOTP, avec une application d'authentification).
+  - **2FA** (TOTP, avec une application d'authentification). Exiger aussi le code pour changer son mot de passe
+    depuis le profil, et pour changer son email une fois que ce sera possible : une session ouverte et le mot de passe
+    ne suffisent alors plus.
   - **Une politique de rate limiting par route** : seule une limite globale existe aujourd'hui (60 requêtes par minute
     et par IP, dans `app.ts`). Brider fortement les routes sensibles (connexion, inscription, mot de passe oublié),
     qui envoient des emails ou vérifient un mot de passe, et laisser les autres à la limite globale.
@@ -89,6 +92,10 @@ entrée terminée est retirée dans le commit qui la termine.
   demandé » pour un `pattern`), dans la langue du navigateur plutôt que celle choisie, et impossibles à styler. En JS :
   des messages clairs sous chaque champ, et par exemple, pour le choix du mot de passe, la liste de ses règles cochées
   au fil de la saisie.
+  Les règles iraient dans `constants/`, groupées par sorte de champ plutôt que par formulaire (`newPassword`,
+  `existingPassword`, `email`, `amount`…), puisqu'un même champ a les mêmes règles partout ; les textes restent dans
+  les traductions, qui reçoivent en paramètre les valeurs qu'elles citent (une longueur minimale). D'ici là, les
+  règles du nouveau mot de passe restent dans `PasswordInput`.
 - **Remplacer `GuestGuard` par un message** : connecté, `/login` et `/register` afficheraient « vous êtes déjà
   connecté », avec un lien vers l'accueil, plutôt que de rediriger d'office. Un lien d'email ouvert en étant connecté
   ne serait plus perdu, et la connexion et l'inscription redirigeraient elles-mêmes après leur succès (vers la page

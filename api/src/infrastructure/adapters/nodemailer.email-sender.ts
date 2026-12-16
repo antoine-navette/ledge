@@ -4,6 +4,7 @@ import type { EmailSender } from '../../domain/ports/email-sender.js';
 import type { Registration } from '../../domain/entities/registration.js';
 import { registrationTemplate } from '../templates/registration.template.js';
 import { accountAlreadyExistsTemplate } from '../templates/account-already-exists.template.js';
+import { passwordChangedTemplate } from '../templates/password-changed.template.js';
 
 // The language of each locale: a Record, so that a new locale without one fails the build
 const LANGUAGES: Record<User['preferences']['locale'], 'en' | 'fr'> = {
@@ -32,6 +33,12 @@ export class NodemailerEmailSender implements EmailSender {
         const { subject, html } = accountAlreadyExistsTemplate[LANGUAGES[user.preferences.locale]](
             `${this.webUrl}/login`,
         );
+
+        await this.transporter.sendMail({ from: this.from, to: user.email, subject, html });
+    };
+
+    sendPasswordChanged = async (user: User) => {
+        const { subject, html } = passwordChangedTemplate[LANGUAGES[user.preferences.locale]]();
 
         await this.transporter.sendMail({ from: this.from, to: user.email, subject, html });
     };

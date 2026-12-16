@@ -14,6 +14,7 @@ export const fr: Translations = {
         close: 'Fermer',
         showPassword: 'Afficher le mot de passe',
         hidePassword: 'Masquer le mot de passe',
+        passwordRules: 'Au moins 8 caractères, dont une majuscule, une minuscule, un chiffre et un caractère spécial.',
     },
     login: {
         title: 'Connexion',
@@ -36,7 +37,6 @@ export const fr: Translations = {
     },
     completeRegistration: {
         title: 'Choisissez votre mot de passe',
-        passwordRules: 'Au moins 8 caractères, dont une majuscule, une minuscule, un chiffre et un caractère spécial.',
         submit: 'Créer mon compte',
         submitting: 'Création...',
         requestNewLink: 'Demander un nouveau lien',
@@ -71,6 +71,11 @@ export const fr: Translations = {
         },
         preferencesSaved: 'Préférences enregistrées.',
         save: 'Enregistrer',
+        password: 'Mot de passe',
+        currentPassword: 'Mot de passe actuel',
+        newPassword: 'Nouveau mot de passe',
+        changePassword: 'Modifier le mot de passe',
+        passwordChanged: 'Mot de passe modifié. Vos autres appareils ont été déconnectés.',
     },
     transaction: {
         types: {
@@ -168,6 +173,7 @@ export const fr: Translations = {
             FORBIDDEN: "Vous n'avez pas accès à cette ressource.",
 
             CREDENTIALS_INVALID: 'Email ou mot de passe incorrect.',
+            PASSWORD_INCORRECT: 'Le mot de passe actuel est incorrect.',
             EMAIL_ALREADY_IN_USE: 'Un compte existe déjà avec cette adresse email.',
 
             REGISTRATION_COOLDOWN_ACTIVE:

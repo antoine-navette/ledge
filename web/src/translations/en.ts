@@ -16,6 +16,7 @@ const errorMessages: Record<ErrorCode, string> = {
     FORBIDDEN: "You don't have access to this.",
 
     CREDENTIALS_INVALID: 'Wrong email or password.',
+    PASSWORD_INCORRECT: 'The current password is incorrect.',
     EMAIL_ALREADY_IN_USE: 'An account already exists with this email address.',
 
     REGISTRATION_COOLDOWN_ACTIVE: 'An email was sent to this address recently. Please wait a few minutes.',
@@ -94,6 +95,9 @@ export const en = {
         close: 'Close',
         showPassword: 'Show password',
         hidePassword: 'Hide password',
+        // Under every field where a password is chosen
+        passwordRules:
+            'At least 8 characters, with an uppercase letter, a lowercase letter, a digit and a special character.',
     },
     login: {
         title: 'Login',
@@ -115,8 +119,6 @@ export const en = {
     },
     completeRegistration: {
         title: 'Choose your password',
-        passwordRules:
-            'At least 8 characters, with an uppercase letter, a lowercase letter, a digit and a special character.',
         submit: 'Create my account',
         submitting: 'Creating...',
         requestNewLink: 'Request a new link',
@@ -146,6 +148,11 @@ export const en = {
         currencies: currencyLabels,
         preferencesSaved: 'Preferences saved.',
         save: 'Save',
+        password: 'Password',
+        currentPassword: 'Current password',
+        newPassword: 'New password',
+        changePassword: 'Change password',
+        passwordChanged: 'Password changed. Your other devices were logged out.',
     },
     transaction: {
         types: transactionTypes,

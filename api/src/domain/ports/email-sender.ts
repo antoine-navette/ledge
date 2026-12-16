@@ -10,4 +10,6 @@ export interface EmailSender {
     // Instead of the link, when the email already has an account: in the language of that account, its owner being the
     // one reading
     sendAccountAlreadyExists: (user: User) => Promise<void>;
+    // After the password was changed, so that its owner learns it if it wasn't them
+    sendPasswordChanged: (user: User) => Promise<void>;
 }

@@ -2,6 +2,14 @@ import { useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import { useLocale } from '../hooks/useLocale.ts';
 
+// The API's rule for a new password, checked by the browser before submitting: the API still checks it, and stays the
+// reference. The pattern is matched against the whole value, with the v flag (hence \p{…}); the length is left to
+// minLength, whose message is clearer. Here until the forms are validated in JS, when the rules move to constants/
+export const NEW_PASSWORD_RULES = {
+    minLength: 8,
+    pattern: '(?=.*[A-Z])(?=.*[a-z])(?=.*\\d)(?=.*[^\\p{L}\\p{N}]).*',
+} as const;
+
 type Props = {
     id: string;
     value: string;

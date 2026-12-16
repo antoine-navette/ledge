@@ -1,4 +1,4 @@
-import { Collection } from 'mongodb';
+import { Collection, ObjectId } from 'mongodb';
 import type { SessionRepository } from '../../../domain/repositories/session.repository.js';
 import type { Session } from '../../../domain/entities/session.js';
 import type { MongoSessionDocument } from '../documents/mongo.session.document.js';
@@ -19,6 +19,12 @@ export class MongoSessionRepository implements SessionRepository {
         return document ? MongoSessionMapper.toDomain(document) : null;
     };
 
+    findManyByUserId = async (userId: Session['userId']): Promise<Session[]> => {
+        const documents = await this.sessionCollection.find({ userId: new ObjectId(userId) }).toArray();
+
+        return documents.map(MongoSessionMapper.toDomain);
+    };
+
     save = async (session: Session): Promise<void> => {
         const { _id, ...rest } = MongoSessionMapper.toInfrastructure(session);
 
@@ -29,5 +35,11 @@ export class MongoSessionRepository implements SessionRepository {
         const { _id } = MongoSessionMapper.toInfrastructure(session);
 
         await this.sessionCollection.deleteOne({ _id });
+    };
+
+    deleteMany = async (sessions: Session[]): Promise<void> => {
+        const ids = sessions.map((session) => MongoSessionMapper.toInfrastructure(session)._id);
+
+        await this.sessionCollection.deleteMany({ _id: { $in: ids } });
     };
 }
