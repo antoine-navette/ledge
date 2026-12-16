@@ -7,7 +7,8 @@ entrée terminée est retirée dans le commit qui la termine.
 ## Fonctionnalités
 
 - **Revoir l'authentification**, dans une même branche :
-  - **Modifier son mot de passe** depuis le profil, et **mot de passe oublié** par lien envoyé par email.
+  - **Mot de passe oublié**, par lien envoyé par email, sur le modèle de l'inscription. À la fin, toutes les sessions
+    sont supprimées, et l'email « votre mot de passe a été modifié » gagne un bouton pour le réinitialiser.
   - **Vérifier le lien dès l'arrivée sur la page**, plutôt qu'à l'envoi du mot de passe : l'erreur d'un lien expiré
     ou déjà utilisé s'afficherait tout de suite, et la page pourrait montrer l'email du compte (utile aussi aux
     gestionnaires de mots de passe). À faire avec « mot de passe oublié », qui a le même parcours, pour choisir la

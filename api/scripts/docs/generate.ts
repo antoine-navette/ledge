@@ -13,6 +13,7 @@ import type { GetUserTransactionsQuery } from '../../src/application/use-cases/t
 import type { GetMonthlySummariesQuery } from '../../src/application/use-cases/transaction/get-monthly-summaries.query.js';
 import type { UpdateTransactionCommand } from '../../src/application/use-cases/transaction/update-transaction.command.js';
 import type { DeleteTransactionCommand } from '../../src/application/use-cases/transaction/delete-transaction.command.js';
+import type { ChangePasswordCommand } from '../../src/application/use-cases/user/change-password.command.js';
 import type { UpdatePreferencesCommand } from '../../src/application/use-cases/user/update-preferences.command.js';
 
 // No logger yet: the logs config itself may be what's wrong. A config error is deterministic and also makes the
@@ -45,6 +46,7 @@ const generate = async () => {
             {} as UpdateTransactionCommand,
             {} as DeleteTransactionCommand,
             {} as UpdatePreferencesCommand,
+            {} as ChangePasswordCommand,
         );
         await app.ready();
 

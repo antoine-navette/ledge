@@ -10,6 +10,11 @@ export const me = async () => {
     return [UserMapper.toEntity(data), null] as const;
 };
 
+export const changePassword = async (currentPassword: string, newPassword: string) => {
+    const [, code] = await request(http.PUT('/users/me/password', { body: { currentPassword, newPassword } }));
+    return code;
+};
+
 export const updatePreferences = async (preferences: User['preferences']) => {
     const [data, code] = await request(http.PUT('/users/me/preferences', { body: preferences }));
     if (code) return [null, code] as const;

@@ -48,6 +48,16 @@ export class User {
         return [new User(id, email, passwordHash, preferences, now, now), null] as const;
     };
 
+    // The hasher injected for the same reason as in register: the new password can't be hashed without being checked
+    changePassword = async (password: string, passwordHasher: PasswordHasher, now: Date) => {
+        const passwordCode = User.validatePassword(password);
+        if (passwordCode) return [null, passwordCode] as const;
+
+        const passwordHash = await passwordHasher.hash(password);
+
+        return [new User(this.id, this.email, passwordHash, this.preferences, this.createdAt, now), null] as const;
+    };
+
     updatePreferences = (preferences: User['preferences'], now: Date) => {
         return new User(this.id, this.email, this.passwordHash, preferences, this.createdAt, now);
     };

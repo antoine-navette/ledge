@@ -5,13 +5,7 @@ import { useAuth } from '../contexts/AuthContext.ts';
 import type { Registration } from '../entities/Registration.ts';
 import type { ErrorCode } from '../services/types/ErrorCode.ts';
 import { useLocale } from '../hooks/useLocale.ts';
-import PasswordInput from '../components/PasswordInput.tsx';
-
-// The API's rule, checked by the browser before submitting: the API still checks it, and stays the reference. The
-// pattern is matched against the whole value, with the v flag (hence \p{…}); the length is left to minLength, whose
-// message is clearer
-const PASSWORD_MIN_LENGTH = 8;
-const PASSWORD_PATTERN = '(?=.*[A-Z])(?=.*[a-z])(?=.*\\d)(?=.*[^\\p{L}\\p{N}]).*';
+import PasswordInput, { NEW_PASSWORD_RULES } from '../components/PasswordInput.tsx';
 
 const CompleteRegistrationPage = () => {
     const auth = useAuth();
@@ -128,13 +122,9 @@ const CompleteRegistrationPage = () => {
                                 value={form.password}
                                 onChange={(password) => setForm({ password })}
                                 autoComplete="new-password"
-                                rules={{
-                                    minLength: PASSWORD_MIN_LENGTH,
-                                    pattern: PASSWORD_PATTERN,
-                                    description: t.completeRegistration.passwordRules,
-                                }}
+                                rules={{ ...NEW_PASSWORD_RULES, description: t.common.passwordRules }}
                             />
-                            <p className="mt-1 text-xs text-gray-500">{t.completeRegistration.passwordRules}</p>
+                            <p className="mt-1 text-xs text-gray-500">{t.common.passwordRules}</p>
                         </div>
 
                         {submitState.status === 'error' && (
