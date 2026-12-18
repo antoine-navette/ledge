@@ -6,6 +6,10 @@
     },
     "components": {
         "schemas": {
+            "Email": {
+                "description": "Lowercase, without whitespace, of the form local@domain.tld",
+                "type": "string"
+            },
             "UserPreferences": {
                 "type": "object",
                 "properties": {
@@ -113,19 +117,6 @@
                     "code": {
                         "type": "string",
                         "const": "UNSUPPORTED_MEDIA_TYPE"
-                    }
-                },
-                "required": [
-                    "code"
-                ],
-                "additionalProperties": false
-            },
-            "UnprocessableContent": {
-                "type": "object",
-                "properties": {
-                    "code": {
-                        "type": "string",
-                        "const": "UNPROCESSABLE_CONTENT"
                     }
                 },
                 "required": [
@@ -273,6 +264,19 @@
                     "code": {
                         "type": "string",
                         "const": "EMAIL_ALREADY_IN_USE"
+                    }
+                },
+                "required": [
+                    "code"
+                ],
+                "additionalProperties": false
+            },
+            "UnprocessableContent": {
+                "type": "object",
+                "properties": {
+                    "code": {
+                        "type": "string",
+                        "const": "UNPROCESSABLE_CONTENT"
                     }
                 },
                 "required": [
@@ -525,7 +529,7 @@
                                 "type": "object",
                                 "properties": {
                                     "email": {
-                                        "type": "string"
+                                        "$ref": "#/components/schemas/Email"
                                     },
                                     "locale": {
                                         "type": "string",
@@ -574,16 +578,6 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/UnsupportedMediaType"
-                                }
-                            }
-                        }
-                    },
-                    "422": {
-                        "description": "Default Response",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/UnprocessableContent"
                                 }
                             }
                         }
@@ -851,7 +845,7 @@
                                 "type": "object",
                                 "properties": {
                                     "email": {
-                                        "type": "string"
+                                        "$ref": "#/components/schemas/Email"
                                     },
                                     "password": {
                                         "type": "string"

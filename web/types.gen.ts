@@ -23,7 +23,7 @@ export interface paths {
             requestBody: {
                 content: {
                     "application/json": {
-                        email: string;
+                        email: components["schemas"]["Email"];
                         /** @enum {string} */
                         locale: "fr-FR" | "en-GB" | "en-US";
                     };
@@ -62,15 +62,6 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["UnsupportedMediaType"];
-                    };
-                };
-                /** @description Default Response */
-                422: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["UnprocessableContent"];
                     };
                 };
                 /** @description Default Response */
@@ -324,7 +315,7 @@ export interface paths {
             requestBody: {
                 content: {
                     "application/json": {
-                        email: string;
+                        email: components["schemas"]["Email"];
                         password: string;
                     };
                 };
@@ -1217,6 +1208,8 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** @description Lowercase, without whitespace, of the form local@domain.tld */
+        Email: string;
         UserPreferences: {
             /** @enum {string} */
             locale: "fr-FR" | "en-GB" | "en-US";
@@ -1246,10 +1239,6 @@ export interface components {
         UnsupportedMediaType: {
             /** @constant */
             code: "UNSUPPORTED_MEDIA_TYPE";
-        };
-        UnprocessableContent: {
-            /** @constant */
-            code: "UNPROCESSABLE_CONTENT";
         };
         RegistrationCooldownActive: {
             /** @constant */
@@ -1293,6 +1282,10 @@ export interface components {
         EmailAlreadyInUse: {
             /** @constant */
             code: "EMAIL_ALREADY_IN_USE";
+        };
+        UnprocessableContent: {
+            /** @constant */
+            code: "UNPROCESSABLE_CONTENT";
         };
         CredentialsInvalid: {
             /** @constant */

@@ -1,6 +1,7 @@
 import type { TokenHasher } from '../ports/token-hasher.js';
 import type { PasswordHasher } from '../ports/password-hasher.js';
 import { User } from './user.js';
+import type { Email } from '../value-objects/email.js';
 
 // A request to create an account, until its link is followed: the account only exists once its email is proven.
 // Created whether an account already uses the email or not, so that both cases look alike from outside (same answer,
@@ -17,7 +18,7 @@ export class Registration {
     private constructor(
         // Branded: an ID of another entity, or any string, can't be passed off as this one
         public readonly id: string & { readonly __brand: 'RegistrationId' },
-        public readonly email: string,
+        public readonly email: Email,
         // Only the token's hash is stored, like a session's: the token itself only exists in the email's link
         public readonly tokenHash: string,
         // The browser's, kept for the account it creates. The currency isn't asked: the euro until changed
@@ -31,7 +32,7 @@ export class Registration {
     // could flood an inbox with emails sent by the app
     static create = (
         id: Registration['id'],
-        email: string,
+        email: Email,
         locale: Registration['locale'],
         token: string,
         tokenHasher: TokenHasher,
@@ -45,9 +46,6 @@ export class Registration {
                 `Registration.create called with a token of length ${token.length}, expected ${Registration.TOKEN_LENGTH}`,
             );
         }
-
-        const emailCode = User.validateEmail(email);
-        if (emailCode) return [null, emailCode] as const;
 
         if (previous && now.getTime() - previous.createdAt.getTime() < Registration.COOLDOWN_DURATION) {
             return [null, 'REGISTRATION_COOLDOWN_ACTIVE'] as const;
@@ -76,7 +74,7 @@ export class Registration {
 
     static reconstitute = (
         id: Registration['id'],
-        email: string,
+        email: Email,
         tokenHash: string,
         locale: Registration['locale'],
         expiresAt: Date,

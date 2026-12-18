@@ -63,7 +63,7 @@ export const completeRegistrationRoute: FastifyPluginAsync<Options> = async (app
                     request.log.warn({ code }, 'Gone');
                     return reply.status(410).send({ code: 'REGISTRATION_EXPIRED' });
                 }
-                if (code === 'EMAIL_INVALID' || code === 'PASSWORD_TOO_WEAK') {
+                if (code === 'PASSWORD_TOO_WEAK') {
                     request.log.warn({ code }, 'Unprocessable content');
                     return reply.status(422).send({ code: 'UNPROCESSABLE_CONTENT' });
                 }

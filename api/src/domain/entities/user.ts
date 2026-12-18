@@ -1,4 +1,5 @@
 import type { PasswordHasher } from '../ports/password-hasher.js';
+import type { Email } from '../value-objects/email.js';
 
 export class User {
     // Never set at runtime: only makes the class nominal, so a plain object can't be passed off as a User without
@@ -8,7 +9,7 @@ export class User {
     private constructor(
         // Branded: an ID of another entity, or any string, can't be passed off as this one
         public readonly id: string & { readonly __brand: 'UserId' },
-        public readonly email: string,
+        public readonly email: Email,
         public readonly passwordHash: string,
         // Set on the account, so they follow the user from one device to another and serve the emails too. Always set
         // and replaced as a whole
@@ -28,15 +29,12 @@ export class User {
     // caller has no way to hash an invalid password by forgetting to validate it first.
     static register = async (
         id: User['id'],
-        email: string,
+        email: Email,
         password: string,
         locale: User['preferences']['locale'],
         passwordHasher: PasswordHasher,
         now: Date,
     ) => {
-        const emailCode = User.validateEmail(email);
-        if (emailCode) return [null, emailCode] as const;
-
         const passwordCode = User.validatePassword(password);
         if (passwordCode) return [null, passwordCode] as const;
 
@@ -62,17 +60,6 @@ export class User {
         return new User(this.id, this.email, this.passwordHash, preferences, this.createdAt, now);
     };
 
-    // Public: a registration checks the email too, before the account exists
-    static validateEmail = (email: string) => {
-        // Strict on purpose: the email must already be lowercase (and the regex rejects any whitespace), so what is stored
-        // is exactly what clients send, at registration as well as at login
-        if (email !== email.toLowerCase() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-            return 'EMAIL_INVALID' as const;
-        }
-
-        return null;
-    };
-
     private static validatePassword = (password: string) => {
         if (
             password.length < 8 ||
@@ -91,7 +78,7 @@ export class User {
 
     static reconstitute = (
         id: User['id'],
-        email: string,
+        email: Email,
         passwordHash: string,
         preferences: User['preferences'],
         createdAt: Date,
