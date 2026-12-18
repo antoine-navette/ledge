@@ -1,6 +1,7 @@
 import type { FastifyPluginAsync } from 'fastify';
 import type { FastifyZodOpenApiSchema, FastifyZodOpenApiTypeProvider } from 'fastify-zod-openapi';
 import z from 'zod';
+import { emailSchema } from '../../schemas/email.schema.js';
 import type { LoginCommand } from '../../../application/use-cases/auth/login.command.js';
 import { userSchema } from '../../schemas/user.schema.js';
 import { credentialsInvalidSchema } from '../../schemas/credentials-invalid.schema.js';
@@ -22,7 +23,7 @@ export const loginRoute: FastifyPluginAsync<Options> = async (app, { loginComman
         schema: {
             tags: ['Auth'],
             body: z.object({
-                email: z.string(),
+                email: emailSchema,
                 password: z.string(),
             }),
             response: {

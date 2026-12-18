@@ -23,7 +23,7 @@ export class MongoRegistrationRepository implements RegistrationRepository {
     };
 
     findByEmail = async (email: Registration['email']): Promise<Registration | null> => {
-        const document = await this.registrationCollection.findOne({ email });
+        const document = await this.registrationCollection.findOne({ email: email.toString() });
 
         return document ? MongoRegistrationMapper.toDomain(document) : null;
     };

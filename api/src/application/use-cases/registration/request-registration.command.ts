@@ -1,3 +1,4 @@
+import type { Email } from '../../../domain/value-objects/email.js';
 import { Registration } from '../../../domain/entities/registration.js';
 import type { RegistrationRepository } from '../../../domain/repositories/registration.repository.js';
 import type { UserRepository } from '../../../domain/repositories/user.repository.js';
@@ -18,7 +19,7 @@ export class RequestRegistrationCommand {
         private tokenHasher: TokenHasher,
     ) {}
 
-    execute = async (email: string, locale: Registration['locale']) => {
+    execute = async (email: Email, locale: Registration['locale']) => {
         const now = new Date();
 
         const [previous, user] = await Promise.all([

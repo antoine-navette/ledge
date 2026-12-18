@@ -26,7 +26,7 @@ export class NodemailerEmailSender implements EmailSender {
             `${this.webUrl}/register/complete#${registration.token}`,
         );
 
-        await this.transporter.sendMail({ from: this.from, to: registration.email, subject, html });
+        await this.transporter.sendMail({ from: this.from, to: registration.email.toString(), subject, html });
     };
 
     sendAccountAlreadyExists = async (user: User) => {
@@ -34,12 +34,12 @@ export class NodemailerEmailSender implements EmailSender {
             `${this.webUrl}/login`,
         );
 
-        await this.transporter.sendMail({ from: this.from, to: user.email, subject, html });
+        await this.transporter.sendMail({ from: this.from, to: user.email.toString(), subject, html });
     };
 
     sendPasswordChanged = async (user: User) => {
         const { subject, html } = passwordChangedTemplate[LANGUAGES[user.preferences.locale]]();
 
-        await this.transporter.sendMail({ from: this.from, to: user.email, subject, html });
+        await this.transporter.sendMail({ from: this.from, to: user.email.toString(), subject, html });
     };
 }

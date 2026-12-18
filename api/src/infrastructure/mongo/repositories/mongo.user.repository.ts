@@ -31,7 +31,7 @@ export class MongoUserRepository implements UserRepository {
     };
 
     findByEmail = async (email: User['email']): Promise<User | null> => {
-        const document = await this.userCollection.findOne({ email });
+        const document = await this.userCollection.findOne({ email: email.toString() });
 
         return document ? MongoUserMapper.toDomain(document) : null;
     };

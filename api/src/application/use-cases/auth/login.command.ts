@@ -1,3 +1,4 @@
+import type { Email } from '../../../domain/value-objects/email.js';
 import type { UserRepository } from '../../../domain/repositories/user.repository.js';
 import type { SessionRepository } from '../../../domain/repositories/session.repository.js';
 import type { PasswordHasher } from '../../../domain/ports/password-hasher.js';
@@ -16,7 +17,7 @@ export class LoginCommand {
         private tokenHasher: TokenHasher,
     ) {}
 
-    execute = async (email: string, password: string) => {
+    execute = async (email: Email, password: string) => {
         const now = new Date();
 
         const user = await this.userRepository.findByEmail(email);
