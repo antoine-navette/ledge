@@ -57,15 +57,13 @@ export const updateTransactionRoute: FastifyPluginAsync<Options> = async (
         } satisfies FastifyZodOpenApiSchema,
         preHandler: isAuthenticated(authenticateCommand),
         handler: async (request, reply) => {
-            const { name, amount, kind, date } = request.body;
-
             const [transaction, code] = await updateTransactionCommand.execute(
                 request.params.id as Transaction['id'],
                 request.session.userId,
-                name,
-                amount,
-                kind,
-                date,
+                request.body.name,
+                request.body.amount,
+                request.body.kind,
+                request.body.date,
             );
             if (code) {
                 if (code === 'TRANSACTION_NOT_OWNED') {

@@ -45,9 +45,11 @@ export const getMonthlySummariesRoute: FastifyPluginAsync<Options> = async (
         } satisfies FastifyZodOpenApiSchema,
         preHandler: isAuthenticated(authenticateCommand),
         handler: async (request, reply) => {
-            const { from, to } = request.query;
-
-            const [summaries, code] = await getMonthlySummariesQuery.execute(request.session.userId, from, to);
+            const [summaries, code] = await getMonthlySummariesQuery.execute(
+                request.session.userId,
+                request.query.from,
+                request.query.to,
+            );
             if (code) {
                 if (code === 'MONTH_RANGE_INVALID') {
                     request.log.warn({ code }, 'Unprocessable content');

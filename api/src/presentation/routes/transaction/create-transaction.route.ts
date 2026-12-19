@@ -49,14 +49,12 @@ export const createTransactionRoute: FastifyPluginAsync<Options> = async (
         } satisfies FastifyZodOpenApiSchema,
         preHandler: isAuthenticated(authenticateCommand),
         handler: async (request, reply) => {
-            const { name, amount, kind, date } = request.body;
-
             const [transaction, code] = await createTransactionCommand.execute(
                 request.session.userId,
-                name,
-                amount,
-                kind,
-                date,
+                request.body.name,
+                request.body.amount,
+                request.body.kind,
+                request.body.date,
             );
             if (code) {
                 if (

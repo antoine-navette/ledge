@@ -39,9 +39,7 @@ export const getUserTransactionsRoute: FastifyPluginAsync<Options> = async (
         } satisfies FastifyZodOpenApiSchema,
         preHandler: isAuthenticated(authenticateCommand),
         handler: async (request, reply) => {
-            const { month } = request.query;
-
-            const transactions = await getUserTransactionsQuery.execute(request.session.userId, month);
+            const transactions = await getUserTransactionsQuery.execute(request.session.userId, request.query.month);
 
             return reply.status(200).send(transactions.map(TransactionPresenter.toSchema));
         },

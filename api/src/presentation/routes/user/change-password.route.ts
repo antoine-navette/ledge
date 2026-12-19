@@ -46,9 +46,11 @@ export const changePasswordRoute: FastifyPluginAsync<Options> = async (
         } satisfies FastifyZodOpenApiSchema,
         preHandler: isAuthenticated(authenticateCommand),
         handler: async (request, reply) => {
-            const { currentPassword, newPassword } = request.body;
-
-            const code = await changePasswordCommand.execute(request.session, currentPassword, newPassword);
+            const code = await changePasswordCommand.execute(
+                request.session,
+                request.body.currentPassword,
+                request.body.newPassword,
+            );
             if (code) {
                 if (code === 'PASSWORD_INCORRECT') {
                     request.log.warn({ code }, 'Unauthorized');
