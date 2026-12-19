@@ -85,15 +85,6 @@ entrée terminée est retirée dans le commit qui la termine.
   s'arrêtent à TypeScript 5, ce qui fait échouer `npm ci` avec TypeScript 6 : un `overrides` dans `web/package.json` lui
   donne notre TypeScript, avec lequel il génère les types sans problème. Vérifier aussi `openapi-fetch`, du même
   projet. Pistes : `@hey-api/openapi-ts`, Orval, Kubb, à comparer sur le poids côté client et la qualité des types.
-- **Valider les formulaires en JS plutôt qu'en HTML** : toute l'application s'appuie sur la validation du navigateur
-  (`required`, `minLength`, `pattern`), simple mais limitée. Ses messages sont génériques (« respectez le format
-  demandé » pour un `pattern`), dans la langue du navigateur plutôt que celle choisie, et impossibles à styler. En JS :
-  des messages clairs sous chaque champ, et par exemple, pour le choix du mot de passe, la liste de ses règles cochées
-  au fil de la saisie.
-  Les règles iraient dans `constants/`, groupées par sorte de champ plutôt que par formulaire (`newPassword`,
-  `existingPassword`, `email`, `amount`…), puisqu'un même champ a les mêmes règles partout ; les textes restent dans
-  les traductions, qui reçoivent en paramètre les valeurs qu'elles citent (une longueur minimale). D'ici là, les
-  règles du nouveau mot de passe restent dans `PasswordInput`.
 - **Revenir à la page demandée après la connexion** : `AuthGuard` passerait la page d'où il renvoie à `/login` (dans
   l'état de navigation, comme le message de réinitialisation), qui y retournerait au lieu de l'accueil. Un lien vers
   `/?month=2026-12` ouvert déconnecté mènerait alors à ce mois une fois connecté.

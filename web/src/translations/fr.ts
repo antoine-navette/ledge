@@ -14,7 +14,6 @@ export const fr: Translations = {
         close: 'Fermer',
         showPassword: 'Afficher le mot de passe',
         hidePassword: 'Masquer le mot de passe',
-        passwordRules: 'Au moins 8 caractères, dont une majuscule, une minuscule, un chiffre et un caractère spécial.',
     },
     login: {
         title: 'Connexion',
@@ -165,6 +164,23 @@ export const fr: Translations = {
         category: 'Catégorie',
         add: 'Ajouter',
         update: 'Modifier',
+    },
+    passwordRules: {
+        length: 'Au moins 8 caractères',
+        uppercase: 'Une majuscule',
+        lowercase: 'Une minuscule',
+        digit: 'Un chiffre',
+        special: 'Un caractère spécial (ni lettre ni chiffre)',
+    },
+    validation: {
+        TRANSACTION_DATE_REQUIRED: 'Choisissez un jour.',
+        TRANSACTION_NAME_REQUIRED: 'Indiquez un nom.',
+        TRANSACTION_AMOUNT_REQUIRED: 'Indiquez un montant.',
+        TRANSACTION_AMOUNT_TOO_SMALL: 'Le montant doit être supérieur à zéro.',
+        TRANSACTION_CATEGORY_REQUIRED: 'Choisissez une catégorie.',
+        EMAIL_REQUIRED: 'Indiquez votre email.',
+        EMAIL_INVALID: 'Indiquez un email valide, par exemple nom@exemple.fr.',
+        PASSWORD_REQUIRED: 'Indiquez votre mot de passe.',
     },
     deleteTransaction: {
         title: 'Supprimer la transaction',

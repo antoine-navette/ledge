@@ -2,6 +2,7 @@ import { useState, FormEvent } from 'react';
 import { createTransaction, updateTransaction } from '../services/transaction.ts';
 import { Transaction, type TransactionCategory } from '../entities/Transaction';
 import Modal from '../components/Modal.tsx';
+import FieldError from '../components/FieldError.tsx';
 import type { ErrorCode } from '../services/types/ErrorCode.ts';
 import { useLocale } from '../hooks/useLocale.ts';
 
@@ -26,6 +27,9 @@ const UpsertTransactionModal = ({ onClose, transaction, type, month, onUpsert }:
     const [state, setState] = useState<
         { status: 'idle' } | { status: 'loading' } | { status: 'error'; code: ErrorCode }
     >({ status: 'idle' });
+    // The errors are only shown once a submit was tried, then follow the typing: nothing is refused before the user
+    // is done
+    const [isSubmitted, setIsSubmitted] = useState(false);
 
     // The page sets the month, so only the day is chosen
     const days = Array.from({ length: Transaction.lastSelectableDay(month) }, (_, index) => index + 1);
@@ -44,8 +48,18 @@ const UpsertTransactionModal = ({ onClose, transaction, type, month, onUpsert }:
     const name = form.name.trim();
     // Typed in units, with at most 2 decimals after a dot or a comma. Rounded since the product is computed in binary:
     // 542.42 * 100 gives 54241.99999999999
-    const amount = Math.round(Number(form.amount.replace(',', '.')) * 100);
+    const amount = form.amount === '' ? null : Math.round(Number(form.amount.replace(',', '.')) * 100);
     const day = Number(form.day);
+
+    // Derived on each render, like what would be sent, in the order of the fields: the first one is focused on submit.
+    // The day is chosen from a list of valid days, and the category from the existing ones: only their absence remains
+    const errors = {
+        day: form.day === '' ? ('TRANSACTION_DATE_REQUIRED' as const) : null,
+        name: Transaction.validateName(name),
+        amount: Transaction.validateAmount(amount),
+        category: type === 'expense' && !form.category ? ('TRANSACTION_CATEGORY_REQUIRED' as const) : null,
+    };
+    const shownErrors = isSubmitted ? errors : { day: null, name: null, amount: null, category: null };
 
     // Only when editing, like the preferences of the profile: a request without any change would be useless. Compared on
     // what would be sent rather than on what is typed, so that 1,23 instead of 1.23 or a space after the name is no change
@@ -59,18 +73,27 @@ const UpsertTransactionModal = ({ onClose, transaction, type, month, onUpsert }:
     const handleSubmit = async (e: FormEvent) => {
         e.preventDefault();
 
-        // Can't happen: the browser requires a category before submitting
+        setIsSubmitted(true);
+        // Its key is its field's id
+        const invalidField = Object.entries(errors).find(([, code]) => code)?.[0];
+        if (invalidField) {
+            // The category's id is on its first option
+            document.getElementById(invalidField)?.focus();
+            return;
+        }
+
+        // Can't happen past the checks above, which TypeScript can't follow through the errors object
         const kind =
             type !== 'expense'
                 ? ({ type } as const)
                 : form.category
                   ? ({ type, category: form.category } as const)
                   : null;
-        if (!kind) return;
+        if (!kind || amount === null) return;
 
         setState({ status: 'loading' });
 
-        // Always a day of the list above: the browser requires one
+        // Always a day of the list above, checked above
         const date = month.toPlainDate({ day });
         const [upserted, code] = transaction
             ? await updateTransaction(transaction.id, name, amount, kind, date)
@@ -89,7 +112,8 @@ const UpsertTransactionModal = ({ onClose, transaction, type, month, onUpsert }:
             onClose={onClose}
             title={transaction ? t.transaction.types[type].editTitle : t.transaction.types[type].addTitle}
         >
-            <form onSubmit={handleSubmit} className="space-y-4">
+            {/* Checked by the code rather than the browser, for messages in the app's language under each field */}
+            <form onSubmit={handleSubmit} noValidate className="space-y-4">
                 <div>
                     <label
                         className="block text-sm font-medium mb-1 text-gray-700 cursor-pointer select-none"
@@ -104,8 +128,9 @@ const UpsertTransactionModal = ({ onClose, transaction, type, month, onUpsert }:
                         data-autofocus
                         value={form.day}
                         onChange={(e) => setForm((prev) => ({ ...prev, day: e.target.value }))}
-                        className="w-full border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors border-gray-300"
-                        required
+                        aria-invalid={shownErrors.day !== null}
+                        aria-describedby={shownErrors.day ? 'day-error' : undefined}
+                        className={`w-full border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors ${shownErrors.day ? 'border-red-500' : 'border-gray-300'}`}
                     >
                         <option value="" disabled>
                             {t.upsertTransaction.selectDay}
@@ -116,6 +141,7 @@ const UpsertTransactionModal = ({ onClose, transaction, type, month, onUpsert }:
                             </option>
                         ))}
                     </select>
+                    <FieldError id="day-error" message={shownErrors.day && t.validation[shownErrors.day]} />
                 </div>
 
                 <div>
@@ -130,12 +156,12 @@ const UpsertTransactionModal = ({ onClose, transaction, type, month, onUpsert }:
                         type="text"
                         value={form.name}
                         onChange={(e) => setForm((prev) => ({ ...prev, name: e.target.value }))}
-                        className="w-full border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors border-gray-300"
-                        required
-                        // At least one visible character, so a name made of spaces only is refused before sending
-                        pattern=".*\S.*"
-                        maxLength={99}
+                        maxLength={Transaction.NAME_MAX_LENGTH}
+                        aria-invalid={shownErrors.name !== null}
+                        aria-describedby={shownErrors.name ? 'name-error' : undefined}
+                        className={`w-full border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors ${shownErrors.name ? 'border-red-500' : 'border-gray-300'}`}
                     />
+                    <FieldError id="name-error" message={shownErrors.name && t.validation[shownErrors.name]} />
                 </div>
 
                 <div>
@@ -160,34 +186,32 @@ const UpsertTransactionModal = ({ onClose, transaction, type, month, onUpsert }:
                             if (!/^\d{0,9}([.,]\d{0,2})?$/.test(value)) return;
                             setForm((prev) => ({ ...prev, amount: value }));
                         }}
-                        className="w-full border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors border-gray-300"
-                        required
-                        // At least one non-zero digit, so that 0 is refused before sending (the minimum is 0.01)
-                        pattern=".*[1-9].*"
+                        aria-invalid={shownErrors.amount !== null}
+                        aria-describedby={shownErrors.amount ? 'amount-error' : undefined}
+                        className={`w-full border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors ${shownErrors.amount ? 'border-red-500' : 'border-gray-300'}`}
                     />
+                    <FieldError id="amount-error" message={shownErrors.amount && t.validation[shownErrors.amount]} />
                 </div>
 
                 {type === 'expense' && (
-                    // Radio buttons, styled as pills of the category's color: one choice, required, which the browser
-                    // validates like the other fields, and the arrow keys move through
-                    <fieldset>
+                    // Radio buttons, styled as pills of the category's color: one choice, which the arrow keys move
+                    // through
+                    <fieldset aria-describedby={shownErrors.category ? 'category-error' : undefined}>
                         <legend className="block text-sm font-medium mb-2 text-gray-700">
                             {t.upsertTransaction.category}
                         </legend>
                         <div className="flex gap-2 flex-wrap">
                             {(Object.keys(CATEGORY_COLORS) as TransactionCategory[]).map((category) => (
                                 <label key={category} className="relative">
-                                    {/* Transparent rather than hidden: a hidden field can't take the focus, so the
-                                        browser would refuse to submit without showing why. A dot at the bottom of the
-                                        pill, which the browser's message points to, so that it shows below the pills
-                                        rather than over them */}
+                                    {/* Transparent rather than hidden: a hidden field can't take the focus, which the
+                                        keyboard and a refused submit give it */}
                                     <input
+                                        id={category === 'need' ? 'category' : undefined}
                                         type="radio"
                                         name="category"
                                         value={category}
                                         checked={form.category === category}
                                         onChange={() => setForm((prev) => ({ ...prev, category }))}
-                                        required
                                         className="peer absolute bottom-0 size-px opacity-0 pointer-events-none"
                                     />
                                     <span
@@ -198,6 +222,10 @@ const UpsertTransactionModal = ({ onClose, transaction, type, month, onUpsert }:
                                 </label>
                             ))}
                         </div>
+                        <FieldError
+                            id="category-error"
+                            message={shownErrors.category && t.validation[shownErrors.category]}
+                        />
                     </fieldset>
                 )}
 
