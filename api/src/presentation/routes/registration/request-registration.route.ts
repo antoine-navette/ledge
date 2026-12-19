@@ -1,15 +1,15 @@
 import type { FastifyPluginAsync } from 'fastify';
 import type { FastifyZodOpenApiSchema, FastifyZodOpenApiTypeProvider } from 'fastify-zod-openapi';
 import z from 'zod';
-import { emailSchema } from '../../schemas/email.schema.js';
+import { emailSchema } from '../../schemas/values/email.schema.js';
 import type { RequestRegistrationCommand } from '../../../application/use-cases/registration/request-registration.command.js';
-import { userPreferencesSchema } from '../../schemas/user-preferences.schema.js';
-import { badRequestSchema } from '../../schemas/bad-request.schema.js';
-import { payloadTooLargeSchema } from '../../schemas/payload-too-large.schema.js';
-import { unsupportedMediaTypeSchema } from '../../schemas/unsupported-media-type.schema.js';
-import { registrationCooldownActiveSchema } from '../../schemas/registration-cooldown-active.schema.js';
-import { tooManyRequestsSchema } from '../../schemas/too-many-requests.schema.js';
-import { internalServerErrorSchema } from '../../schemas/internal-server-error.schema.js';
+import { localeSchema } from '../../schemas/values/locale.schema.js';
+import { badRequestSchema } from '../../schemas/errors/bad-request.schema.js';
+import { payloadTooLargeSchema } from '../../schemas/errors/payload-too-large.schema.js';
+import { unsupportedMediaTypeSchema } from '../../schemas/errors/unsupported-media-type.schema.js';
+import { registrationCooldownActiveSchema } from '../../schemas/errors/registration-cooldown-active.schema.js';
+import { tooManyRequestsSchema } from '../../schemas/errors/too-many-requests.schema.js';
+import { internalServerErrorSchema } from '../../schemas/errors/internal-server-error.schema.js';
 
 type Options = {
     requestRegistrationCommand: RequestRegistrationCommand;
@@ -21,10 +21,10 @@ export const requestRegistrationRoute: FastifyPluginAsync<Options> = async (app,
         url: '/registrations',
         schema: {
             tags: ['Registration'],
-            body: z.object({
+            body: z.strictObject({
                 email: emailSchema,
                 // Only the locale, taken from the browser: the currency is the euro until changed in the profile
-                locale: userPreferencesSchema.shape.locale,
+                locale: localeSchema,
             }),
             // The same answer whether the email already has an account or not: only the email sent differs
             response: {
@@ -37,9 +37,7 @@ export const requestRegistrationRoute: FastifyPluginAsync<Options> = async (app,
             },
         } satisfies FastifyZodOpenApiSchema,
         handler: async (request, reply) => {
-            const { email, locale } = request.body;
-
-            const code = await requestRegistrationCommand.execute(email, locale);
+            const code = await requestRegistrationCommand.execute(request.body.email, request.body.locale);
             if (code) {
                 if (code === 'REGISTRATION_COOLDOWN_ACTIVE') {
                     request.log.warn({ code }, 'Too many requests');

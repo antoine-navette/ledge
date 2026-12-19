@@ -1,15 +1,15 @@
 import type { FastifyPluginAsync } from 'fastify';
 import type { FastifyZodOpenApiSchema, FastifyZodOpenApiTypeProvider } from 'fastify-zod-openapi';
 import z from 'zod';
-import { emailSchema } from '../../schemas/email.schema.js';
+import { emailSchema } from '../../schemas/values/email.schema.js';
 import type { LoginCommand } from '../../../application/use-cases/auth/login.command.js';
-import { userSchema } from '../../schemas/user.schema.js';
-import { credentialsInvalidSchema } from '../../schemas/credentials-invalid.schema.js';
-import { badRequestSchema } from '../../schemas/bad-request.schema.js';
-import { payloadTooLargeSchema } from '../../schemas/payload-too-large.schema.js';
-import { unsupportedMediaTypeSchema } from '../../schemas/unsupported-media-type.schema.js';
-import { tooManyRequestsSchema } from '../../schemas/too-many-requests.schema.js';
-import { internalServerErrorSchema } from '../../schemas/internal-server-error.schema.js';
+import { userSchema } from '../../schemas/resources/user.schema.js';
+import { credentialsInvalidSchema } from '../../schemas/errors/credentials-invalid.schema.js';
+import { badRequestSchema } from '../../schemas/errors/bad-request.schema.js';
+import { payloadTooLargeSchema } from '../../schemas/errors/payload-too-large.schema.js';
+import { unsupportedMediaTypeSchema } from '../../schemas/errors/unsupported-media-type.schema.js';
+import { tooManyRequestsSchema } from '../../schemas/errors/too-many-requests.schema.js';
+import { internalServerErrorSchema } from '../../schemas/errors/internal-server-error.schema.js';
 import { UserPresenter } from '../../presenters/user.presenter.js';
 
 type Options = {
@@ -22,7 +22,7 @@ export const loginRoute: FastifyPluginAsync<Options> = async (app, { loginComman
         url: '/auth/login',
         schema: {
             tags: ['Auth'],
-            body: z.object({
+            body: z.strictObject({
                 email: emailSchema,
                 password: z.string(),
             }),
@@ -37,9 +37,7 @@ export const loginRoute: FastifyPluginAsync<Options> = async (app, { loginComman
             },
         } satisfies FastifyZodOpenApiSchema,
         handler: async (request, reply) => {
-            const { email, password } = request.body;
-
-            const [session, code] = await loginCommand.execute(email, password);
+            const [session, code] = await loginCommand.execute(request.body.email, request.body.password);
             if (code) {
                 if (code === 'USER_NOT_FOUND' || code === 'PASSWORD_WRONG') {
                     request.log.warn({ code }, 'Unauthorized');

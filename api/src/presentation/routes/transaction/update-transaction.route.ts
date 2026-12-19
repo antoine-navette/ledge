@@ -5,19 +5,19 @@ import type { UpdateTransactionCommand } from '../../../application/use-cases/tr
 import type { AuthenticateCommand } from '../../../application/use-cases/auth/authenticate.command.js';
 import type { Transaction } from '../../../domain/entities/transaction.js';
 import { isAuthenticated } from '../../middlewares/is-authenticated.middleware.js';
-import { transactionSchema } from '../../schemas/transaction.schema.js';
-import { plainDateSchema } from '../../schemas/plain-date.schema.js';
-import { transactionKindSchema } from '../../schemas/transaction-kind.schema.js';
-import { badRequestSchema } from '../../schemas/bad-request.schema.js';
-import { unauthorizedSchema } from '../../schemas/unauthorized.schema.js';
-import { forbiddenSchema } from '../../schemas/forbidden.schema.js';
-import { transactionNotFoundSchema } from '../../schemas/transaction-not-found.schema.js';
-import { payloadTooLargeSchema } from '../../schemas/payload-too-large.schema.js';
-import { unsupportedMediaTypeSchema } from '../../schemas/unsupported-media-type.schema.js';
-import { tooManyRequestsSchema } from '../../schemas/too-many-requests.schema.js';
-import { internalServerErrorSchema } from '../../schemas/internal-server-error.schema.js';
+import { transactionSchema } from '../../schemas/resources/transaction.schema.js';
+import { plainDateSchema } from '../../schemas/values/plain-date.schema.js';
+import { transactionKindSchema } from '../../schemas/values/transaction-kind.schema.js';
+import { badRequestSchema } from '../../schemas/errors/bad-request.schema.js';
+import { unauthorizedSchema } from '../../schemas/errors/unauthorized.schema.js';
+import { forbiddenSchema } from '../../schemas/errors/forbidden.schema.js';
+import { transactionNotFoundSchema } from '../../schemas/errors/transaction-not-found.schema.js';
+import { payloadTooLargeSchema } from '../../schemas/errors/payload-too-large.schema.js';
+import { unsupportedMediaTypeSchema } from '../../schemas/errors/unsupported-media-type.schema.js';
+import { tooManyRequestsSchema } from '../../schemas/errors/too-many-requests.schema.js';
+import { internalServerErrorSchema } from '../../schemas/errors/internal-server-error.schema.js';
 import { TransactionPresenter } from '../../presenters/transaction.presenter.js';
-import { unprocessableContentSchema } from '../../schemas/unprocessable-content.schema.js';
+import { unprocessableContentSchema } from '../../schemas/errors/unprocessable-content.schema.js';
 
 type Options = {
     updateTransactionCommand: UpdateTransactionCommand;
@@ -33,10 +33,10 @@ export const updateTransactionRoute: FastifyPluginAsync<Options> = async (
         url: '/transactions/:id',
         schema: {
             tags: ['Transaction'],
-            params: z.object({
+            params: z.strictObject({
                 id: z.string(),
             }),
-            body: z.object({
+            body: z.strictObject({
                 name: z.string(),
                 amount: z.int(),
                 kind: transactionKindSchema,
@@ -57,15 +57,13 @@ export const updateTransactionRoute: FastifyPluginAsync<Options> = async (
         } satisfies FastifyZodOpenApiSchema,
         preHandler: isAuthenticated(authenticateCommand),
         handler: async (request, reply) => {
-            const { name, amount, kind, date } = request.body;
-
             const [transaction, code] = await updateTransactionCommand.execute(
                 request.params.id as Transaction['id'],
                 request.session.userId,
-                name,
-                amount,
-                kind,
-                date,
+                request.body.name,
+                request.body.amount,
+                request.body.kind,
+                request.body.date,
             );
             if (code) {
                 if (code === 'TRANSACTION_NOT_OWNED') {

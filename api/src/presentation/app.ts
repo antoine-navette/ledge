@@ -46,12 +46,12 @@ import { getUserTransactionsRoute } from './routes/transaction/get-user-transact
 import { getMonthlySummariesRoute } from './routes/transaction/get-monthly-summaries.route.js';
 import { updateTransactionRoute } from './routes/transaction/update-transaction.route.js';
 import { deleteTransactionRoute } from './routes/transaction/delete-transaction.route.js';
-import type { RouteNotFoundSchema } from './schemas/route-not-found.schema.js';
-import type { BadRequestSchema } from './schemas/bad-request.schema.js';
-import type { PayloadTooLargeSchema } from './schemas/payload-too-large.schema.js';
-import type { UnsupportedMediaTypeSchema } from './schemas/unsupported-media-type.schema.js';
-import type { TooManyRequestsSchema } from './schemas/too-many-requests.schema.js';
-import type { InternalServerErrorSchema } from './schemas/internal-server-error.schema.js';
+import type { RouteNotFoundSchema } from './schemas/errors/route-not-found.schema.js';
+import type { BadRequestSchema } from './schemas/errors/bad-request.schema.js';
+import type { PayloadTooLargeSchema } from './schemas/errors/payload-too-large.schema.js';
+import type { UnsupportedMediaTypeSchema } from './schemas/errors/unsupported-media-type.schema.js';
+import type { TooManyRequestsSchema } from './schemas/errors/too-many-requests.schema.js';
+import type { InternalServerErrorSchema } from './schemas/errors/internal-server-error.schema.js';
 
 declare module 'fastify' {
     interface FastifyRequest {

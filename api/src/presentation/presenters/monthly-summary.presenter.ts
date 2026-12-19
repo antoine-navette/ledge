@@ -1,5 +1,5 @@
 import type { MonthlySummary } from '../../application/readers/transaction/monthly-summaries.reader.js';
-import type { MonthlySummarySchema } from '../schemas/monthly-summary.schema.js';
+import type { MonthlySummarySchema } from '../schemas/resources/monthly-summary.schema.js';
 
 export const MonthlySummaryPresenter = {
     toSchema: (summary: MonthlySummary): MonthlySummarySchema => ({

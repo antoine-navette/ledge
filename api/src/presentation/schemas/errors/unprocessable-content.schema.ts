@@ -1,7 +1,7 @@
 import z from 'zod';
 
 export const unprocessableContentSchema = z
-    .object({
+    .strictObject({
         code: z.literal('UNPROCESSABLE_CONTENT'),
     })
     .meta({ id: 'UnprocessableContent' });

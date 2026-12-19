@@ -1,7 +1,7 @@
 import z from 'zod';
 
 export const registrationExpiredSchema = z
-    .object({
+    .strictObject({
         code: z.literal('REGISTRATION_EXPIRED'),
     })
     .meta({ id: 'RegistrationExpired' });

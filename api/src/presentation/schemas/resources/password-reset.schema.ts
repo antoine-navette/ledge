@@ -1,7 +1,7 @@
 import z from 'zod';
 
 export const passwordResetSchema = z
-    .object({
+    .strictObject({
         id: z.string(),
         email: z.string(),
         expiresAt: z.iso.datetime(),

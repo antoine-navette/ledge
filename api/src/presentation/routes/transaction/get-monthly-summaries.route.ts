@@ -4,13 +4,13 @@ import z from 'zod';
 import type { GetMonthlySummariesQuery } from '../../../application/use-cases/transaction/get-monthly-summaries.query.js';
 import type { AuthenticateCommand } from '../../../application/use-cases/auth/authenticate.command.js';
 import { isAuthenticated } from '../../middlewares/is-authenticated.middleware.js';
-import { monthlySummarySchema } from '../../schemas/monthly-summary.schema.js';
-import { plainYearMonthSchema } from '../../schemas/plain-year-month.schema.js';
-import { badRequestSchema } from '../../schemas/bad-request.schema.js';
-import { unauthorizedSchema } from '../../schemas/unauthorized.schema.js';
-import { unprocessableContentSchema } from '../../schemas/unprocessable-content.schema.js';
-import { tooManyRequestsSchema } from '../../schemas/too-many-requests.schema.js';
-import { internalServerErrorSchema } from '../../schemas/internal-server-error.schema.js';
+import { monthlySummarySchema } from '../../schemas/resources/monthly-summary.schema.js';
+import { plainYearMonthSchema } from '../../schemas/values/plain-year-month.schema.js';
+import { badRequestSchema } from '../../schemas/errors/bad-request.schema.js';
+import { unauthorizedSchema } from '../../schemas/errors/unauthorized.schema.js';
+import { unprocessableContentSchema } from '../../schemas/errors/unprocessable-content.schema.js';
+import { tooManyRequestsSchema } from '../../schemas/errors/too-many-requests.schema.js';
+import { internalServerErrorSchema } from '../../schemas/errors/internal-server-error.schema.js';
 import { MonthlySummaryPresenter } from '../../presenters/monthly-summary.presenter.js';
 
 type Options = {
@@ -29,7 +29,7 @@ export const getMonthlySummariesRoute: FastifyPluginAsync<Options> = async (
             tags: ['Transaction'],
             // Both months included. Only their format: whether the range can be asked is the query's rule, answered
             // with a 422
-            querystring: z.object({
+            querystring: z.strictObject({
                 from: plainYearMonthSchema,
                 to: plainYearMonthSchema,
             }),
@@ -45,9 +45,11 @@ export const getMonthlySummariesRoute: FastifyPluginAsync<Options> = async (
         } satisfies FastifyZodOpenApiSchema,
         preHandler: isAuthenticated(authenticateCommand),
         handler: async (request, reply) => {
-            const { from, to } = request.query;
-
-            const [summaries, code] = await getMonthlySummariesQuery.execute(request.session.userId, from, to);
+            const [summaries, code] = await getMonthlySummariesQuery.execute(
+                request.session.userId,
+                request.query.from,
+                request.query.to,
+            );
             if (code) {
                 if (code === 'MONTH_RANGE_INVALID') {
                     request.log.warn({ code }, 'Unprocessable content');

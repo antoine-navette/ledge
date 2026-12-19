@@ -1,7 +1,7 @@
 import z from 'zod';
 
 export const tooManyRequestsSchema = z
-    .object({
+    .strictObject({
         code: z.literal('TOO_MANY_REQUESTS'),
     })
     .meta({ id: 'TooManyRequests' });

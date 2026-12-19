@@ -1,7 +1,7 @@
 import z from 'zod';
 
 export const transactionNotFoundSchema = z
-    .object({
+    .strictObject({
         code: z.literal('TRANSACTION_NOT_FOUND'),
     })
     .meta({ id: 'TransactionNotFound' });

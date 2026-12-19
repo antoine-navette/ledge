@@ -1,8 +1,8 @@
 import z from 'zod';
-import { userPreferencesSchema } from './user-preferences.schema.js';
+import { userPreferencesSchema } from '../values/user-preferences.schema.js';
 
 export const userSchema = z
-    .object({
+    .strictObject({
         id: z.string(),
         email: z.string(),
         preferences: userPreferencesSchema,

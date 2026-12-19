@@ -1,11 +1,11 @@
 import z from 'zod';
-import { userPreferencesSchema } from './user-preferences.schema.js';
+import { localeSchema } from '../values/locale.schema.js';
 
 export const registrationSchema = z
-    .object({
+    .strictObject({
         id: z.string(),
         email: z.string(),
-        locale: userPreferencesSchema.shape.locale,
+        locale: localeSchema,
         expiresAt: z.iso.datetime(),
         createdAt: z.iso.datetime(),
     })

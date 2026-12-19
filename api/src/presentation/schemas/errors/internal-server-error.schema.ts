@@ -1,7 +1,7 @@
 import z from 'zod';
 
 export const internalServerErrorSchema = z
-    .object({
+    .strictObject({
         code: z.literal('INTERNAL_SERVER_ERROR'),
     })
     .meta({ id: 'InternalServerError' });

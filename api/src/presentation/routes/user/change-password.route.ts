@@ -4,14 +4,14 @@ import z from 'zod';
 import type { AuthenticateCommand } from '../../../application/use-cases/auth/authenticate.command.js';
 import type { ChangePasswordCommand } from '../../../application/use-cases/user/change-password.command.js';
 import { isAuthenticated } from '../../middlewares/is-authenticated.middleware.js';
-import { badRequestSchema } from '../../schemas/bad-request.schema.js';
-import { unauthorizedSchema } from '../../schemas/unauthorized.schema.js';
-import { passwordIncorrectSchema } from '../../schemas/password-incorrect.schema.js';
-import { payloadTooLargeSchema } from '../../schemas/payload-too-large.schema.js';
-import { unsupportedMediaTypeSchema } from '../../schemas/unsupported-media-type.schema.js';
-import { unprocessableContentSchema } from '../../schemas/unprocessable-content.schema.js';
-import { tooManyRequestsSchema } from '../../schemas/too-many-requests.schema.js';
-import { internalServerErrorSchema } from '../../schemas/internal-server-error.schema.js';
+import { badRequestSchema } from '../../schemas/errors/bad-request.schema.js';
+import { unauthorizedSchema } from '../../schemas/errors/unauthorized.schema.js';
+import { passwordIncorrectSchema } from '../../schemas/errors/password-incorrect.schema.js';
+import { payloadTooLargeSchema } from '../../schemas/errors/payload-too-large.schema.js';
+import { unsupportedMediaTypeSchema } from '../../schemas/errors/unsupported-media-type.schema.js';
+import { unprocessableContentSchema } from '../../schemas/errors/unprocessable-content.schema.js';
+import { tooManyRequestsSchema } from '../../schemas/errors/too-many-requests.schema.js';
+import { internalServerErrorSchema } from '../../schemas/errors/internal-server-error.schema.js';
 
 type Options = {
     changePasswordCommand: ChangePasswordCommand;
@@ -27,7 +27,7 @@ export const changePasswordRoute: FastifyPluginAsync<Options> = async (
         url: '/users/me/password',
         schema: {
             tags: ['User'],
-            body: z.object({
+            body: z.strictObject({
                 currentPassword: z.string(),
                 newPassword: z.string(),
             }),
@@ -46,9 +46,11 @@ export const changePasswordRoute: FastifyPluginAsync<Options> = async (
         } satisfies FastifyZodOpenApiSchema,
         preHandler: isAuthenticated(authenticateCommand),
         handler: async (request, reply) => {
-            const { currentPassword, newPassword } = request.body;
-
-            const code = await changePasswordCommand.execute(request.session, currentPassword, newPassword);
+            const code = await changePasswordCommand.execute(
+                request.session,
+                request.body.currentPassword,
+                request.body.newPassword,
+            );
             if (code) {
                 if (code === 'PASSWORD_INCORRECT') {
                     request.log.warn({ code }, 'Unauthorized');

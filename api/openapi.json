@@ -7,19 +7,21 @@
     "components": {
         "schemas": {
             "Email": {
-                "description": "Lowercase, without whitespace, of the form local@domain.tld",
                 "type": "string"
+            },
+            "Locale": {
+                "type": "string",
+                "enum": [
+                    "fr-FR",
+                    "en-GB",
+                    "en-US"
+                ]
             },
             "UserPreferences": {
                 "type": "object",
                 "properties": {
                     "locale": {
-                        "type": "string",
-                        "enum": [
-                            "fr-FR",
-                            "en-GB",
-                            "en-US"
-                        ]
+                        "$ref": "#/components/schemas/Locale"
                     },
                     "currency": {
                         "type": "string",
@@ -34,7 +36,8 @@
                 "required": [
                     "locale",
                     "currency"
-                ]
+                ],
+                "additionalProperties": false
             },
             "TransactionKind": {
                 "oneOf": [
@@ -48,7 +51,8 @@
                         },
                         "required": [
                             "type"
-                        ]
+                        ],
+                        "additionalProperties": false
                     },
                     {
                         "type": "object",
@@ -68,7 +72,8 @@
                         "required": [
                             "type",
                             "category"
-                        ]
+                        ],
+                        "additionalProperties": false
                     },
                     {
                         "type": "object",
@@ -80,7 +85,8 @@
                         },
                         "required": [
                             "type"
-                        ]
+                        ],
+                        "additionalProperties": false
                     }
                 ],
                 "type": "object"
@@ -173,12 +179,7 @@
                         "type": "string"
                     },
                     "locale": {
-                        "type": "string",
-                        "enum": [
-                            "fr-FR",
-                            "en-GB",
-                            "en-US"
-                        ]
+                        "$ref": "#/components/schemas/Locale"
                     },
                     "expiresAt": {
                         "type": "string",
@@ -236,7 +237,7 @@
                         "type": "string"
                     },
                     "preferences": {
-                        "$ref": "#/components/schemas/UserPreferencesOutput"
+                        "$ref": "#/components/schemas/UserPreferences"
                     },
                     "createdAt": {
                         "type": "string",
@@ -408,7 +409,7 @@
                         "maximum": 9007199254740991
                     },
                     "kind": {
-                        "$ref": "#/components/schemas/TransactionKindOutput"
+                        "$ref": "#/components/schemas/TransactionKind"
                     },
                     "date": {
                         "type": "string",
@@ -500,85 +501,6 @@
                     "code"
                 ],
                 "additionalProperties": false
-            },
-            "UserPreferencesOutput": {
-                "type": "object",
-                "properties": {
-                    "locale": {
-                        "type": "string",
-                        "enum": [
-                            "fr-FR",
-                            "en-GB",
-                            "en-US"
-                        ]
-                    },
-                    "currency": {
-                        "type": "string",
-                        "enum": [
-                            "EUR",
-                            "USD",
-                            "GBP",
-                            "CHF"
-                        ]
-                    }
-                },
-                "required": [
-                    "locale",
-                    "currency"
-                ],
-                "additionalProperties": false
-            },
-            "TransactionKindOutput": {
-                "oneOf": [
-                    {
-                        "type": "object",
-                        "properties": {
-                            "type": {
-                                "type": "string",
-                                "const": "income"
-                            }
-                        },
-                        "required": [
-                            "type"
-                        ],
-                        "additionalProperties": false
-                    },
-                    {
-                        "type": "object",
-                        "properties": {
-                            "type": {
-                                "type": "string",
-                                "const": "expense"
-                            },
-                            "category": {
-                                "type": "string",
-                                "enum": [
-                                    "need",
-                                    "want"
-                                ]
-                            }
-                        },
-                        "required": [
-                            "type",
-                            "category"
-                        ],
-                        "additionalProperties": false
-                    },
-                    {
-                        "type": "object",
-                        "properties": {
-                            "type": {
-                                "type": "string",
-                                "const": "investment"
-                            }
-                        },
-                        "required": [
-                            "type"
-                        ],
-                        "additionalProperties": false
-                    }
-                ],
-                "type": "object"
             }
         }
     },
@@ -599,18 +521,14 @@
                                         "$ref": "#/components/schemas/Email"
                                     },
                                     "locale": {
-                                        "type": "string",
-                                        "enum": [
-                                            "fr-FR",
-                                            "en-GB",
-                                            "en-US"
-                                        ]
+                                        "$ref": "#/components/schemas/Locale"
                                     }
                                 },
                                 "required": [
                                     "email",
                                     "locale"
-                                ]
+                                ],
+                                "additionalProperties": false
                             }
                         }
                     }
@@ -778,7 +696,8 @@
                                 },
                                 "required": [
                                     "password"
-                                ]
+                                ],
+                                "additionalProperties": false
                             }
                         }
                     }
@@ -915,18 +834,14 @@
                                         "$ref": "#/components/schemas/Email"
                                     },
                                     "locale": {
-                                        "type": "string",
-                                        "enum": [
-                                            "fr-FR",
-                                            "en-GB",
-                                            "en-US"
-                                        ]
+                                        "$ref": "#/components/schemas/Locale"
                                     }
                                 },
                                 "required": [
                                     "email",
                                     "locale"
-                                ]
+                                ],
+                                "additionalProperties": false
                             }
                         }
                     }
@@ -1094,7 +1009,8 @@
                                 },
                                 "required": [
                                     "password"
-                                ]
+                                ],
+                                "additionalProperties": false
                             }
                         }
                     }
@@ -1220,7 +1136,8 @@
                                 "required": [
                                     "email",
                                     "password"
-                                ]
+                                ],
+                                "additionalProperties": false
                             }
                         }
                     }
@@ -1531,7 +1448,8 @@
                                 "required": [
                                     "currentPassword",
                                     "newPassword"
-                                ]
+                                ],
+                                "additionalProperties": false
                             }
                         }
                     }
@@ -1654,7 +1572,8 @@
                                     "amount",
                                     "kind",
                                     "date"
-                                ]
+                                ],
+                                "additionalProperties": false
                             }
                         }
                     }
@@ -1940,7 +1859,8 @@
                                     "amount",
                                     "kind",
                                     "date"
-                                ]
+                                ],
+                                "additionalProperties": false
                             }
                         }
                     }

@@ -1,7 +1,7 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import type { AuthenticateCommand } from '../../application/use-cases/auth/authenticate.command.js';
 import { SESSION_COOKIE_NAME } from '../constants/session-cookie.js';
-import type { UnauthorizedSchema } from '../schemas/unauthorized.schema.js';
+import type { UnauthorizedSchema } from '../schemas/errors/unauthorized.schema.js';
 
 export const isAuthenticated = (authenticateCommand: AuthenticateCommand) => {
     return async (request: FastifyRequest, reply: FastifyReply) => {

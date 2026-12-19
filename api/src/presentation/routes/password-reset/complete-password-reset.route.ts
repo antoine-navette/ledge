@@ -2,14 +2,15 @@ import type { FastifyPluginAsync } from 'fastify';
 import type { FastifyZodOpenApiSchema, FastifyZodOpenApiTypeProvider } from 'fastify-zod-openapi';
 import z from 'zod';
 import type { CompletePasswordResetCommand } from '../../../application/use-cases/password-reset/complete-password-reset.command.js';
-import { badRequestSchema } from '../../schemas/bad-request.schema.js';
-import { passwordResetNotFoundSchema } from '../../schemas/password-reset-not-found.schema.js';
-import { passwordResetExpiredSchema } from '../../schemas/password-reset-expired.schema.js';
-import { payloadTooLargeSchema } from '../../schemas/payload-too-large.schema.js';
-import { unsupportedMediaTypeSchema } from '../../schemas/unsupported-media-type.schema.js';
-import { unprocessableContentSchema } from '../../schemas/unprocessable-content.schema.js';
-import { tooManyRequestsSchema } from '../../schemas/too-many-requests.schema.js';
-import { internalServerErrorSchema } from '../../schemas/internal-server-error.schema.js';
+import { bearerTokenSchema } from '../../schemas/values/bearer-token.schema.js';
+import { badRequestSchema } from '../../schemas/errors/bad-request.schema.js';
+import { passwordResetNotFoundSchema } from '../../schemas/errors/password-reset-not-found.schema.js';
+import { passwordResetExpiredSchema } from '../../schemas/errors/password-reset-expired.schema.js';
+import { payloadTooLargeSchema } from '../../schemas/errors/payload-too-large.schema.js';
+import { unsupportedMediaTypeSchema } from '../../schemas/errors/unsupported-media-type.schema.js';
+import { unprocessableContentSchema } from '../../schemas/errors/unprocessable-content.schema.js';
+import { tooManyRequestsSchema } from '../../schemas/errors/too-many-requests.schema.js';
+import { internalServerErrorSchema } from '../../schemas/errors/internal-server-error.schema.js';
 
 type Options = {
     completePasswordResetCommand: CompletePasswordResetCommand;
@@ -24,12 +25,12 @@ export const completePasswordResetRoute: FastifyPluginAsync<Options> = async (
         url: '/password-resets/current/complete',
         schema: {
             tags: ['PasswordReset'],
-            // The link's token is a credential: in the Authorization header, which no log keeps, never in the URL (the
-            // access logs keep it) nor in the body. Only the shape is checked here, the token itself by the use case
+            // Loose, unlike every other object: a request carries many headers (host, user-agent, cookie...), only the
+            // ones read are declared
             headers: z.object({
-                authorization: z.string().startsWith('Bearer '),
+                authorization: bearerTokenSchema,
             }),
-            body: z.object({
+            body: z.strictObject({
                 password: z.string(),
             }),
             // No session is opened: the user signs in afterwards, like anyone else
@@ -47,7 +48,7 @@ export const completePasswordResetRoute: FastifyPluginAsync<Options> = async (
         } satisfies FastifyZodOpenApiSchema,
         handler: async (request, reply) => {
             const [user, code] = await completePasswordResetCommand.execute(
-                request.headers.authorization.slice('Bearer '.length),
+                request.headers.authorization,
                 request.body.password,
             );
             if (code) {

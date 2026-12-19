@@ -1,7 +1,7 @@
 import z from 'zod';
 
 export const payloadTooLargeSchema = z
-    .object({
+    .strictObject({
         code: z.literal('PAYLOAD_TOO_LARGE'),
     })
     .meta({ id: 'PayloadTooLarge' });
