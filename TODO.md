@@ -40,10 +40,6 @@ entrée terminée est retirée dans le commit qui la termine.
   - **La langue dans les liens des emails** (`?lang=fr`), lue en priorité par la page d'arrivée : un lien ouvert dans
     un navigateur non connecté, dans une autre langue que la locale du compte, affiche aujourd'hui la page dans la
     langue du navigateur.
-  - À envisager : des value objects **`Email`** et **`Password`** (`Email.create(raw)`, comme `CalendarDate`), si la
-    même règle finit par servir à plusieurs use cases (inscription, changement d'email ou de mot de passe,
-    réinitialisation). `Password` ne serait jamais stocké, seulement validé. Les paramètres des use cases restent des
-    `string`, puisque ce sont des données brutes.
 
 - **Un serveur MCP distant**, pour analyser son budget avec une IA (Claude, par exemple) : des outils en lecture seule
   pour commencer (les transactions d'un mois, les résumés mensuels), qui réutilisent les queries existantes. Le vrai
@@ -98,10 +94,9 @@ entrée terminée est retirée dans le commit qui la termine.
   `existingPassword`, `email`, `amount`…), puisqu'un même champ a les mêmes règles partout ; les textes restent dans
   les traductions, qui reçoivent en paramètre les valeurs qu'elles citent (une longueur minimale). D'ici là, les
   règles du nouveau mot de passe restent dans `PasswordInput`.
-- **Remplacer `GuestGuard` par un message** : connecté, `/login` et `/register` afficheraient « vous êtes déjà
-  connecté », avec un lien vers l'accueil, plutôt que de rediriger d'office. Un lien d'email ouvert en étant connecté
-  ne serait plus perdu, et la connexion et l'inscription redirigeraient elles-mêmes après leur succès (vers la page
-  d'origine, par exemple), plutôt que de compter sur le guard.
+- **Revenir à la page demandée après la connexion** : `AuthGuard` passerait la page d'où il renvoie à `/login` (dans
+  l'état de navigation, comme le message de réinitialisation), qui y retournerait au lieu de l'accueil. Un lien vers
+  `/month/2026-12` ouvert déconnecté mènerait alors à ce mois une fois connecté.
 
 ## Infra
 

@@ -7,7 +7,7 @@ import type { ErrorCode } from '../services/types/ErrorCode.ts';
 import { useLocale } from '../hooks/useLocale.ts';
 import PasswordInput, { NEW_PASSWORD_RULES } from '../components/PasswordInput.tsx';
 
-// Outside GuestGuard: the link may be opened signed in, after asking for it from the profile
+// Works signed in too: the profile's "forgot password" sends its link while signed in
 const ResetPasswordPage = () => {
     const auth = useAuth();
     const navigate = useNavigate();

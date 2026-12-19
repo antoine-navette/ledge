@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { completeRegistration, getCurrentRegistration } from '../services/registration.ts';
 import { useAuth } from '../contexts/AuthContext.ts';
 import type { Registration } from '../entities/Registration.ts';
@@ -9,6 +9,7 @@ import PasswordInput, { NEW_PASSWORD_RULES } from '../components/PasswordInput.t
 
 const CompleteRegistrationPage = () => {
     const auth = useAuth();
+    const navigate = useNavigate();
     const { t } = useLocale();
 
     // In the fragment, which the browser never sends: the token stays out of the servers' logs, and is only sent in a
@@ -61,7 +62,9 @@ const CompleteRegistrationPage = () => {
             return;
         }
 
-        auth.setUser(user); // GuestGuard will redirect us to home
+        // Signed in to the new account, even if this device was signed in to another one: the link was followed here
+        auth.setUser(user);
+        void navigate('/');
     };
 
     // The link can't be used anymore, found on arrival or, if it expired meanwhile, on submit: only a new one helps
