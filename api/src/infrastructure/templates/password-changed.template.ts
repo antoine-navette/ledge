@@ -1,24 +1,29 @@
-import { noticeLayout } from './layouts/notice.layout.js';
+import { emailLayout } from './layouts/email.layout.js';
 
-// Sent once the password was changed from the profile. Nothing to click for now: the way to take the account back, a
-// password reset, doesn't exist yet
-export const passwordChangedTemplate: Record<'en' | 'fr', () => { subject: string; html: string }> = {
-    en: () => ({
+// Sent once the password was changed, from the profile or through a reset. Its button starts a reset: whoever didn't
+// make the change takes the account back by choosing a new password, once their mailbox is safe again: a reset sends
+// its link there
+export const passwordChangedTemplate: Record<'en' | 'fr', (link: string) => { subject: string; html: string }> = {
+    en: (link) => ({
         subject: 'Your password was changed',
-        html: noticeLayout({
+        html: emailLayout({
             language: 'en',
             title: 'Your password was changed',
             text: 'The password of your Ledge account was just changed, and your other devices were logged out.',
-            note: "If you didn't make this change, someone else knows your password and was signed in to your account.",
+            button: { label: 'Reset my password', link },
+            note: "If you didn't make this change, someone else knows your password or has access to this mailbox: secure your mailbox first, then reset your password.",
+            fallback: "If the button doesn't work, copy this link into your browser:",
         }),
     }),
-    fr: () => ({
+    fr: (link) => ({
         subject: 'Votre mot de passe a été modifié',
-        html: noticeLayout({
+        html: emailLayout({
             language: 'fr',
             title: 'Votre mot de passe a été modifié',
             text: "Le mot de passe de votre compte Ledge vient d'être modifié, et vos autres appareils ont été déconnectés.",
-            note: "Si vous n'êtes pas à l'origine de ce changement, quelqu'un d'autre connaît votre mot de passe et était connecté à votre compte.",
+            button: { label: 'Réinitialiser mon mot de passe', link },
+            note: "Si vous n'êtes pas à l'origine de ce changement, quelqu'un d'autre connaît votre mot de passe ou a accès à cette boîte mail : sécurisez d'abord votre boîte mail, puis réinitialisez votre mot de passe.",
+            fallback: 'Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :',
         }),
     }),
 };

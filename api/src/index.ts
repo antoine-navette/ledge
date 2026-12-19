@@ -25,6 +25,10 @@ import { GetMonthlySummariesQuery } from './application/use-cases/transaction/ge
 import { MongoMonthlySummariesReader } from './infrastructure/mongo/readers/mongo.monthly-summaries.reader.js';
 import { UpdateTransactionCommand } from './application/use-cases/transaction/update-transaction.command.js';
 import { DeleteTransactionCommand } from './application/use-cases/transaction/delete-transaction.command.js';
+import { CompletePasswordResetCommand } from './application/use-cases/password-reset/complete-password-reset.command.js';
+import { GetCurrentPasswordResetQuery } from './application/use-cases/password-reset/get-current-password-reset.query.js';
+import { RequestPasswordResetCommand } from './application/use-cases/password-reset/request-password-reset.command.js';
+import { MongoPasswordResetRepository } from './infrastructure/mongo/repositories/mongo.password-reset.repository.js';
 import { ChangePasswordCommand } from './application/use-cases/user/change-password.command.js';
 import { UpdatePreferencesCommand } from './application/use-cases/user/update-preferences.command.js';
 
@@ -49,6 +53,7 @@ try {
     const sessionRepository = new MongoSessionRepository(mongo.db.collection('sessions'));
     const transactionRepository = new MongoTransactionRepository(mongo.db.collection('transactions'));
     const registrationRepository = new MongoRegistrationRepository(mongo.db.collection('registrations'));
+    const passwordResetRepository = new MongoPasswordResetRepository(mongo.db.collection('passwordResets'));
 
     const monthlySummariesReader = new MongoMonthlySummariesReader(mongo.db.collection('transactions'));
 
@@ -86,6 +91,23 @@ try {
         tokenGenerator,
         tokenHasher,
     );
+    const getCurrentPasswordResetQuery = new GetCurrentPasswordResetQuery(passwordResetRepository, tokenHasher);
+    const completePasswordResetCommand = new CompletePasswordResetCommand(
+        passwordResetRepository,
+        userRepository,
+        sessionRepository,
+        passwordHasher,
+        tokenHasher,
+        emailSender,
+    );
+    const requestPasswordResetCommand = new RequestPasswordResetCommand(
+        passwordResetRepository,
+        userRepository,
+        emailSender,
+        idGenerator,
+        tokenGenerator,
+        tokenHasher,
+    );
     const createTransactionCommand = new CreateTransactionCommand(transactionRepository, idGenerator);
     const getUserTransactionsQuery = new GetUserTransactionsQuery(transactionRepository);
     const getMonthlySummariesQuery = new GetMonthlySummariesQuery(monthlySummariesReader);
@@ -107,6 +129,9 @@ try {
         requestRegistrationCommand,
         getCurrentRegistrationQuery,
         completeRegistrationCommand,
+        requestPasswordResetCommand,
+        getCurrentPasswordResetQuery,
+        completePasswordResetCommand,
         createTransactionCommand,
         getUserTransactionsQuery,
         getMonthlySummariesQuery,

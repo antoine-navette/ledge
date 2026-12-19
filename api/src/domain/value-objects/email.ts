@@ -14,4 +14,7 @@ export class Email {
     static isValid = (value: string) => value === value.toLowerCase() && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 
     toString = () => this.value;
+
+    // Two Emails are two objects, so === tells whether they are the same object, not the same address
+    equals = (other: Email) => this.value === other.value;
 }
