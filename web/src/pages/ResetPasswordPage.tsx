@@ -5,7 +5,9 @@ import { useAuth } from '../contexts/AuthContext.ts';
 import type { PasswordReset } from '../entities/PasswordReset.ts';
 import type { ErrorCode } from '../services/types/ErrorCode.ts';
 import { useLocale } from '../hooks/useLocale.ts';
-import PasswordInput, { NEW_PASSWORD_RULES } from '../components/PasswordInput.tsx';
+import PasswordInput from '../components/PasswordInput.tsx';
+import PasswordRules from '../components/PasswordRules.tsx';
+import { User } from '../entities/User.ts';
 
 // Works signed in too: the profile's "forgot password" sends its link while signed in
 const ResetPasswordPage = () => {
@@ -31,6 +33,10 @@ const ResetPasswordPage = () => {
     >({ status: 'idle' });
 
     const [form, setForm] = useState({ password: '' });
+    // The unmet rules only turn red once a submit was tried
+    const [isSubmitted, setIsSubmitted] = useState(false);
+
+    const errors = { password: User.validatePassword(form.password) };
 
     useEffect(() => {
         if (!token) return;
@@ -56,6 +62,12 @@ const ResetPasswordPage = () => {
 
     const handleSubmit = async (e: FormEvent) => {
         e.preventDefault();
+
+        setIsSubmitted(true);
+        if (errors.password) {
+            document.getElementById('password')?.focus();
+            return;
+        }
 
         setSubmitState({ status: 'loading' });
 
@@ -98,7 +110,7 @@ const ResetPasswordPage = () => {
                         {t.errors.messages[state.code]}
                     </div>
                 ) : (
-                    <form onSubmit={handleSubmit} className="space-y-6">
+                    <form onSubmit={handleSubmit} noValidate className="space-y-6">
                         <div>
                             <label
                                 htmlFor="email"
@@ -130,9 +142,9 @@ const ResetPasswordPage = () => {
                                 value={form.password}
                                 onChange={(password) => setForm({ password })}
                                 autoComplete="new-password"
-                                rules={{ ...NEW_PASSWORD_RULES, description: t.common.passwordRules }}
+                                errorId={isSubmitted && errors.password ? 'password-rules' : null}
                             />
-                            <p className="mt-1 text-xs text-gray-500">{t.common.passwordRules}</p>
+                            <PasswordRules id="password-rules" password={form.password} isSubmitted={isSubmitted} />
                         </div>
 
                         {submitState.status === 'error' && (

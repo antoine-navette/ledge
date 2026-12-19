@@ -3,10 +3,12 @@ import { changePassword, updatePreferences } from '../services/user.ts';
 import { logout } from '../services/auth.ts';
 import { requestPasswordReset } from '../services/passwordReset.ts';
 import { useAuth } from '../contexts/AuthContext.ts';
-import type { User } from '../entities/User.ts';
+import { User } from '../entities/User.ts';
 import type { ErrorCode } from '../services/types/ErrorCode.ts';
 import { useLocale } from '../hooks/useLocale.ts';
-import PasswordInput, { NEW_PASSWORD_RULES } from '../components/PasswordInput.tsx';
+import PasswordInput from '../components/PasswordInput.tsx';
+import PasswordRules from '../components/PasswordRules.tsx';
+import FieldError from '../components/FieldError.tsx';
 
 // A Record, so that a new locale without a label fails the build. Each locale is written in its own language rather than
 // translated, so that it can be found whatever the current one
@@ -37,6 +39,14 @@ const ProfilePage = () => {
     // null until a preference is changed: the saved ones are shown meanwhile, and sent only on submit
     const [form, setForm] = useState<User['preferences'] | null>(null);
     const [passwordForm, setPasswordForm] = useState({ currentPassword: '', newPassword: '' });
+    // The errors are only shown once a submit was tried, then follow the typing
+    const [isPasswordSubmitted, setIsPasswordSubmitted] = useState(false);
+
+    // The current password is only required, its rules never hinted at, as at login: an older one may not follow them
+    const passwordErrors = {
+        currentPassword: passwordForm.currentPassword === '' ? ('PASSWORD_REQUIRED' as const) : null,
+        newPassword: User.validatePassword(passwordForm.newPassword),
+    };
 
     // Always nested in AuthGuard
     if (!auth.user) return;
@@ -62,6 +72,14 @@ const ProfilePage = () => {
     const handleSubmitPassword = async (e: FormEvent) => {
         e.preventDefault();
 
+        setIsPasswordSubmitted(true);
+        // Its key is its field's id
+        const invalidField = Object.entries(passwordErrors).find(([, code]) => code)?.[0];
+        if (invalidField) {
+            document.getElementById(invalidField)?.focus();
+            return;
+        }
+
         setPasswordState({ status: 'loading' });
 
         const code = await changePassword(passwordForm.currentPassword, passwordForm.newPassword);
@@ -72,6 +90,8 @@ const ProfilePage = () => {
 
         // Emptied, so that the passwords don't stay on screen
         setPasswordForm({ currentPassword: '', newPassword: '' });
+        // As for a new form: the emptied fields aren't refused
+        setIsPasswordSubmitted(false);
         setPasswordState({ status: 'success' });
     };
 
@@ -206,7 +226,7 @@ const ProfilePage = () => {
                 <section className="bg-white shadow-md rounded-lg p-6">
                     <h2 className="text-xl font-semibold text-gray-800 mb-4">{t.profile.password}</h2>
 
-                    <form onSubmit={handleSubmitPassword} className="space-y-4">
+                    <form onSubmit={handleSubmitPassword} noValidate className="space-y-4">
                         <div>
                             <label
                                 htmlFor="currentPassword"
@@ -221,6 +241,19 @@ const ProfilePage = () => {
                                     setPasswordForm((prev) => ({ ...prev, currentPassword }))
                                 }
                                 autoComplete="current-password"
+                                errorId={
+                                    isPasswordSubmitted && passwordErrors.currentPassword
+                                        ? 'currentPassword-error'
+                                        : null
+                                }
+                            />
+                            <FieldError
+                                id="currentPassword-error"
+                                message={
+                                    isPasswordSubmitted && passwordErrors.currentPassword
+                                        ? t.validation[passwordErrors.currentPassword]
+                                        : null
+                                }
                             />
                         </div>
 
@@ -236,9 +269,13 @@ const ProfilePage = () => {
                                 value={passwordForm.newPassword}
                                 onChange={(newPassword) => setPasswordForm((prev) => ({ ...prev, newPassword }))}
                                 autoComplete="new-password"
-                                rules={{ ...NEW_PASSWORD_RULES, description: t.common.passwordRules }}
+                                errorId={isPasswordSubmitted && passwordErrors.newPassword ? 'newPassword-rules' : null}
                             />
-                            <p className="mt-1 text-xs text-gray-500">{t.common.passwordRules}</p>
+                            <PasswordRules
+                                id="newPassword-rules"
+                                password={passwordForm.newPassword}
+                                isSubmitted={isPasswordSubmitted}
+                            />
                         </div>
 
                         {passwordState.status === 'error' && (

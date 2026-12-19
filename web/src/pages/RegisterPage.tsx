@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { requestRegistration } from '../services/registration.ts';
 import type { ErrorCode } from '../services/types/ErrorCode.ts';
 import { useLocale } from '../hooks/useLocale.ts';
+import { Email } from '../value-objects/Email.ts';
+import FieldError from '../components/FieldError.tsx';
 import { useAuth } from '../contexts/AuthContext.ts';
 import AlreadySignedIn from '../components/AlreadySignedIn.tsx';
 
@@ -19,13 +21,25 @@ const RegisterPage = () => {
     >({ status: 'idle' });
 
     const [form, setForm] = useState({ email: '' });
+    // The errors are only shown once a submit was tried, then follow the typing
+    const [isSubmitted, setIsSubmitted] = useState(false);
+
+    // As it is sent
+    const email = form.email.trim();
+    const errors = { email: Email.validate(email) };
+    const shownErrors = isSubmitted ? errors : { email: null };
 
     const handleSubmit = async (e: FormEvent) => {
         e.preventDefault();
 
+        setIsSubmitted(true);
+        if (errors.email) {
+            document.getElementById('email')?.focus();
+            return;
+        }
+
         setState({ status: 'loading' });
 
-        const email = form.email.trim();
         const code = await requestRegistration(email, locale);
         if (code) {
             setState({ status: 'error', code });
@@ -59,7 +73,7 @@ const RegisterPage = () => {
                         <h2 className="text-2xl font-bold mb-2 text-center text-gray-800">{t.register.title}</h2>
                         <p className="text-sm text-gray-500 mb-6 text-center">{t.register.instructions}</p>
 
-                        <form onSubmit={handleSubmit} className="space-y-6">
+                        <form onSubmit={handleSubmit} noValidate className="space-y-6">
                             <div>
                                 <label
                                     htmlFor="email"
@@ -73,8 +87,13 @@ const RegisterPage = () => {
                                     value={form.email}
                                     onChange={(e) => setForm({ email: e.target.value.toLowerCase() })}
                                     autoComplete="email"
-                                    className="block w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors border-gray-300"
-                                    required
+                                    aria-invalid={shownErrors.email !== null}
+                                    aria-describedby={shownErrors.email ? 'email-error' : undefined}
+                                    className={`block w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors ${shownErrors.email ? 'border-red-500' : 'border-gray-300'}`}
+                                />
+                                <FieldError
+                                    id="email-error"
+                                    message={shownErrors.email && t.validation[shownErrors.email]}
                                 />
                             </div>
 

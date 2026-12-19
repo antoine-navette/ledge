@@ -4,6 +4,8 @@ import { login } from '../services/auth.ts';
 import { useAuth } from '../contexts/AuthContext.ts';
 import type { ErrorCode } from '../services/types/ErrorCode.ts';
 import { useLocale } from '../hooks/useLocale.ts';
+import { Email } from '../value-objects/Email.ts';
+import FieldError from '../components/FieldError.tsx';
 import PasswordInput from '../components/PasswordInput.tsx';
 import AlreadySignedIn from '../components/AlreadySignedIn.tsx';
 
@@ -20,13 +22,32 @@ const LoginPage = () => {
     >({ status: 'idle' });
 
     const [form, setForm] = useState({ email: '', password: '' });
+    // The errors are only shown once a submit was tried, then follow the typing
+    const [isSubmitted, setIsSubmitted] = useState(false);
+
+    // As it is sent. The password is only required: its rules are never hinted at, an older password may not follow
+    // them
+    const email = form.email.trim();
+    const errors = {
+        email: Email.validate(email),
+        password: form.password === '' ? ('PASSWORD_REQUIRED' as const) : null,
+    };
+    const shownErrors = isSubmitted ? errors : { email: null, password: null };
 
     const handleSubmit = async (e: FormEvent) => {
         e.preventDefault();
 
+        setIsSubmitted(true);
+        // Its key is its field's id
+        const invalidField = Object.entries(errors).find(([, code]) => code)?.[0];
+        if (invalidField) {
+            document.getElementById(invalidField)?.focus();
+            return;
+        }
+
         setState({ status: 'loading' });
 
-        const [user, code] = await login(form.email.trim(), form.password);
+        const [user, code] = await login(email, form.password);
         if (code) {
             setState({ status: 'error', code });
             return;
@@ -51,7 +72,7 @@ const LoginPage = () => {
                             </div>
                         )}
 
-                        <form onSubmit={handleSubmit} className="space-y-6">
+                        <form onSubmit={handleSubmit} noValidate className="space-y-6">
                             <div>
                                 <label
                                     htmlFor="email"
@@ -67,8 +88,13 @@ const LoginPage = () => {
                                         setForm((prev) => ({ ...prev, email: e.target.value.toLowerCase() }))
                                     }
                                     autoComplete="email"
-                                    className="block w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors border-gray-300"
-                                    required
+                                    aria-invalid={shownErrors.email !== null}
+                                    aria-describedby={shownErrors.email ? 'email-error' : undefined}
+                                    className={`block w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors ${shownErrors.email ? 'border-red-500' : 'border-gray-300'}`}
+                                />
+                                <FieldError
+                                    id="email-error"
+                                    message={shownErrors.email && t.validation[shownErrors.email]}
                                 />
                             </div>
 
@@ -84,6 +110,11 @@ const LoginPage = () => {
                                     value={form.password}
                                     onChange={(password) => setForm((prev) => ({ ...prev, password }))}
                                     autoComplete="current-password"
+                                    errorId={shownErrors.password ? 'password-error' : null}
+                                />
+                                <FieldError
+                                    id="password-error"
+                                    message={shownErrors.password && t.validation[shownErrors.password]}
                                 />
                                 <div className="mt-1 text-right text-sm">
                                     <Link to="/forgot-password" className="text-blue-600 hover:underline">

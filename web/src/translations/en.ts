@@ -99,9 +99,6 @@ export const en = {
         close: 'Close',
         showPassword: 'Show password',
         hidePassword: 'Hide password',
-        // Under every field where a password is chosen
-        passwordRules:
-            'At least 8 characters, with an uppercase letter, a lowercase letter, a digit and a special character.',
     },
     login: {
         title: 'Login',
@@ -220,6 +217,25 @@ export const en = {
         category: 'Category',
         add: 'Add',
         update: 'Update',
+    },
+    // Under every field where a password is chosen, ticked off as it is typed
+    passwordRules: {
+        length: 'At least 8 characters',
+        uppercase: 'An uppercase letter',
+        lowercase: 'A lowercase letter',
+        digit: 'A digit',
+        special: 'A special character (neither a letter nor a digit)',
+    },
+    // The messages under the fields a form refuses, before sending
+    validation: {
+        TRANSACTION_DATE_REQUIRED: 'Choose a day.',
+        TRANSACTION_NAME_REQUIRED: 'Enter a name.',
+        TRANSACTION_AMOUNT_REQUIRED: 'Enter an amount.',
+        TRANSACTION_AMOUNT_TOO_SMALL: 'The amount must be greater than zero.',
+        TRANSACTION_CATEGORY_REQUIRED: 'Choose a category.',
+        EMAIL_REQUIRED: 'Enter your email.',
+        EMAIL_INVALID: 'Enter a valid email, such as name@example.com.',
+        PASSWORD_REQUIRED: 'Enter your password.',
     },
     deleteTransaction: {
         title: 'Delete transaction',
