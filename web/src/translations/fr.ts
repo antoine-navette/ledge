@@ -66,6 +66,10 @@ export const fr: Translations = {
         today: "Aujourd'hui",
         next: 'Suivant',
     },
+    monthPicker: {
+        previousYear: 'Année précédente',
+        nextYear: 'Année suivante',
+    },
     profile: {
         title: 'Profil',
         logout: 'Se déconnecter',
@@ -126,12 +130,6 @@ export const fr: Translations = {
             need: 'Besoins',
             want: 'Envies',
         },
-    },
-    home: {
-        thisMonth: 'Ce mois-ci',
-        thisYear: 'Cette année',
-        savingsSinceJanuary: 'Épargne depuis janvier',
-        noTransactions: 'Aucune transaction pour le moment.',
     },
     month: {
         savings: 'Épargne',

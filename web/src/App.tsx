@@ -1,6 +1,4 @@
 import { Route, Routes, useLocation } from 'react-router-dom';
-import YearPage from './pages/YearPage.tsx';
-import HomePage from './pages/HomePage.tsx';
 import MonthPage from './pages/MonthPage.tsx';
 import StatisticsPage from './pages/StatisticsPage.tsx';
 import ForgotPasswordPage from './pages/ForgotPasswordPage.tsx';
@@ -43,9 +41,8 @@ const App = () => {
 
             <Route element={<AuthGuard />}>
                 <Route element={<AppLayout />}>
-                    <Route path="/" element={<HomePage />} />
-                    <Route path="/year/:year" element={<YearPage />} />
-                    <Route path="/month/:month" element={<MonthPage />} />
+                    {/* The month is the home page: the current one at /, another one at /?month=2026-11 */}
+                    <Route path="/" element={<MonthPage />} />
                     <Route path="/statistics" element={<StatisticsPage />} />
                     <Route path="/profile" element={<ProfilePage />} />
                     {/* Under the guard: the app is private, so a visitor who isn't signed in is sent to the login

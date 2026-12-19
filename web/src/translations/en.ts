@@ -154,6 +154,10 @@ export const en = {
         today: 'Today',
         next: 'Next',
     },
+    monthPicker: {
+        previousYear: 'Previous year',
+        nextYear: 'Next year',
+    },
     profile: {
         title: 'Profile',
         logout: 'Log out',
@@ -181,12 +185,6 @@ export const en = {
         types: transactionTypes,
         categories: categoryLabels,
         categoryTotals: categoryTotalLabels,
-    },
-    home: {
-        thisMonth: 'This month',
-        thisYear: 'This year',
-        savingsSinceJanuary: 'Savings since January',
-        noTransactions: 'No transactions yet.',
     },
     month: {
         savings: 'Savings',

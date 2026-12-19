@@ -1,4 +1,4 @@
-import { useEffect, ReactNode } from 'react';
+import { useEffect, useRef, ReactNode } from 'react';
 import { useLocale } from '../hooks/useLocale.ts';
 
 interface ModalProps {
@@ -7,30 +7,48 @@ interface ModalProps {
     children: ReactNode;
 }
 
+// A native <dialog> opened as modal: the browser keeps the focus inside it, makes the page behind it inert, tells
+// screen readers a dialog is open, and closes it on Escape. Rendered only while open: the parent's state decides,
+// so every way of closing goes through onClose
 const Modal = ({ onClose, title, children }: ModalProps) => {
     const { t } = useLocale();
+    const dialogRef = useRef<HTMLDialogElement>(null);
 
     useEffect(() => {
-        const handleKeyDown = (e: KeyboardEvent) => {
-            if (e.key === 'Escape') onClose();
-        };
+        const dialog = dialogRef.current;
+        if (!dialog) return;
 
-        document.body.style.overflow = 'hidden'; // Empêche le scroll
-        window.addEventListener('keydown', handleKeyDown);
+        dialog.showModal();
+        // React's autoFocus runs while the dialog is still closed, so hidden, and can't take the focus: the field to
+        // start with is marked instead, and focused once the dialog is open
+        dialog.querySelector<HTMLElement>('[data-autofocus]')?.focus();
+        // The page behind keeps scrolling otherwise, the dialog being inert to it but not the scroll
+        document.body.style.overflow = 'hidden';
 
         return () => {
-            window.removeEventListener('keydown', handleKeyDown);
+            dialog.close();
             document.body.style.overflow = '';
         };
-    }, [onClose]);
+    }, []);
 
     return (
-        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" onClick={onClose}>
-            <div
-                className="bg-white rounded-lg shadow-lg max-w-md w-full p-6 relative"
-                onClick={(e) => e.stopPropagation()}
-            >
+        <dialog
+            ref={dialogRef}
+            // Escape: left to the parent, which unmounts the dialog, rather than closed by the browser behind its back
+            onCancel={(e) => {
+                e.preventDefault();
+                onClose();
+            }}
+            // A click on the backdrop lands on the dialog itself, its content covering the rest
+            onClick={(e) => {
+                if (e.target === e.currentTarget) onClose();
+            }}
+            aria-labelledby="modal-title"
+            className="m-auto p-0 w-[calc(100%-2rem)] max-w-md rounded-lg shadow-lg bg-white backdrop:bg-black/40"
+        >
+            <div className="p-6 relative">
                 <button
+                    type="button"
                     onClick={onClose}
                     className="absolute top-3 right-3 text-gray-400 hover:text-gray-800 cursor-pointer transition"
                     aria-label={t.common.close}
@@ -38,11 +56,13 @@ const Modal = ({ onClose, title, children }: ModalProps) => {
                     ✕
                 </button>
 
-                <h2 className="text-xl font-bold mb-6 text-gray-800">{title}</h2>
+                <h2 id="modal-title" className="text-xl font-bold mb-6 text-gray-800">
+                    {title}
+                </h2>
 
                 {children}
             </div>
-        </div>
+        </dialog>
     );
 };
 
