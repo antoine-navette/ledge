@@ -22,6 +22,8 @@ export const fr: Translations = {
         submitting: 'Connexion...',
         noAccount: 'Pas encore de compte\u00a0?',
         register: 'Créer un compte',
+        forgotPassword: 'Mot de passe oublié\u00a0?',
+        passwordReset: 'Mot de passe modifié. Vous pouvez maintenant vous connecter avec votre nouveau mot de passe.',
     },
     register: {
         title: 'Créer un compte',
@@ -40,6 +42,15 @@ export const fr: Translations = {
         submit: 'Créer mon compte',
         submitting: 'Création...',
         requestNewLink: 'Demander un nouveau lien',
+    },
+    forgotPassword: {
+        title: 'Mot de passe oublié\u00a0?',
+        instructions: 'Indiquez votre email\u00a0: nous vous enverrons un lien pour choisir un nouveau mot de passe.',
+        backToLogin: 'Retour à la connexion',
+    },
+    resetPassword: {
+        title: 'Choisissez un nouveau mot de passe',
+        submit: 'Modifier mon mot de passe',
     },
     navigation: {
         home: 'Accueil',
@@ -76,6 +87,8 @@ export const fr: Translations = {
         newPassword: 'Nouveau mot de passe',
         changePassword: 'Modifier le mot de passe',
         passwordChanged: 'Mot de passe modifié. Vos autres appareils ont été déconnectés.',
+        passwordResetSent: (email: string) =>
+            `Un email vient d'être envoyé à ${email}, avec un lien pour choisir un nouveau mot de passe. Il est valable une heure.`,
     },
     transaction: {
         types: {
@@ -180,6 +193,11 @@ export const fr: Translations = {
                 'Un email a été envoyé à cette adresse récemment. Veuillez patienter quelques minutes.',
             REGISTRATION_NOT_FOUND: "Ce lien n'est pas valide, ou a déjà été utilisé.",
             REGISTRATION_EXPIRED: 'Ce lien a expiré.',
+
+            PASSWORD_RESET_COOLDOWN_ACTIVE:
+                'Un email a été envoyé à cette adresse récemment. Veuillez patienter quelques minutes.',
+            PASSWORD_RESET_NOT_FOUND: "Ce lien n'est pas valide, ou a déjà été utilisé.",
+            PASSWORD_RESET_EXPIRED: 'Ce lien a expiré.',
 
             TRANSACTION_NOT_FOUND: "Cette transaction n'existe pas, ou a été supprimée.",
         },

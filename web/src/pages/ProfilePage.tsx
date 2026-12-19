@@ -1,6 +1,7 @@
 import { FormEvent, useState } from 'react';
 import { changePassword, updatePreferences } from '../services/user.ts';
 import { logout } from '../services/auth.ts';
+import { requestPasswordReset } from '../services/passwordReset.ts';
 import { useAuth } from '../contexts/AuthContext.ts';
 import type { User } from '../entities/User.ts';
 import type { ErrorCode } from '../services/types/ErrorCode.ts';
@@ -19,11 +20,14 @@ const ProfilePage = () => {
     const auth = useAuth();
     const { t, formatDate } = useLocale();
 
-    // Three independent actions, each with its own state
+    // Four independent actions, each with its own state
     const [preferencesState, setPreferencesState] = useState<
         { status: 'idle' } | { status: 'loading' } | { status: 'success' } | { status: 'error'; code: ErrorCode }
     >({ status: 'idle' });
     const [passwordState, setPasswordState] = useState<
+        { status: 'idle' } | { status: 'loading' } | { status: 'success' } | { status: 'error'; code: ErrorCode }
+    >({ status: 'idle' });
+    const [passwordResetState, setPasswordResetState] = useState<
         { status: 'idle' } | { status: 'loading' } | { status: 'success' } | { status: 'error'; code: ErrorCode }
     >({ status: 'idle' });
     const [logoutState, setLogoutState] = useState<
@@ -69,6 +73,22 @@ const ProfilePage = () => {
         // Emptied, so that the passwords don't stay on screen
         setPasswordForm({ currentPassword: '', newPassword: '' });
         setPasswordState({ status: 'success' });
+    };
+
+    // The current password is forgotten: the same request as from the login page, for the account's own email, which the
+    // route takes from anyone. Its link then opens the reset password page, signed in or not
+    const handleRequestPasswordReset = async () => {
+        if (!auth.user) return;
+
+        setPasswordResetState({ status: 'loading' });
+
+        const code = await requestPasswordReset(auth.user.email, auth.user.preferences.locale);
+        if (code) {
+            setPasswordResetState({ status: 'error', code });
+            return;
+        }
+
+        setPasswordResetState({ status: 'success' });
     };
 
     const handleLogout = async () => {
@@ -239,6 +259,28 @@ const ProfilePage = () => {
                             {passwordState.status === 'loading' ? t.common.saving : t.profile.changePassword}
                         </button>
                     </form>
+
+                    <div className="mt-4 pt-4 border-t border-gray-100 text-sm space-y-2">
+                        {passwordResetState.status === 'success' ? (
+                            <p className="text-green-600">{t.profile.passwordResetSent(auth.user.email)}</p>
+                        ) : (
+                            <button
+                                type="button"
+                                onClick={handleRequestPasswordReset}
+                                disabled={passwordResetState.status === 'loading'}
+                                className="text-blue-600 hover:underline cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                            >
+                                {passwordResetState.status === 'loading'
+                                    ? t.register.submitting
+                                    : t.login.forgotPassword}
+                            </button>
+                        )}
+                        {passwordResetState.status === 'error' && (
+                            <div className="p-3 rounded bg-red-50 text-red-600 text-center font-medium border border-red-100">
+                                {t.errors.messages[passwordResetState.code]}
+                            </div>
+                        )}
+                    </div>
                 </section>
 
                 <div className="flex flex-col items-center gap-4">

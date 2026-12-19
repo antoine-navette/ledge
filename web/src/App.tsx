@@ -3,6 +3,8 @@ import YearPage from './pages/YearPage.tsx';
 import HomePage from './pages/HomePage.tsx';
 import MonthPage from './pages/MonthPage.tsx';
 import StatisticsPage from './pages/StatisticsPage.tsx';
+import ForgotPasswordPage from './pages/ForgotPasswordPage.tsx';
+import ResetPasswordPage from './pages/ResetPasswordPage.tsx';
 import LoginPage from './pages/LoginPage.tsx';
 import RegisterPage from './pages/RegisterPage.tsx';
 import CompleteRegistrationPage from './pages/CompleteRegistrationPage.tsx';
@@ -35,7 +37,13 @@ const App = () => {
                 {/* Opened from the email: once the account is created, signed in, GuestGuard leaves for home */}
                 <Route path="/register/complete" element={<CompleteRegistrationPage />} />
                 <Route path="/login" element={<LoginPage />} />
+                {/* Only reached from the login page: signed in, the profile asks for the link itself */}
+                <Route path="/forgot-password" element={<ForgotPasswordPage />} />
             </Route>
+
+            {/* Outside GuestGuard: opened from the email, signed in or not, and the profile's "forgot password" leads
+                here while signed in. It doesn't sign in, and sends to the login page once done */}
+            <Route path="/reset-password" element={<ResetPasswordPage />} />
 
             <Route element={<AuthGuard />}>
                 <Route element={<AppLayout />}>

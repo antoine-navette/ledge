@@ -7,12 +7,6 @@ entrée terminée est retirée dans le commit qui la termine.
 ## Fonctionnalités
 
 - **Revoir l'authentification**, dans une même branche :
-  - **Mot de passe oublié**, par lien envoyé par email, sur le modèle de l'inscription (`POST /password-resets`,
-    `GET /password-resets/current`, `POST /password-resets/current/complete`, le jeton dans l'en-tête et le lien
-    vérifié dès l'arrivée sur la page). Même réponse et même temps de réponse que l'email ait un compte ou non : un
-    email part dans les deux cas, le lien ou « aucun compte avec cette adresse, voulez-vous en créer un ? ». La demande
-    rangée par email, comme `Registration`, pour que l'attente vaille aussi pour un email inconnu. À la fin, toutes les
-    sessions sont supprimées, et l'email « votre mot de passe a été modifié » gagne un bouton pour le réinitialiser.
   - **Modifier son email**, confirmé par un lien envoyé à la nouvelle adresse.
   - **2FA** (TOTP, avec une application d'authentification), demandée seulement à la connexion pour commencer. Plus
     tard, peut-être un « mode sudo » qui la redemande pour les actions sensibles (changer son mot de passe ou son
