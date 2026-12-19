@@ -12,7 +12,6 @@ import ProfilePage from './pages/ProfilePage.tsx';
 import ErrorPage from './pages/ErrorPage.tsx';
 import { useEffect } from 'react';
 import AuthGuard from './guards/AuthGuard.tsx';
-import GuestGuard from './guards/GuestGuard.tsx';
 import AppLayout from './layouts/AppLayout.tsx';
 import { useLocale } from './hooks/useLocale.ts';
 
@@ -32,17 +31,14 @@ const App = () => {
 
     return (
         <Routes>
-            <Route element={<GuestGuard />}>
-                <Route path="/register" element={<RegisterPage />} />
-                {/* Opened from the email: once the account is created, signed in, GuestGuard leaves for home */}
-                <Route path="/register/complete" element={<CompleteRegistrationPage />} />
-                <Route path="/login" element={<LoginPage />} />
-                {/* Only reached from the login page: signed in, the profile asks for the link itself */}
-                <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-            </Route>
+            {/* Under no guard, as nobody is sent away from a page that can be shown. A visitor's page, opened signed in,
+                says so instead of its form */}
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<RegisterPage />} />
+            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
 
-            {/* Outside GuestGuard: opened from the email, signed in or not, and the profile's "forgot password" leads
-                here while signed in. It doesn't sign in, and sends to the login page once done */}
+            {/* Opened from an email's link, with its token: they work signed in or not */}
+            <Route path="/register/complete" element={<CompleteRegistrationPage />} />
             <Route path="/reset-password" element={<ResetPasswordPage />} />
 
             <Route element={<AuthGuard />}>

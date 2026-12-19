@@ -139,6 +139,11 @@ export const en = {
         title: 'Choose a new password',
         submit: 'Change my password',
     },
+    // A visitor's page opened signed in
+    alreadySignedIn: {
+        signedInAs: "You're already signed in as",
+        home: 'Go to home',
+    },
     navigation: {
         home: 'Home',
         statistics: 'Statistics',

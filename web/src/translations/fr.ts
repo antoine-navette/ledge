@@ -52,6 +52,10 @@ export const fr: Translations = {
         title: 'Choisissez un nouveau mot de passe',
         submit: 'Modifier mon mot de passe',
     },
+    alreadySignedIn: {
+        signedInAs: 'Vous êtes déjà connecté en tant que',
+        home: "Aller à l'accueil",
+    },
     navigation: {
         home: 'Accueil',
         statistics: 'Statistiques',

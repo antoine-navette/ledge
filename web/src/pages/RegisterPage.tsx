@@ -3,10 +3,13 @@ import { Link } from 'react-router-dom';
 import { requestRegistration } from '../services/registration.ts';
 import type { ErrorCode } from '../services/types/ErrorCode.ts';
 import { useLocale } from '../hooks/useLocale.ts';
+import { useAuth } from '../contexts/AuthContext.ts';
+import AlreadySignedIn from '../components/AlreadySignedIn.tsx';
 
 const RegisterPage = () => {
     // Not signed in yet, so the browser's: the account starts with it
     const { t, locale } = useLocale();
+    const auth = useAuth();
 
     const [state, setState] = useState<
         | { status: 'idle' }
@@ -35,7 +38,12 @@ const RegisterPage = () => {
     return (
         <div className="flex items-center justify-center min-h-screen bg-gray-100 px-4">
             <div className="bg-white p-8 rounded shadow-md w-full max-w-md">
-                {state.status === 'success' ? (
+                {auth.user ? (
+                    <>
+                        <h2 className="text-2xl font-bold mb-6 text-center text-gray-800">{t.register.title}</h2>
+                        <AlreadySignedIn />
+                    </>
+                ) : state.status === 'success' ? (
                     // The same whether the email already has an account or not: the email itself says which
                     <div className="text-center text-gray-700 space-y-4">
                         <h2 className="text-2xl font-bold text-gray-800">{t.register.checkInbox}</h2>
@@ -88,12 +96,14 @@ const RegisterPage = () => {
                     </>
                 )}
 
-                <div className="mt-6 text-center text-sm text-gray-600">
-                    {t.register.hasAccount}{' '}
-                    <Link to="/login" className="text-blue-600 hover:underline font-medium">
-                        {t.register.login}
-                    </Link>
-                </div>
+                {!auth.user && (
+                    <div className="mt-6 text-center text-sm text-gray-600">
+                        {t.register.hasAccount}{' '}
+                        <Link to="/login" className="text-blue-600 hover:underline font-medium">
+                            {t.register.login}
+                        </Link>
+                    </div>
+                )}
             </div>
         </div>
     );
