@@ -1,5 +1,5 @@
 import type { Registration } from '../../domain/entities/registration.js';
-import type { RegistrationSchema } from '../schemas/registration.schema.js';
+import type { RegistrationSchema } from '../schemas/resources/registration.schema.js';
 
 export const RegistrationPresenter = {
     // Everything but the token's hash

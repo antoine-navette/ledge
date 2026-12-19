@@ -1,5 +1,5 @@
 import type { User } from '../../domain/entities/user.js';
-import type { UserSchema } from '../schemas/user.schema.js';
+import type { UserSchema } from '../schemas/resources/user.schema.js';
 
 export const UserPresenter = {
     toSchema: (user: User): UserSchema => ({

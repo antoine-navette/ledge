@@ -24,8 +24,7 @@ export interface paths {
                 content: {
                     "application/json": {
                         email: components["schemas"]["Email"];
-                        /** @enum {string} */
-                        locale: "fr-FR" | "en-GB" | "en-US";
+                        locale: components["schemas"]["Locale"];
                     };
                 };
             };
@@ -316,8 +315,7 @@ export interface paths {
                 content: {
                     "application/json": {
                         email: components["schemas"]["Email"];
-                        /** @enum {string} */
-                        locale: "fr-FR" | "en-GB" | "en-US";
+                        locale: components["schemas"]["Locale"];
                     };
                 };
             };
@@ -1489,11 +1487,11 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        /** @description Lowercase, without whitespace, of the form local@domain.tld */
         Email: string;
+        /** @enum {string} */
+        Locale: "fr-FR" | "en-GB" | "en-US";
         UserPreferences: {
-            /** @enum {string} */
-            locale: "fr-FR" | "en-GB" | "en-US";
+            locale: components["schemas"]["Locale"];
             /** @enum {string} */
             currency: "EUR" | "USD" | "GBP" | "CHF";
         };
@@ -1536,8 +1534,7 @@ export interface components {
         Registration: {
             id: string;
             email: string;
-            /** @enum {string} */
-            locale: "fr-FR" | "en-GB" | "en-US";
+            locale: components["schemas"]["Locale"];
             /** Format: date-time */
             expiresAt: string;
             /** Format: date-time */
@@ -1629,8 +1626,7 @@ export interface components {
             code: "TRANSACTION_NOT_FOUND";
         };
         UserPreferencesOutput: {
-            /** @enum {string} */
-            locale: "fr-FR" | "en-GB" | "en-US";
+            locale: components["schemas"]["Locale"];
             /** @enum {string} */
             currency: "EUR" | "USD" | "GBP" | "CHF";
         };

@@ -2,12 +2,13 @@ import type { FastifyPluginAsync } from 'fastify';
 import type { FastifyZodOpenApiSchema, FastifyZodOpenApiTypeProvider } from 'fastify-zod-openapi';
 import z from 'zod';
 import type { GetCurrentPasswordResetQuery } from '../../../application/use-cases/password-reset/get-current-password-reset.query.js';
-import { passwordResetSchema } from '../../schemas/password-reset.schema.js';
-import { badRequestSchema } from '../../schemas/bad-request.schema.js';
-import { passwordResetNotFoundSchema } from '../../schemas/password-reset-not-found.schema.js';
-import { passwordResetExpiredSchema } from '../../schemas/password-reset-expired.schema.js';
-import { tooManyRequestsSchema } from '../../schemas/too-many-requests.schema.js';
-import { internalServerErrorSchema } from '../../schemas/internal-server-error.schema.js';
+import { passwordResetSchema } from '../../schemas/resources/password-reset.schema.js';
+import { bearerTokenSchema } from '../../schemas/values/bearer-token.schema.js';
+import { badRequestSchema } from '../../schemas/errors/bad-request.schema.js';
+import { passwordResetNotFoundSchema } from '../../schemas/errors/password-reset-not-found.schema.js';
+import { passwordResetExpiredSchema } from '../../schemas/errors/password-reset-expired.schema.js';
+import { tooManyRequestsSchema } from '../../schemas/errors/too-many-requests.schema.js';
+import { internalServerErrorSchema } from '../../schemas/errors/internal-server-error.schema.js';
 import { PasswordResetPresenter } from '../../presenters/password-reset.presenter.js';
 
 type Options = {
@@ -24,10 +25,8 @@ export const getCurrentPasswordResetRoute: FastifyPluginAsync<Options> = async (
         url: '/password-resets/current',
         schema: {
             tags: ['PasswordReset'],
-            // The link's token is a credential: in the Authorization header, which no log keeps, never in the URL (the
-            // access logs keep it) nor in the body. Only the shape is checked here, the token itself by the use case
             headers: z.object({
-                authorization: z.string().startsWith('Bearer '),
+                authorization: bearerTokenSchema,
             }),
             response: {
                 200: passwordResetSchema,
@@ -39,9 +38,7 @@ export const getCurrentPasswordResetRoute: FastifyPluginAsync<Options> = async (
             },
         } satisfies FastifyZodOpenApiSchema,
         handler: async (request, reply) => {
-            const [passwordReset, code] = await getCurrentPasswordResetQuery.execute(
-                request.headers.authorization.slice('Bearer '.length),
-            );
+            const [passwordReset, code] = await getCurrentPasswordResetQuery.execute(request.headers.authorization);
             if (code) {
                 if (code === 'PASSWORD_RESET_NOT_FOUND') {
                     request.log.warn({ code }, 'Not found');

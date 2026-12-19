@@ -5,14 +5,14 @@ import type { DeleteTransactionCommand } from '../../../application/use-cases/tr
 import type { AuthenticateCommand } from '../../../application/use-cases/auth/authenticate.command.js';
 import type { Transaction } from '../../../domain/entities/transaction.js';
 import { isAuthenticated } from '../../middlewares/is-authenticated.middleware.js';
-import { badRequestSchema } from '../../schemas/bad-request.schema.js';
-import { unauthorizedSchema } from '../../schemas/unauthorized.schema.js';
-import { forbiddenSchema } from '../../schemas/forbidden.schema.js';
-import { transactionNotFoundSchema } from '../../schemas/transaction-not-found.schema.js';
-import { payloadTooLargeSchema } from '../../schemas/payload-too-large.schema.js';
-import { unsupportedMediaTypeSchema } from '../../schemas/unsupported-media-type.schema.js';
-import { tooManyRequestsSchema } from '../../schemas/too-many-requests.schema.js';
-import { internalServerErrorSchema } from '../../schemas/internal-server-error.schema.js';
+import { badRequestSchema } from '../../schemas/errors/bad-request.schema.js';
+import { unauthorizedSchema } from '../../schemas/errors/unauthorized.schema.js';
+import { forbiddenSchema } from '../../schemas/errors/forbidden.schema.js';
+import { transactionNotFoundSchema } from '../../schemas/errors/transaction-not-found.schema.js';
+import { payloadTooLargeSchema } from '../../schemas/errors/payload-too-large.schema.js';
+import { unsupportedMediaTypeSchema } from '../../schemas/errors/unsupported-media-type.schema.js';
+import { tooManyRequestsSchema } from '../../schemas/errors/too-many-requests.schema.js';
+import { internalServerErrorSchema } from '../../schemas/errors/internal-server-error.schema.js';
 
 type Options = {
     deleteTransactionCommand: DeleteTransactionCommand;

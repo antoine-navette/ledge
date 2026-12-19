@@ -1,9 +1,10 @@
 import z from 'zod';
+import { localeSchema } from './locale.schema.js';
 
 // Sent and returned as a whole, like the entity replaces them
 export const userPreferencesSchema = z
     .object({
-        locale: z.enum(['fr-FR', 'en-GB', 'en-US']),
+        locale: localeSchema,
         currency: z.enum(['EUR', 'USD', 'GBP', 'CHF']),
     })
     .meta({ id: 'UserPreferences' });

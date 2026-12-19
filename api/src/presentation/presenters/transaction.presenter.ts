@@ -1,5 +1,5 @@
 import type { Transaction } from '../../domain/entities/transaction.js';
-import type { TransactionSchema } from '../schemas/transaction.schema.js';
+import type { TransactionSchema } from '../schemas/resources/transaction.schema.js';
 
 export const TransactionPresenter = {
     toSchema: (transaction: Transaction): TransactionSchema => ({

@@ -4,13 +4,13 @@ import z from 'zod';
 import type { GetMonthlySummariesQuery } from '../../../application/use-cases/transaction/get-monthly-summaries.query.js';
 import type { AuthenticateCommand } from '../../../application/use-cases/auth/authenticate.command.js';
 import { isAuthenticated } from '../../middlewares/is-authenticated.middleware.js';
-import { monthlySummarySchema } from '../../schemas/monthly-summary.schema.js';
-import { plainYearMonthSchema } from '../../schemas/plain-year-month.schema.js';
-import { badRequestSchema } from '../../schemas/bad-request.schema.js';
-import { unauthorizedSchema } from '../../schemas/unauthorized.schema.js';
-import { unprocessableContentSchema } from '../../schemas/unprocessable-content.schema.js';
-import { tooManyRequestsSchema } from '../../schemas/too-many-requests.schema.js';
-import { internalServerErrorSchema } from '../../schemas/internal-server-error.schema.js';
+import { monthlySummarySchema } from '../../schemas/resources/monthly-summary.schema.js';
+import { plainYearMonthSchema } from '../../schemas/values/plain-year-month.schema.js';
+import { badRequestSchema } from '../../schemas/errors/bad-request.schema.js';
+import { unauthorizedSchema } from '../../schemas/errors/unauthorized.schema.js';
+import { unprocessableContentSchema } from '../../schemas/errors/unprocessable-content.schema.js';
+import { tooManyRequestsSchema } from '../../schemas/errors/too-many-requests.schema.js';
+import { internalServerErrorSchema } from '../../schemas/errors/internal-server-error.schema.js';
 import { MonthlySummaryPresenter } from '../../presenters/monthly-summary.presenter.js';
 
 type Options = {

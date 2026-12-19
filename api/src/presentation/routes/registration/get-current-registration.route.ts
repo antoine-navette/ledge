@@ -2,12 +2,13 @@ import type { FastifyPluginAsync } from 'fastify';
 import type { FastifyZodOpenApiSchema, FastifyZodOpenApiTypeProvider } from 'fastify-zod-openapi';
 import z from 'zod';
 import type { GetCurrentRegistrationQuery } from '../../../application/use-cases/registration/get-current-registration.query.js';
-import { registrationSchema } from '../../schemas/registration.schema.js';
-import { badRequestSchema } from '../../schemas/bad-request.schema.js';
-import { registrationNotFoundSchema } from '../../schemas/registration-not-found.schema.js';
-import { registrationExpiredSchema } from '../../schemas/registration-expired.schema.js';
-import { tooManyRequestsSchema } from '../../schemas/too-many-requests.schema.js';
-import { internalServerErrorSchema } from '../../schemas/internal-server-error.schema.js';
+import { registrationSchema } from '../../schemas/resources/registration.schema.js';
+import { bearerTokenSchema } from '../../schemas/values/bearer-token.schema.js';
+import { badRequestSchema } from '../../schemas/errors/bad-request.schema.js';
+import { registrationNotFoundSchema } from '../../schemas/errors/registration-not-found.schema.js';
+import { registrationExpiredSchema } from '../../schemas/errors/registration-expired.schema.js';
+import { tooManyRequestsSchema } from '../../schemas/errors/too-many-requests.schema.js';
+import { internalServerErrorSchema } from '../../schemas/errors/internal-server-error.schema.js';
 import { RegistrationPresenter } from '../../presenters/registration.presenter.js';
 
 type Options = {
@@ -24,10 +25,8 @@ export const getCurrentRegistrationRoute: FastifyPluginAsync<Options> = async (
         url: '/registrations/current',
         schema: {
             tags: ['Registration'],
-            // The link's token is a credential: in the Authorization header, which no log keeps, never in the URL (the
-            // access logs keep it) nor in the body. Only the shape is checked here, the token itself by the use case
             headers: z.object({
-                authorization: z.string().startsWith('Bearer '),
+                authorization: bearerTokenSchema,
             }),
             response: {
                 200: registrationSchema,
@@ -39,9 +38,7 @@ export const getCurrentRegistrationRoute: FastifyPluginAsync<Options> = async (
             },
         } satisfies FastifyZodOpenApiSchema,
         handler: async (request, reply) => {
-            const [registration, code] = await getCurrentRegistrationQuery.execute(
-                request.headers.authorization.slice('Bearer '.length),
-            );
+            const [registration, code] = await getCurrentRegistrationQuery.execute(request.headers.authorization);
             if (code) {
                 if (code === 'REGISTRATION_NOT_FOUND') {
                     request.log.warn({ code }, 'Not found');

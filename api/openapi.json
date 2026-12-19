@@ -7,19 +7,21 @@
     "components": {
         "schemas": {
             "Email": {
-                "description": "Lowercase, without whitespace, of the form local@domain.tld",
                 "type": "string"
+            },
+            "Locale": {
+                "type": "string",
+                "enum": [
+                    "fr-FR",
+                    "en-GB",
+                    "en-US"
+                ]
             },
             "UserPreferences": {
                 "type": "object",
                 "properties": {
                     "locale": {
-                        "type": "string",
-                        "enum": [
-                            "fr-FR",
-                            "en-GB",
-                            "en-US"
-                        ]
+                        "$ref": "#/components/schemas/Locale"
                     },
                     "currency": {
                         "type": "string",
@@ -173,12 +175,7 @@
                         "type": "string"
                     },
                     "locale": {
-                        "type": "string",
-                        "enum": [
-                            "fr-FR",
-                            "en-GB",
-                            "en-US"
-                        ]
+                        "$ref": "#/components/schemas/Locale"
                     },
                     "expiresAt": {
                         "type": "string",
@@ -505,12 +502,7 @@
                 "type": "object",
                 "properties": {
                     "locale": {
-                        "type": "string",
-                        "enum": [
-                            "fr-FR",
-                            "en-GB",
-                            "en-US"
-                        ]
+                        "$ref": "#/components/schemas/Locale"
                     },
                     "currency": {
                         "type": "string",
@@ -599,12 +591,7 @@
                                         "$ref": "#/components/schemas/Email"
                                     },
                                     "locale": {
-                                        "type": "string",
-                                        "enum": [
-                                            "fr-FR",
-                                            "en-GB",
-                                            "en-US"
-                                        ]
+                                        "$ref": "#/components/schemas/Locale"
                                     }
                                 },
                                 "required": [
@@ -915,12 +902,7 @@
                                         "$ref": "#/components/schemas/Email"
                                     },
                                     "locale": {
-                                        "type": "string",
-                                        "enum": [
-                                            "fr-FR",
-                                            "en-GB",
-                                            "en-US"
-                                        ]
+                                        "$ref": "#/components/schemas/Locale"
                                     }
                                 },
                                 "required": [

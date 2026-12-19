@@ -1,15 +1,15 @@
 import type { FastifyPluginAsync } from 'fastify';
 import type { FastifyZodOpenApiSchema, FastifyZodOpenApiTypeProvider } from 'fastify-zod-openapi';
 import z from 'zod';
-import { emailSchema } from '../../schemas/email.schema.js';
+import { emailSchema } from '../../schemas/values/email.schema.js';
 import type { LoginCommand } from '../../../application/use-cases/auth/login.command.js';
-import { userSchema } from '../../schemas/user.schema.js';
-import { credentialsInvalidSchema } from '../../schemas/credentials-invalid.schema.js';
-import { badRequestSchema } from '../../schemas/bad-request.schema.js';
-import { payloadTooLargeSchema } from '../../schemas/payload-too-large.schema.js';
-import { unsupportedMediaTypeSchema } from '../../schemas/unsupported-media-type.schema.js';
-import { tooManyRequestsSchema } from '../../schemas/too-many-requests.schema.js';
-import { internalServerErrorSchema } from '../../schemas/internal-server-error.schema.js';
+import { userSchema } from '../../schemas/resources/user.schema.js';
+import { credentialsInvalidSchema } from '../../schemas/errors/credentials-invalid.schema.js';
+import { badRequestSchema } from '../../schemas/errors/bad-request.schema.js';
+import { payloadTooLargeSchema } from '../../schemas/errors/payload-too-large.schema.js';
+import { unsupportedMediaTypeSchema } from '../../schemas/errors/unsupported-media-type.schema.js';
+import { tooManyRequestsSchema } from '../../schemas/errors/too-many-requests.schema.js';
+import { internalServerErrorSchema } from '../../schemas/errors/internal-server-error.schema.js';
 import { UserPresenter } from '../../presenters/user.presenter.js';
 
 type Options = {

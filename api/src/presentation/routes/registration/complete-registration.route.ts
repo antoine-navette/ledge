@@ -3,16 +3,17 @@ import type { FastifyZodOpenApiSchema, FastifyZodOpenApiTypeProvider } from 'fas
 import z from 'zod';
 import type { CompleteRegistrationCommand } from '../../../application/use-cases/registration/complete-registration.command.js';
 import { UserPresenter } from '../../presenters/user.presenter.js';
-import { userSchema } from '../../schemas/user.schema.js';
-import { badRequestSchema } from '../../schemas/bad-request.schema.js';
-import { registrationNotFoundSchema } from '../../schemas/registration-not-found.schema.js';
-import { emailAlreadyInUseSchema } from '../../schemas/email-already-in-use.schema.js';
-import { registrationExpiredSchema } from '../../schemas/registration-expired.schema.js';
-import { payloadTooLargeSchema } from '../../schemas/payload-too-large.schema.js';
-import { unsupportedMediaTypeSchema } from '../../schemas/unsupported-media-type.schema.js';
-import { unprocessableContentSchema } from '../../schemas/unprocessable-content.schema.js';
-import { tooManyRequestsSchema } from '../../schemas/too-many-requests.schema.js';
-import { internalServerErrorSchema } from '../../schemas/internal-server-error.schema.js';
+import { userSchema } from '../../schemas/resources/user.schema.js';
+import { bearerTokenSchema } from '../../schemas/values/bearer-token.schema.js';
+import { badRequestSchema } from '../../schemas/errors/bad-request.schema.js';
+import { registrationNotFoundSchema } from '../../schemas/errors/registration-not-found.schema.js';
+import { emailAlreadyInUseSchema } from '../../schemas/errors/email-already-in-use.schema.js';
+import { registrationExpiredSchema } from '../../schemas/errors/registration-expired.schema.js';
+import { payloadTooLargeSchema } from '../../schemas/errors/payload-too-large.schema.js';
+import { unsupportedMediaTypeSchema } from '../../schemas/errors/unsupported-media-type.schema.js';
+import { unprocessableContentSchema } from '../../schemas/errors/unprocessable-content.schema.js';
+import { tooManyRequestsSchema } from '../../schemas/errors/too-many-requests.schema.js';
+import { internalServerErrorSchema } from '../../schemas/errors/internal-server-error.schema.js';
 
 type Options = {
     completeRegistrationCommand: CompleteRegistrationCommand;
@@ -24,10 +25,8 @@ export const completeRegistrationRoute: FastifyPluginAsync<Options> = async (app
         url: '/registrations/current/complete',
         schema: {
             tags: ['Registration'],
-            // The link's token is a credential: in the Authorization header, which no log keeps, never in the URL (the
-            // access logs keep it) nor in the body. Only the shape is checked here, the token itself by the use case
             headers: z.object({
-                authorization: z.string().startsWith('Bearer '),
+                authorization: bearerTokenSchema,
             }),
             body: z.object({
                 password: z.string(),
@@ -47,7 +46,7 @@ export const completeRegistrationRoute: FastifyPluginAsync<Options> = async (app
         } satisfies FastifyZodOpenApiSchema,
         handler: async (request, reply) => {
             const [session, code] = await completeRegistrationCommand.execute(
-                request.headers.authorization.slice('Bearer '.length),
+                request.headers.authorization,
                 request.body.password,
             );
             if (code) {
