@@ -1,7 +1,9 @@
+import type { ReactNode } from 'react';
 import { useLocale } from '../hooks/useLocale.ts';
 
 interface Props {
-    label: string;
+    // The period shown: its text, or an element around it (a button opening a picker)
+    label: ReactNode;
     onPrev: () => void;
     onToday: () => void;
     onNext: () => void;

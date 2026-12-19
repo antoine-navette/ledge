@@ -66,6 +66,10 @@ export const fr: Translations = {
         today: "Aujourd'hui",
         next: 'Suivant',
     },
+    monthPicker: {
+        previousYear: 'Année précédente',
+        nextYear: 'Année suivante',
+    },
     profile: {
         title: 'Profil',
         logout: 'Se déconnecter',

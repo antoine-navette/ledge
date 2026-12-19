@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
-import { CircleCheck, Pencil, Trash2, X } from 'lucide-react';
+import { ChevronDown, CircleCheck, Pencil, Trash2, X } from 'lucide-react';
 import DateNavigator from '../components/DateNavigator';
 import BreakdownBar from '../components/BreakdownBar.tsx';
 import UpsertTransactionModal from '../modals/UpsertTransactionModal.tsx';
@@ -48,7 +48,7 @@ const CATEGORY_BADGE_COLORS: Record<TransactionCategory, string> = {
 
 const MonthPage = () => {
     const navigate = useNavigate();
-    const { t, formatAmount, formatPlainDate, formatMonth } = useLocale();
+    const { t, formatAmount, formatPlainDate, formatMonth, formatMonthName } = useLocale();
     const [searchParams] = useSearchParams();
 
     const currentMonth = Temporal.Now.plainDateISO().toPlainYearMonth();
@@ -69,6 +69,10 @@ const MonthPage = () => {
         | { status: 'upsert'; type: Transaction['kind']['type']; transaction: Transaction | null }
         | { status: 'delete'; transaction: Transaction }
     >({ status: 'closed' });
+
+    // The year whose months the picker lists, browsed apart from the month shown: reset to it on each opening
+    const [pickerYear, setPickerYear] = useState(currentMonth.year);
+    const pickerRef = useRef<HTMLDivElement>(null);
 
     // The column shown on a small screen, where they would otherwise stack: expenses first, the most often added. Kept
     // from one month to the next
@@ -181,7 +185,81 @@ const MonthPage = () => {
             <h1 className="text-3xl font-bold mb-6 text-gray-800">Ledge</h1>
 
             <DateNavigator
-                label={formatMonth(month)}
+                label={
+                    <>
+                        {/* Opens the picker, to reach a month far away without going through each one. A native
+                            popover: it closes on Escape or a click outside by itself */}
+                        <button
+                            type="button"
+                            popoverTarget="month-picker"
+                            onClick={() => setPickerYear(month.year)}
+                            className="flex items-center gap-1 cursor-pointer hover:text-blue-600 transition select-none [anchor-name:--month-picker]"
+                        >
+                            {formatMonth(month)}
+                            <ChevronDown size={18} />
+                        </button>
+
+                        {/* Under its button, through CSS anchor positioning. Without it, the browser centers it */}
+                        <div
+                            id="month-picker"
+                            ref={pickerRef}
+                            popover="auto"
+                            className="w-72 p-4 rounded-lg shadow-lg border border-gray-200 bg-white text-base font-normal supports-[position-area:bottom]:[inset:auto] supports-[position-area:bottom]:[margin:0.5rem_0_0] supports-[position-area:bottom]:[position-anchor:--month-picker] supports-[position-area:bottom]:[position-area:bottom]"
+                        >
+                            <div className="flex items-center justify-between mb-3">
+                                <button
+                                    type="button"
+                                    onClick={() => setPickerYear((year) => year - 1)}
+                                    disabled={!Transaction.isSelectableYear(pickerYear - 1)}
+                                    className="px-2 text-gray-600 hover:text-gray-900 cursor-pointer select-none transition disabled:opacity-30 disabled:cursor-default"
+                                    aria-label={t.monthPicker.previousYear}
+                                >
+                                    ←
+                                </button>
+                                <span className="font-bold text-gray-800">{pickerYear}</span>
+                                <button
+                                    type="button"
+                                    onClick={() => setPickerYear((year) => year + 1)}
+                                    disabled={!Transaction.isSelectableYear(pickerYear + 1)}
+                                    className="px-2 text-gray-600 hover:text-gray-900 cursor-pointer select-none transition disabled:opacity-30 disabled:cursor-default"
+                                    aria-label={t.monthPicker.nextYear}
+                                >
+                                    →
+                                </button>
+                            </div>
+
+                            <div className="grid grid-cols-3 gap-1">
+                                {Array.from({ length: 12 }, (_, index) => {
+                                    const option = Temporal.PlainYearMonth.from({ year: pickerYear, month: index + 1 });
+                                    const isShown = option.equals(month);
+
+                                    return (
+                                        <button
+                                            key={option.toString()}
+                                            type="button"
+                                            onClick={() => {
+                                                pickerRef.current?.hidePopover();
+                                                void navigate(monthPath(option));
+                                            }}
+                                            // The months to come can't have transactions yet
+                                            disabled={!Transaction.isSelectableMonth(option)}
+                                            aria-current={isShown ? 'date' : undefined}
+                                            className={`px-1 py-2 rounded text-sm select-none transition disabled:text-gray-300 disabled:cursor-default
+                                                ${
+                                                    isShown
+                                                        ? 'bg-blue-600 text-white font-semibold'
+                                                        : 'text-gray-700 hover:bg-gray-100 cursor-pointer disabled:hover:bg-transparent'
+                                                }
+                                                ${option.equals(currentMonth) && !isShown ? 'ring-1 ring-blue-300' : ''}`}
+                                        >
+                                            {formatMonthName(option)}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    </>
+                }
                 onPrev={() => navigate(monthPath(previousMonth))}
                 // The home page itself, rather than the current month's own URL
                 onToday={() => navigate('/')}

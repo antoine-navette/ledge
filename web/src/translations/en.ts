@@ -154,6 +154,10 @@ export const en = {
         today: 'Today',
         next: 'Next',
     },
+    monthPicker: {
+        previousYear: 'Previous year',
+        nextYear: 'Next year',
+    },
     profile: {
         title: 'Profile',
         logout: 'Log out',
