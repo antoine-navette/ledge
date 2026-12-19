@@ -130,6 +130,10 @@ entrée terminée est retirée dans le commit qui la termine.
 
 - **Tests unitaires des entités et des use cases** (`Transaction.validate`, `User.register`, `Registration.complete`,
   `Session.extend`…). Seuls les adapters sont couverts pour l'instant.
+- **Des tests E2E** (Playwright) sur les parcours en plusieurs étapes, longs à refaire à la main à chaque changement :
+  l'inscription, la réinitialisation du mot de passe (depuis la connexion et depuis le profil), le changement de mot de
+  passe. Les emails se lisent dans Mailpit par son API, pour suivre leurs liens. Lancés en CI après le build (voir
+  CI/CD).
 
 ## Documentation
 
