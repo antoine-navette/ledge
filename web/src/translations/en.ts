@@ -23,6 +23,10 @@ const errorMessages: Record<ErrorCode, string> = {
     REGISTRATION_NOT_FOUND: "This link isn't valid, or was already used.",
     REGISTRATION_EXPIRED: 'This link has expired.',
 
+    PASSWORD_RESET_COOLDOWN_ACTIVE: 'An email was sent to this address recently. Please wait a few minutes.',
+    PASSWORD_RESET_NOT_FOUND: "This link isn't valid, or was already used.",
+    PASSWORD_RESET_EXPIRED: 'This link has expired.',
+
     TRANSACTION_NOT_FOUND: "This transaction doesn't exist, or was deleted.",
 };
 
@@ -105,6 +109,8 @@ export const en = {
         submitting: 'Logging in...',
         noAccount: "Don't have an account?",
         register: 'Register',
+        forgotPassword: 'Forgot your password?',
+        passwordReset: 'Password changed. You can now log in with your new password.',
     },
     register: {
         title: 'Create an Account',
@@ -122,6 +128,16 @@ export const en = {
         submit: 'Create my account',
         submitting: 'Creating...',
         requestNewLink: 'Request a new link',
+    },
+    // Sharing the register page's confirmation and submit button: the same request, for another link
+    forgotPassword: {
+        title: 'Forgot your password?',
+        instructions: "Enter your email: we'll send you a link to choose a new password.",
+        backToLogin: 'Back to login',
+    },
+    resetPassword: {
+        title: 'Choose a new password',
+        submit: 'Change my password',
     },
     navigation: {
         home: 'Home',
@@ -153,6 +169,8 @@ export const en = {
         newPassword: 'New password',
         changePassword: 'Change password',
         passwordChanged: 'Password changed. Your other devices were logged out.',
+        passwordResetSent: (email: string) =>
+            `An email was just sent to ${email}, with a link to choose a new password. It is valid for one hour.`,
     },
     transaction: {
         types: transactionTypes,

@@ -1,5 +1,5 @@
 import { FormEvent, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { login } from '../services/auth.ts';
 import { useAuth } from '../contexts/AuthContext.ts';
 import type { ErrorCode } from '../services/types/ErrorCode.ts';
@@ -9,6 +9,9 @@ import PasswordInput from '../components/PasswordInput.tsx';
 const LoginPage = () => {
     const auth = useAuth();
     const { t } = useLocale();
+
+    // Sent by the reset password page, which doesn't sign in
+    const isPasswordReset = (useLocation().state as { passwordReset?: boolean } | null)?.passwordReset === true;
 
     const [state, setState] = useState<
         { status: 'idle' } | { status: 'loading' } | { status: 'error'; code: ErrorCode }
@@ -34,6 +37,12 @@ const LoginPage = () => {
         <div className="flex items-center justify-center min-h-screen bg-gray-100 px-4">
             <div className="bg-white p-8 rounded shadow-md w-full max-w-md">
                 <h2 className="text-2xl font-bold mb-6 text-center text-gray-800">{t.login.title}</h2>
+
+                {isPasswordReset && (
+                    <div className="mb-6 p-3 rounded bg-green-50 text-green-700 text-sm text-center font-medium border border-green-100">
+                        {t.login.passwordReset}
+                    </div>
+                )}
 
                 <form onSubmit={handleSubmit} className="space-y-6">
                     <div>
@@ -67,6 +76,11 @@ const LoginPage = () => {
                             onChange={(password) => setForm((prev) => ({ ...prev, password }))}
                             autoComplete="current-password"
                         />
+                        <div className="mt-1 text-right text-sm">
+                            <Link to="/forgot-password" className="text-blue-600 hover:underline">
+                                {t.login.forgotPassword}
+                            </Link>
+                        </div>
                     </div>
 
                     {state.status === 'error' && (

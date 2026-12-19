@@ -13,6 +13,9 @@ import type { GetUserTransactionsQuery } from '../../src/application/use-cases/t
 import type { GetMonthlySummariesQuery } from '../../src/application/use-cases/transaction/get-monthly-summaries.query.js';
 import type { UpdateTransactionCommand } from '../../src/application/use-cases/transaction/update-transaction.command.js';
 import type { DeleteTransactionCommand } from '../../src/application/use-cases/transaction/delete-transaction.command.js';
+import type { CompletePasswordResetCommand } from '../../src/application/use-cases/password-reset/complete-password-reset.command.js';
+import type { GetCurrentPasswordResetQuery } from '../../src/application/use-cases/password-reset/get-current-password-reset.query.js';
+import type { RequestPasswordResetCommand } from '../../src/application/use-cases/password-reset/request-password-reset.command.js';
 import type { ChangePasswordCommand } from '../../src/application/use-cases/user/change-password.command.js';
 import type { UpdatePreferencesCommand } from '../../src/application/use-cases/user/update-preferences.command.js';
 
@@ -40,6 +43,9 @@ const generate = async () => {
             {} as RequestRegistrationCommand,
             {} as GetCurrentRegistrationQuery,
             {} as CompleteRegistrationCommand,
+            {} as RequestPasswordResetCommand,
+            {} as GetCurrentPasswordResetQuery,
+            {} as CompletePasswordResetCommand,
             {} as CreateTransactionCommand,
             {} as GetUserTransactionsQuery,
             {} as GetMonthlySummariesQuery,

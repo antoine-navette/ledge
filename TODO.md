@@ -7,19 +7,21 @@ entrée terminée est retirée dans le commit qui la termine.
 ## Fonctionnalités
 
 - **Revoir l'authentification**, dans une même branche :
-  - **Mot de passe oublié**, par lien envoyé par email, sur le modèle de l'inscription. À la fin, toutes les sessions
-    sont supprimées, et l'email « votre mot de passe a été modifié » gagne un bouton pour le réinitialiser.
-  - **Vérifier le lien dès l'arrivée sur la page**, plutôt qu'à l'envoi du mot de passe : l'erreur d'un lien expiré
-    ou déjà utilisé s'afficherait tout de suite, et la page pourrait montrer l'email du compte (utile aussi aux
-    gestionnaires de mots de passe). À faire avec « mot de passe oublié », qui a le même parcours, pour choisir la
-    forme de la route une seule fois : le jeton ne doit pas passer par l'URL, donc soit `POST …/lookup` avec le jeton
-    dans le corps (un POST pour une lecture), soit un GET avec le jeton en `Authorization: Bearer` (une deuxième façon
-    de s'authentifier, à côté du cookie, et une règle à écrire sur quand l'utiliser). Le nom reste à trouver :
-    `/current` évoque plutôt un état durable, comme `/users/me`.
   - **Modifier son email**, confirmé par un lien envoyé à la nouvelle adresse.
-  - **2FA** (TOTP, avec une application d'authentification). Exiger aussi le code pour changer son mot de passe
-    depuis le profil, et pour changer son email une fois que ce sera possible : une session ouverte et le mot de passe
-    ne suffisent alors plus.
+  - **2FA** (TOTP, avec une application d'authentification), demandée seulement à la connexion pour commencer. Plus
+    tard, peut-être un « mode sudo » qui la redemande pour les actions sensibles (changer son mot de passe ou son
+    email), si une session ouverte et le mot de passe ne semblent plus suffire. Une réinitialisation ne change que le
+    mot de passe, jamais la 2FA : le code reste demandé à la connexion suivante, sinon une boîte mail compromise
+    suffirait à prendre le compte. Des codes de secours, donnés à l'activation, pour qui perd son téléphone. Un cookie
+    d'appareil (`HttpOnly`, longue durée, gardé après la déconnexion) permettrait aussi de « faire confiance à cet
+    appareil » quelques semaines, et d'envoyer un email « nouvelle connexion depuis Firefox sur Linux » depuis un
+    appareil inconnu.
+  - **La liste des sessions actives** dans le profil, pour repérer et supprimer une session qu'on ne reconnaît pas :
+    l'appareil déduit du User-Agent à la création (« Firefox sur Linux »), la dernière utilisation (`updatedAt`, au
+    jour près), la session en cours marquée « cet appareil » et non supprimable. `GET /sessions`,
+    `GET /sessions/current` et `DELETE /sessions/:id`, sur le modèle des transactions, et un bouton « déconnecter mes
+    autres appareils ». Pas d'empreinte de navigateur : une session recréée sur le même appareil apparaît deux fois,
+    et l'ancienne expire ou se supprime à la main.
   - **Une politique de rate limiting par route** : seule une limite globale existe aujourd'hui (60 requêtes par minute
     et par IP, dans `app.ts`). Brider fortement les routes sensibles (connexion, inscription, mot de passe oublié),
     qui envoient des emails ou vérifient un mot de passe, et laisser les autres à la limite globale.
@@ -128,6 +130,10 @@ entrée terminée est retirée dans le commit qui la termine.
 
 - **Tests unitaires des entités et des use cases** (`Transaction.validate`, `User.register`, `Registration.complete`,
   `Session.extend`…). Seuls les adapters sont couverts pour l'instant.
+- **Des tests E2E** (Playwright) sur les parcours en plusieurs étapes, longs à refaire à la main à chaque changement :
+  l'inscription, la réinitialisation du mot de passe (depuis la connexion et depuis le profil), le changement de mot de
+  passe. Les emails se lisent dans Mailpit par son API, pour suivre leurs liens. Lancés en CI après le build (voir
+  CI/CD).
 
 ## Documentation
 
