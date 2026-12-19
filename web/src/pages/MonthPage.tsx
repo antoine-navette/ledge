@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { CircleCheck, Pencil, Trash2, X } from 'lucide-react';
 import DateNavigator from '../components/DateNavigator';
 import BreakdownBar from '../components/BreakdownBar.tsx';
@@ -7,10 +7,9 @@ import UpsertTransactionModal from '../modals/UpsertTransactionModal.tsx';
 import DeleteTransactionModal from '../modals/DeleteTransactionModal.tsx';
 import { getUserTransactions } from '../services/transaction.ts';
 import { Transaction, type TransactionCategory } from '../entities/Transaction';
-import ErrorPage from './ErrorPage.tsx';
 import type { ErrorCode } from '../services/types/ErrorCode.ts';
 import { useLocale } from '../hooks/useLocale.ts';
-import { monthPath, parseMonth, yearPath } from '../routes.ts';
+import { monthPath, parseMonth } from '../routes.ts';
 
 // Records, so that a new type or category without its colors fails the build. Full class names, so that Tailwind finds
 // them in the code
@@ -50,11 +49,13 @@ const CATEGORY_BADGE_COLORS: Record<TransactionCategory, string> = {
 const MonthPage = () => {
     const navigate = useNavigate();
     const { t, formatAmount, formatPlainDate, formatMonth } = useLocale();
-    const params = useParams();
+    const [searchParams] = useSearchParams();
 
     const currentMonth = Temporal.Now.plainDateISO().toPlainYearMonth();
-    // Before the hooks, which the early returns below can't precede: null when the URL isn't a month
-    const month = parseMonth(params.month);
+    // Before the hooks, which the early returns below can't precede. No month is the current one, as at /: null when
+    // the parameter isn't a month
+    const monthParam = searchParams.get('month');
+    const month = monthParam === null ? currentMonth : parseMonth(monthParam);
 
     const [state, setState] = useState<
         | { status: 'loading' }
@@ -89,10 +90,10 @@ const MonthPage = () => {
     }, [toast]);
 
     // A string rather than the month, which is a new object on each render, so that it is only loaded when it changes
-    const monthKey = month?.toString();
+    const monthKey = month && Transaction.isSelectableMonth(month) ? month.toString() : undefined;
 
     useEffect(() => {
-        // Not a month: the page shows an error below, with nothing to load
+        // Not a month that can be browsed: the page redirects below, with nothing to load
         if (monthKey === undefined) return;
 
         let ignore = false; // Permet d'ignorer les réponses des anciennes requêtes lorsque l'on change de page trop vite
@@ -143,17 +144,10 @@ const MonthPage = () => {
         });
     };
 
-    // Not a month at all: this page doesn't exist. A real month out of range is a plausible navigation instead
-    if (!month) {
-        return <ErrorPage code="ROUTE_NOT_FOUND" />;
-    }
-
-    if (!Transaction.isSelectableYear(month.year)) {
+    // A parameter that isn't a month, or a month that can't be browsed: the home page, as the statistics do with a year.
+    // A wrong parameter isn't worth a 404 on the home page
+    if (!month || !Transaction.isSelectableMonth(month)) {
         return <Navigate to="/" replace />;
-    }
-
-    if (!Transaction.isSelectableMonth(month)) {
-        return <Navigate to={yearPath(month.year)} replace />;
     }
 
     const previousMonth = month.subtract({ months: 1 });
@@ -186,15 +180,11 @@ const MonthPage = () => {
         <div className="flex flex-col flex-1 items-center p-4">
             <h1 className="text-3xl font-bold mb-6 text-gray-800">Ledge</h1>
 
-            {/* Back to the month's year, to pick another one */}
-            <Link to={yearPath(month.year)} className="text-sm text-blue-600 hover:underline mb-2 select-none">
-                ‹ {month.year}
-            </Link>
-
             <DateNavigator
                 label={formatMonth(month)}
                 onPrev={() => navigate(monthPath(previousMonth))}
-                onToday={() => navigate(monthPath(currentMonth))}
+                // The home page itself, rather than the current month's own URL
+                onToday={() => navigate('/')}
                 onNext={() => navigate(monthPath(nextMonth))}
                 isPrevDisabled={!Transaction.isSelectableMonth(previousMonth)}
                 isTodayDisabled={month.equals(currentMonth)}

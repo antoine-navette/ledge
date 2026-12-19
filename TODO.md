@@ -96,7 +96,7 @@ entrée terminée est retirée dans le commit qui la termine.
   règles du nouveau mot de passe restent dans `PasswordInput`.
 - **Revenir à la page demandée après la connexion** : `AuthGuard` passerait la page d'où il renvoie à `/login` (dans
   l'état de navigation, comme le message de réinitialisation), qui y retournerait au lieu de l'accueil. Un lien vers
-  `/month/2026-12` ouvert déconnecté mènerait alors à ce mois une fois connecté.
+  `/?month=2026-12` ouvert déconnecté mènerait alors à ce mois une fois connecté.
 
 ## Infra
 

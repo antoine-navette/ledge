@@ -182,12 +182,6 @@ export const en = {
         categories: categoryLabels,
         categoryTotals: categoryTotalLabels,
     },
-    home: {
-        thisMonth: 'This month',
-        thisYear: 'This year',
-        savingsSinceJanuary: 'Savings since January',
-        noTransactions: 'No transactions yet.',
-    },
     month: {
         savings: 'Savings',
         edit: 'Edit',
