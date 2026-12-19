@@ -29,7 +29,7 @@ export const getMonthlySummariesRoute: FastifyPluginAsync<Options> = async (
             tags: ['Transaction'],
             // Both months included. Only their format: whether the range can be asked is the query's rule, answered
             // with a 422
-            querystring: z.object({
+            querystring: z.strictObject({
                 from: plainYearMonthSchema,
                 to: plainYearMonthSchema,
             }),

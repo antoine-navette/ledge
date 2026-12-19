@@ -21,7 +21,7 @@ export const requestRegistrationRoute: FastifyPluginAsync<Options> = async (app,
         url: '/registrations',
         schema: {
             tags: ['Registration'],
-            body: z.object({
+            body: z.strictObject({
                 email: emailSchema,
                 // Only the locale, taken from the browser: the currency is the euro until changed in the profile
                 locale: localeSchema,

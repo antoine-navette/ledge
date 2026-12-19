@@ -1,7 +1,7 @@
 import z from 'zod';
 
 export const registrationCooldownActiveSchema = z
-    .object({
+    .strictObject({
         code: z.literal('REGISTRATION_COOLDOWN_ACTIVE'),
     })
     .meta({ id: 'RegistrationCooldownActive' });

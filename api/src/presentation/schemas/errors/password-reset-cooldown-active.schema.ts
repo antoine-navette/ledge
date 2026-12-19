@@ -1,7 +1,7 @@
 import z from 'zod';
 
 export const passwordResetCooldownActiveSchema = z
-    .object({
+    .strictObject({
         code: z.literal('PASSWORD_RESET_COOLDOWN_ACTIVE'),
     })
     .meta({ id: 'PasswordResetCooldownActive' });

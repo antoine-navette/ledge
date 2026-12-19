@@ -25,10 +25,12 @@ export const completePasswordResetRoute: FastifyPluginAsync<Options> = async (
         url: '/password-resets/current/complete',
         schema: {
             tags: ['PasswordReset'],
+            // Loose, unlike every other object: a request carries many headers (host, user-agent, cookie...), only the
+            // ones read are declared
             headers: z.object({
                 authorization: bearerTokenSchema,
             }),
-            body: z.object({
+            body: z.strictObject({
                 password: z.string(),
             }),
             // No session is opened: the user signs in afterwards, like anyone else

@@ -21,7 +21,7 @@ export const requestPasswordResetRoute: FastifyPluginAsync<Options> = async (app
         url: '/password-resets',
         schema: {
             tags: ['PasswordReset'],
-            body: z.object({
+            body: z.strictObject({
                 email: emailSchema,
                 // The browser's, for the email sent when no account uses the address
                 locale: localeSchema,

@@ -1,7 +1,7 @@
 import z from 'zod';
 
 export const unauthorizedSchema = z
-    .object({
+    .strictObject({
         code: z.literal('UNAUTHORIZED'),
     })
     .meta({ id: 'Unauthorized' });

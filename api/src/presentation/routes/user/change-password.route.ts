@@ -27,7 +27,7 @@ export const changePasswordRoute: FastifyPluginAsync<Options> = async (
         url: '/users/me/password',
         schema: {
             tags: ['User'],
-            body: z.object({
+            body: z.strictObject({
                 currentPassword: z.string(),
                 newPassword: z.string(),
             }),

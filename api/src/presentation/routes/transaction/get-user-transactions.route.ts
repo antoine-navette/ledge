@@ -26,7 +26,7 @@ export const getUserTransactionsRoute: FastifyPluginAsync<Options> = async (
         url: '/transactions',
         schema: {
             tags: ['Transaction'],
-            querystring: z.object({
+            querystring: z.strictObject({
                 month: plainYearMonthSchema,
             }),
             response: {

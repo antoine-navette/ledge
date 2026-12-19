@@ -22,7 +22,7 @@ export const loginRoute: FastifyPluginAsync<Options> = async (app, { loginComman
         url: '/auth/login',
         schema: {
             tags: ['Auth'],
-            body: z.object({
+            body: z.strictObject({
                 email: emailSchema,
                 password: z.string(),
             }),

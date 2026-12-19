@@ -25,6 +25,8 @@ export const getCurrentPasswordResetRoute: FastifyPluginAsync<Options> = async (
         url: '/password-resets/current',
         schema: {
             tags: ['PasswordReset'],
+            // Loose, unlike every other object: a request carries many headers (host, user-agent, cookie...), only the
+            // ones read are declared
             headers: z.object({
                 authorization: bearerTokenSchema,
             }),

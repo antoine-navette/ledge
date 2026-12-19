@@ -28,7 +28,7 @@ export const deleteTransactionRoute: FastifyPluginAsync<Options> = async (
         url: '/transactions/:id',
         schema: {
             tags: ['Transaction'],
-            params: z.object({
+            params: z.strictObject({
                 id: z.string(),
             }),
             response: {

@@ -3,7 +3,7 @@ import { plainYearMonthOutputSchema } from '../values/plain-year-month.schema.js
 
 // The totals of one month, in cents. Expenses are split by category, investments stay apart
 export const monthlySummarySchema = z
-    .object({
+    .strictObject({
         month: plainYearMonthOutputSchema,
         incomes: z.int(),
         needs: z.int(),

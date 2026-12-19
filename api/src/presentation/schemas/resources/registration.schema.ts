@@ -2,7 +2,7 @@ import z from 'zod';
 import { localeSchema } from '../values/locale.schema.js';
 
 export const registrationSchema = z
-    .object({
+    .strictObject({
         id: z.string(),
         email: z.string(),
         locale: localeSchema,

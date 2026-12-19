@@ -1,7 +1,7 @@
 import z from 'zod';
 
 export const routeNotFoundSchema = z
-    .object({
+    .strictObject({
         code: z.literal('ROUTE_NOT_FOUND'),
     })
     .meta({ id: 'RouteNotFound' });

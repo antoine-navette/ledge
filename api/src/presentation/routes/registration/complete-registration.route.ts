@@ -25,10 +25,12 @@ export const completeRegistrationRoute: FastifyPluginAsync<Options> = async (app
         url: '/registrations/current/complete',
         schema: {
             tags: ['Registration'],
+            // Loose, unlike every other object: a request carries many headers (host, user-agent, cookie...), only the
+            // ones read are declared
             headers: z.object({
                 authorization: bearerTokenSchema,
             }),
-            body: z.object({
+            body: z.strictObject({
                 password: z.string(),
             }),
             response: {

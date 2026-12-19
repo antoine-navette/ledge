@@ -2,7 +2,7 @@ import z from 'zod';
 import { transactionKindSchema } from '../values/transaction-kind.schema.js';
 
 export const transactionSchema = z
-    .object({
+    .strictObject({
         id: z.string(),
         userId: z.string(),
         name: z.string(),

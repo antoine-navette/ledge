@@ -1,7 +1,7 @@
 import z from 'zod';
 
 export const registrationNotFoundSchema = z
-    .object({
+    .strictObject({
         code: z.literal('REGISTRATION_NOT_FOUND'),
     })
     .meta({ id: 'RegistrationNotFound' });

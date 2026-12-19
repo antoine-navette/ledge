@@ -30,7 +30,7 @@ export const createTransactionRoute: FastifyPluginAsync<Options> = async (
         url: '/transactions',
         schema: {
             tags: ['Transaction'],
-            body: z.object({
+            body: z.strictObject({
                 name: z.string(),
                 amount: z.int(),
                 kind: transactionKindSchema,
