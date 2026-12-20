@@ -207,6 +207,7 @@ export interface paths {
                             id: string;
                             userId: string;
                             userAgent: string | null;
+                            persistent: boolean;
                             /** Format: date-time */
                             expiresAt: string;
                             /** Format: date-time */
@@ -653,6 +654,7 @@ export interface paths {
                     "application/json": {
                         email: components["schemas"]["Email"];
                         password: string;
+                        remember: boolean;
                     };
                 };
             };
@@ -667,6 +669,7 @@ export interface paths {
                             id: string;
                             userId: string;
                             userAgent: string | null;
+                            persistent: boolean;
                             /** Format: date-time */
                             expiresAt: string;
                             /** Format: date-time */
@@ -765,6 +768,7 @@ export interface paths {
                             id: string;
                             userId: string;
                             userAgent: string | null;
+                            persistent: boolean;
                             /** Format: date-time */
                             expiresAt: string;
                             /** Format: date-time */
@@ -1858,6 +1862,7 @@ export interface components {
             id: string;
             userId: string;
             userAgent: string | null;
+            persistent: boolean;
             /** Format: date-time */
             expiresAt: string;
             /** Format: date-time */

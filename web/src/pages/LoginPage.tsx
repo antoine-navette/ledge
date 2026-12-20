@@ -21,7 +21,9 @@ const LoginPage = () => {
         { status: 'idle' } | { status: 'loading' } | { status: 'error'; code: ErrorCode }
     >({ status: 'idle' });
 
-    const [form, setForm] = useState({ email: '', password: '' });
+    // Not remembered by default: the one who should uncheck it, on a device that isn't theirs, is the one who wouldn't
+    // think of it
+    const [form, setForm] = useState({ email: '', password: '', remember: false });
     // The errors are only shown once a submit was tried, then follow the typing
     const [isSubmitted, setIsSubmitted] = useState(false);
 
@@ -47,7 +49,7 @@ const LoginPage = () => {
 
         setState({ status: 'loading' });
 
-        const [session, code] = await login(email, form.password);
+        const [session, code] = await login(email, form.password, form.remember);
         if (code) {
             setState({ status: 'error', code });
             return;
@@ -116,7 +118,18 @@ const LoginPage = () => {
                                     id="password-error"
                                     message={shownErrors.password && t.validation[shownErrors.password]}
                                 />
-                                <div className="mt-1 text-right text-sm">
+                                <div className="mt-2 flex items-center justify-between gap-4 text-sm">
+                                    <label className="flex items-center gap-2 text-gray-700 cursor-pointer select-none">
+                                        <input
+                                            type="checkbox"
+                                            checked={form.remember}
+                                            onChange={(e) =>
+                                                setForm((prev) => ({ ...prev, remember: e.target.checked }))
+                                            }
+                                            className="w-4 h-4 accent-blue-600 cursor-pointer"
+                                        />
+                                        {t.login.remember}
+                                    </label>
                                     <Link to="/forgot-password" className="text-blue-600 hover:underline">
                                         {t.login.forgotPassword}
                                     </Link>

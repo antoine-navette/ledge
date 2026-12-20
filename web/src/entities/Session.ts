@@ -8,6 +8,8 @@ export type Session = Readonly<{
     browser: string | null;
     os: string | null;
     deviceType: 'desktop' | 'mobile' | 'tablet' | null;
+    // Remembered ("Remember me"): a month rather than an hour without activity
+    persistent: boolean;
     // Pushed back as the session is used
     expiresAt: Date;
     createdAt: Date;

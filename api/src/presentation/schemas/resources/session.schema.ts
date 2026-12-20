@@ -5,6 +5,7 @@ export const sessionSchema = z
         id: z.string(),
         userId: z.string(),
         userAgent: z.string().nullable(),
+        persistent: z.boolean(),
         expiresAt: z.iso.datetime(),
         createdAt: z.iso.datetime(),
         updatedAt: z.iso.datetime(),

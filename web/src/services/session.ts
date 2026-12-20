@@ -3,8 +3,8 @@ import { SessionMapper } from '../mappers/SessionMapper.ts';
 import { UserMapper } from '../mappers/UserMapper.ts';
 import { request } from './helpers/request.ts';
 
-export const login = async (email: string, password: string) => {
-    const [data, code] = await request(http.POST('/sessions', { body: { email, password } }));
+export const login = async (email: string, password: string, remember: boolean) => {
+    const [data, code] = await request(http.POST('/sessions', { body: { email, password, remember } }));
     if (code) return [null, code] as const;
 
     return [{ ...SessionMapper.toEntity(data), user: UserMapper.toEntity(data.user) }, null] as const;

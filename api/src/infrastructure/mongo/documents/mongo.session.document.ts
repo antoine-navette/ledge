@@ -5,6 +5,7 @@ export type MongoSessionDocument = {
     userId: ObjectId;
     tokenHash: string;
     userAgent: string | null;
+    persistent: boolean;
     expiresAt: Date;
     createdAt: Date;
     updatedAt: Date;

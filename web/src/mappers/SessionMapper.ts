@@ -17,6 +17,7 @@ export const SessionMapper = {
             browser: userAgent?.browser.name || null,
             os: userAgent?.os.name || null,
             deviceType: DEVICE_TYPES.find((type) => type === userAgent?.platform.type) ?? null,
+            persistent: schema.persistent,
             expiresAt: new Date(schema.expiresAt),
             createdAt: new Date(schema.createdAt),
             updatedAt: new Date(schema.updatedAt),
