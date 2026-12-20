@@ -21,7 +21,7 @@ export class CompleteRegistrationCommand {
         private tokenHasher: TokenHasher,
     ) {}
 
-    execute = async (token: string, password: string) => {
+    execute = async (token: string, password: string, userAgent: string | null) => {
         const now = new Date();
 
         // Found by its token's hash: finding it is what proves the caller got the link
@@ -49,6 +49,7 @@ export class CompleteRegistrationCommand {
             user.id,
             sessionToken,
             this.tokenHasher,
+            userAgent,
             now,
         );
         await this.sessionRepository.create(session);

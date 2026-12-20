@@ -50,6 +50,7 @@ export const completeRegistrationRoute: FastifyPluginAsync<Options> = async (app
             const [session, code] = await completeRegistrationCommand.execute(
                 request.headers.authorization,
                 request.body.password,
+                request.headers['user-agent'] ?? null,
             );
             if (code) {
                 if (code === 'REGISTRATION_NOT_FOUND') {

@@ -39,7 +39,11 @@ export const loginRoute: FastifyPluginAsync<Options> = async (app, { loginComman
             },
         } satisfies FastifyZodOpenApiSchema,
         handler: async (request, reply) => {
-            const [session, code] = await loginCommand.execute(request.body.email, request.body.password);
+            const [session, code] = await loginCommand.execute(
+                request.body.email,
+                request.body.password,
+                request.headers['user-agent'] ?? null,
+            );
             if (code) {
                 if (code === 'USER_NOT_FOUND' || code === 'PASSWORD_WRONG') {
                     request.log.warn({ code }, 'Unauthorized');
