@@ -52,7 +52,7 @@ const RegisterPage = () => {
     return (
         <div className="flex items-center justify-center min-h-screen bg-gray-100 px-4">
             <div className="bg-white p-8 rounded shadow-md w-full max-w-md">
-                {auth.user ? (
+                {auth.session ? (
                     <>
                         <h2 className="text-2xl font-bold mb-6 text-center text-gray-800">{t.register.title}</h2>
                         <AlreadySignedIn />
@@ -115,7 +115,7 @@ const RegisterPage = () => {
                     </>
                 )}
 
-                {!auth.user && (
+                {!auth.session && (
                     <div className="mt-6 text-center text-sm text-gray-600">
                         {t.register.hasAccount}{' '}
                         <Link to="/login" className="text-blue-600 hover:underline font-medium">

@@ -1,9 +1,15 @@
-import type { User } from '../entities/User';
+import type { Session } from '../entities/Session.ts';
+import type { User } from '../entities/User.ts';
 import { createContext, useContext } from 'react';
 
-export const AuthContext = createContext<{ user: User | null; setUser: (user: User | null) => void } | undefined>(
-    undefined,
-);
+// The session of this device, with its user: null when signed out
+export const AuthContext = createContext<
+    | {
+          session: (Session & { readonly user: User }) | null;
+          setSession: (session: (Session & { readonly user: User }) | null) => void;
+      }
+    | undefined
+>(undefined);
 
 export const useAuth = () => {
     const context = useContext(AuthContext);

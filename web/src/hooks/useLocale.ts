@@ -25,7 +25,7 @@ const getBrowserLocale = (): User['preferences']['locale'] => {
 export const useLocale = () => {
     // Read directly rather than through useAuth(), which throws without a provider: AuthProvider's own loading and error
     // screens are shown before the session is known, so with the browser's locale
-    const user = useContext(AuthContext)?.user ?? null;
+    const user = useContext(AuthContext)?.session?.user ?? null;
 
     const locale = user ? user.preferences.locale : getBrowserLocale();
     // Amounts are only shown signed in, the euro is only a placeholder before

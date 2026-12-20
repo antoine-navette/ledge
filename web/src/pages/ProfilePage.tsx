@@ -1,6 +1,8 @@
 import { FormEvent, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ChevronRight } from 'lucide-react';
 import { changePassword, updatePreferences } from '../services/user.ts';
-import { logout } from '../services/auth.ts';
+import { logout } from '../services/session.ts';
 import { requestPasswordReset } from '../services/passwordReset.ts';
 import { useAuth } from '../contexts/AuthContext.ts';
 import { User } from '../entities/User.ts';
@@ -49,9 +51,9 @@ const ProfilePage = () => {
     };
 
     // Always nested in AuthGuard
-    if (!auth.user) return;
+    if (!auth.session) return;
 
-    const preferences = form ?? auth.user.preferences;
+    const preferences = form ?? auth.session.user.preferences;
 
     const handleSubmitPreferences = async (e: FormEvent) => {
         e.preventDefault();
@@ -64,7 +66,8 @@ const ProfilePage = () => {
             return;
         }
 
-        auth.setUser(user);
+        // Only the user changed: the session stays as it is
+        if (auth.session) auth.setSession({ ...auth.session, user });
         setForm(null);
         setPreferencesState({ status: 'success' });
     };
@@ -98,11 +101,11 @@ const ProfilePage = () => {
     // The current password is forgotten: the same request as from the login page, for the account's own email, which the
     // route takes from anyone. Its link then opens the reset password page, signed in or not
     const handleRequestPasswordReset = async () => {
-        if (!auth.user) return;
+        if (!auth.session) return;
 
         setPasswordResetState({ status: 'loading' });
 
-        const code = await requestPasswordReset(auth.user.email, auth.user.preferences.locale);
+        const code = await requestPasswordReset(auth.session.user.email, auth.session.user.preferences.locale);
         if (code) {
             setPasswordResetState({ status: 'error', code });
             return;
@@ -122,11 +125,12 @@ const ProfilePage = () => {
             return;
         }
 
-        auth.setUser(null); // AuthGuard will redirect us to login
+        auth.setSession(null); // AuthGuard will redirect us to login
     };
 
     const isPreferencesUnchanged =
-        preferences.locale === auth.user.preferences.locale && preferences.currency === auth.user.preferences.currency;
+        preferences.locale === auth.session.user.preferences.locale &&
+        preferences.currency === auth.session.user.preferences.currency;
 
     return (
         <div className="flex flex-col flex-1 items-center p-4">
@@ -139,13 +143,25 @@ const ProfilePage = () => {
                     <dl className="space-y-3 text-sm">
                         <div className="flex justify-between gap-4">
                             <dt className="text-gray-500">{t.common.email}</dt>
-                            <dd className="text-gray-800 font-medium break-all text-right">{auth.user.email}</dd>
+                            <dd className="text-gray-800 font-medium break-all text-right">
+                                {auth.session.user.email}
+                            </dd>
                         </div>
                         <div className="flex justify-between gap-4">
                             <dt className="text-gray-500">{t.profile.memberSince}</dt>
-                            <dd className="text-gray-800 font-medium">{formatDate(auth.user.createdAt)}</dd>
+                            <dd className="text-gray-800 font-medium">{formatDate(auth.session.user.createdAt)}</dd>
                         </div>
                     </dl>
+
+                    <div className="mt-4 pt-4 border-t border-gray-100 text-sm">
+                        <Link
+                            to="/profile/sessions"
+                            className="inline-flex items-center gap-1 text-blue-600 hover:underline select-none"
+                        >
+                            {t.profile.sessions}
+                            <ChevronRight className="w-4 h-4" />
+                        </Link>
+                    </div>
                 </section>
 
                 <section className="bg-white shadow-md rounded-lg p-6">
@@ -299,7 +315,7 @@ const ProfilePage = () => {
 
                     <div className="mt-4 pt-4 border-t border-gray-100 text-sm space-y-2">
                         {passwordResetState.status === 'success' ? (
-                            <p className="text-green-600">{t.profile.passwordResetSent(auth.user.email)}</p>
+                            <p className="text-green-600">{t.profile.passwordResetSent(auth.session.user.email)}</p>
                         ) : (
                             <button
                                 type="button"

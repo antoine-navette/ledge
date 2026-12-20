@@ -20,7 +20,7 @@ export class AuthenticateCommand {
 
         const [extended, code] = session.extend(now);
         if (code) return [null, code] as const;
-        // The same session when extended less than a day ago: nothing to save
+        // The same session when extended less than an hour ago: nothing to save
         if (extended !== session) await this.sessionRepository.save(extended);
 
         // The token itself isn't stored, but the cookie is renewed with it

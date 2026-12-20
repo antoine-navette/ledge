@@ -16,12 +16,6 @@ entrée terminée est retirée dans le commit qui la termine.
     d'appareil (`HttpOnly`, longue durée, gardé après la déconnexion) permettrait aussi de « faire confiance à cet
     appareil » quelques semaines, et d'envoyer un email « nouvelle connexion depuis Firefox sur Linux » depuis un
     appareil inconnu.
-  - **La liste des sessions actives** dans le profil, pour repérer et supprimer une session qu'on ne reconnaît pas :
-    l'appareil déduit du User-Agent à la création (« Firefox sur Linux »), la dernière utilisation (`updatedAt`, au
-    jour près), la session en cours marquée « cet appareil » et non supprimable. `GET /sessions`,
-    `GET /sessions/current` et `DELETE /sessions/:id`, sur le modèle des transactions, et un bouton « déconnecter mes
-    autres appareils ». Pas d'empreinte de navigateur : une session recréée sur le même appareil apparaît deux fois,
-    et l'ancienne expire ou se supprime à la main.
   - **Une limite par email sur la connexion**, en plus de celle par IP : contre une attaque distribuée, où mille IP
     tentent chacune quelques mots de passe sur le même compte. Souple et sur les échecs seulement (par exemple 10 en
     15 minutes), sinon n'importe qui pourrait empêcher la vraie personne de se connecter en tapant son email en boucle.
@@ -78,6 +72,11 @@ entrée terminée est retirée dans le commit qui la termine.
   s'arrêtent à TypeScript 5, ce qui fait échouer `npm ci` avec TypeScript 6 : un `overrides` dans `web/package.json` lui
   donne notre TypeScript, avec lequel il génère les types sans problème. Vérifier aussi `openapi-fetch`, du même
   projet. Pistes : `@hey-api/openapi-ts`, Orval, Kubb, à comparer sur le poids côté client et la qualité des types.
+- **Réorganiser le profil par thème**, avant ou avec la 2FA : il réunit déjà le compte, les préférences, le mot de
+  passe et le lien vers les appareils connectés, et l'email, la 2FA et les passkeys vont s'y ajouter. Par exemple
+  « Compte » (email, inscription), « Préférences » (langue, devise) et « Sécurité » (mot de passe, appareils connectés,
+  2FA, passkeys), en onglets ou en sous-pages. Les appareils connectés, aujourd'hui sur leur propre page parce qu'ils
+  ont leur propre chargement, iraient dans « Sécurité ».
 - **Revenir à la page demandée après la connexion** : `AuthGuard` passerait la page d'où il renvoie à `/login` (dans
   l'état de navigation, comme le message de réinitialisation), qui y retournerait au lieu de l'accueil. Un lien vers
   `/?month=2026-12` ouvert déconnecté mènerait alors à ce mois une fois connecté.
@@ -91,10 +90,16 @@ entrée terminée est retirée dans le commit qui la termine.
   sur laquelle reposent les règles typées de `typescript-eslint`.
 - **Retirer `temporal-polyfill`** du web (son import dans `main.tsx`, environ 20 kB gzippés) quand tous les navigateurs
   visés auront Temporal nativement : Safari est le dernier.
-- **Sauvegardes de Mongo** :
-  - Les copier hors du serveur, chiffrées (par exemple une étape `rclone` à la fin de `backup/backup.sh`) : elles ne
-    protègent aujourd'hui que d'une erreur ou d'une migration ratée, pas d'une panne du serveur ni de son disque.
-  - Être prévenu si celle de la nuit échoue (par exemple un heartbeat Better Stack).
+- **Copier les sauvegardes de Mongo hors du serveur**, chiffrées (par exemple une étape `rclone` à la fin de
+  `backup/backup.sh`, vers Backblaze B2 avec le module `crypt`) : elles ne protègent aujourd'hui que d'une erreur ou
+  d'une migration ratée, pas d'une panne du serveur ni de son disque.
+- **Aller plus loin avec Better Stack**, qui ne reçoit aujourd'hui que les logs :
+  - Un heartbeat appelé à la fin de la sauvegarde de la nuit, pour être prévenu si elle échoue ou ne tourne pas.
+  - Le monitoring de disponibilité : une requête régulière sur l'app et sur l'API (`/api/health`, par exemple), avec
+    une alerte quand elles ne répondent plus. L'API n'a pas encore de route de santé : à créer (`GET /health`).
+  - Une page de statut publique, alimentée par ce monitoring.
+  - Les métriques du serveur et des conteneurs (CPU, mémoire, disque), pour voir venir un disque plein ou une fuite de
+    mémoire.
 - **CI/CD** :
   - **Politique de rétention sur GHCR** : chaque build y pousse trois images (API, web, backup), jamais supprimées.
     Chacune y apparaît en trois versions : l'index taggé `sha-…`, l'image `linux/arm64` et l'attestation de provenance

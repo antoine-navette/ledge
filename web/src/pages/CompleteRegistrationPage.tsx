@@ -68,14 +68,14 @@ const CompleteRegistrationPage = () => {
 
         setSubmitState({ status: 'loading' });
 
-        const [user, code] = await completeRegistration(token, form.password);
+        const [session, code] = await completeRegistration(token, form.password);
         if (code) {
             setSubmitState({ status: 'error', code });
             return;
         }
 
         // Signed in to the new account, even if this device was signed in to another one: the link was followed here
-        auth.setUser(user);
+        auth.setSession(session);
         void navigate('/');
     };
 

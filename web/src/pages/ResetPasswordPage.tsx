@@ -79,7 +79,7 @@ const ResetPasswordPage = () => {
 
         // Every session of the account was deleted, this device's too if it was signed in to it: forgotten here as well,
         // rather than at the next request's 401. A session of another account is left alone
-        if (state.status === 'success' && auth.user?.email === state.passwordReset.email) auth.setUser(null);
+        if (state.status === 'success' && auth.session?.user.email === state.passwordReset.email) auth.setSession(null);
         // No session is opened: the user signs in with the new password, the login page saying why
         void navigate('/login', { state: { passwordReset: true } });
     };

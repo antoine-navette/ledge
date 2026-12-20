@@ -13,6 +13,14 @@ export class MongoSessionRepository implements SessionRepository {
         await this.sessionCollection.insertOne(document);
     };
 
+    findById = async (id: Session['id']): Promise<Session | null> => {
+        if (!ObjectId.isValid(id)) return null;
+
+        const document = await this.sessionCollection.findOne({ _id: new ObjectId(id) });
+
+        return document ? MongoSessionMapper.toDomain(document) : null;
+    };
+
     findByTokenHash = async (tokenHash: Session['tokenHash']): Promise<Session | null> => {
         const document = await this.sessionCollection.findOne({ tokenHash });
 
@@ -20,6 +28,8 @@ export class MongoSessionRepository implements SessionRepository {
     };
 
     findManyByUserId = async (userId: Session['userId']): Promise<Session[]> => {
+        if (!ObjectId.isValid(userId)) return [];
+
         const documents = await this.sessionCollection.find({ userId: new ObjectId(userId) }).toArray();
 
         return documents.map(MongoSessionMapper.toDomain);

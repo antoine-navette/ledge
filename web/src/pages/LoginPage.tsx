@@ -1,6 +1,6 @@
 import { FormEvent, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { login } from '../services/auth.ts';
+import { login } from '../services/session.ts';
 import { useAuth } from '../contexts/AuthContext.ts';
 import type { ErrorCode } from '../services/types/ErrorCode.ts';
 import { useLocale } from '../hooks/useLocale.ts';
@@ -47,13 +47,13 @@ const LoginPage = () => {
 
         setState({ status: 'loading' });
 
-        const [user, code] = await login(email, form.password);
+        const [session, code] = await login(email, form.password);
         if (code) {
             setState({ status: 'error', code });
             return;
         }
 
-        auth.setUser(user);
+        auth.setSession(session);
         void navigate('/');
     };
 
@@ -62,7 +62,7 @@ const LoginPage = () => {
             <div className="bg-white p-8 rounded shadow-md w-full max-w-md">
                 <h2 className="text-2xl font-bold mb-6 text-center text-gray-800">{t.login.title}</h2>
 
-                {auth.user ? (
+                {auth.session ? (
                     <AlreadySignedIn />
                 ) : (
                     <>

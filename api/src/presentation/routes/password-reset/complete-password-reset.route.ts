@@ -5,6 +5,7 @@ import type { CompletePasswordResetCommand } from '../../../application/use-case
 import { bearerTokenSchema } from '../../schemas/values/bearer-token.schema.js';
 import { badRequestSchema } from '../../schemas/errors/bad-request.schema.js';
 import { passwordResetNotFoundSchema } from '../../schemas/errors/password-reset-not-found.schema.js';
+import { userNotFoundSchema } from '../../schemas/errors/user-not-found.schema.js';
 import { passwordResetExpiredSchema } from '../../schemas/errors/password-reset-expired.schema.js';
 import { payloadTooLargeSchema } from '../../schemas/errors/payload-too-large.schema.js';
 import { unsupportedMediaTypeSchema } from '../../schemas/errors/unsupported-media-type.schema.js';
@@ -37,7 +38,7 @@ export const completePasswordResetRoute: FastifyPluginAsync<Options> = async (
             response: {
                 204: {},
                 400: badRequestSchema,
-                404: passwordResetNotFoundSchema,
+                404: z.union([passwordResetNotFoundSchema, userNotFoundSchema]),
                 410: passwordResetExpiredSchema,
                 413: payloadTooLargeSchema,
                 415: unsupportedMediaTypeSchema,
@@ -55,6 +56,10 @@ export const completePasswordResetRoute: FastifyPluginAsync<Options> = async (
                 if (code === 'PASSWORD_RESET_NOT_FOUND') {
                     request.log.warn({ code }, 'Not found');
                     return reply.status(404).send({ code: 'PASSWORD_RESET_NOT_FOUND' });
+                }
+                if (code === 'USER_NOT_FOUND') {
+                    request.log.warn({ code }, 'Not found');
+                    return reply.status(404).send({ code: 'USER_NOT_FOUND' });
                 }
                 if (code === 'PASSWORD_RESET_EXPIRED') {
                     request.log.warn({ code }, 'Gone');

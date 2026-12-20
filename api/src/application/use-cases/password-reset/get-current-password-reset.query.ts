@@ -15,7 +15,7 @@ export class GetCurrentPasswordResetQuery {
         const passwordReset = await this.passwordResetRepository.findByTokenHash(this.tokenHasher.hash(token));
         if (!passwordReset) return [null, 'PASSWORD_RESET_NOT_FOUND'] as const;
         // Tested here rather than through complete(), which also changes the password: the two checks may diverge
-        if (passwordReset.expiresAt < now) return [null, 'PASSWORD_RESET_EXPIRED'] as const;
+        if (passwordReset.isExpired(now)) return [null, 'PASSWORD_RESET_EXPIRED'] as const;
 
         return [passwordReset, null] as const;
     };

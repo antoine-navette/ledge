@@ -96,6 +96,18 @@ export const fr: Translations = {
         passwordChanged: 'Mot de passe modifié. Vos autres appareils ont été déconnectés.',
         passwordResetSent: (email: string) =>
             `Un email vient d'être envoyé à ${email}, avec un lien pour choisir un nouveau mot de passe. Il est valable une heure.`,
+        sessions: 'Appareils connectés',
+    },
+    sessions: {
+        title: 'Appareils connectés',
+        backToProfile: 'Profil',
+        device: (browser: string | null, os: string | null) =>
+            browser && os ? `${browser} sur ${os}` : (browser ?? os ?? 'Appareil inconnu'),
+        signedInOn: (date: string) => `Connecté le ${date}`,
+        lastActiveOn: (date: string) => `Dernière activité le ${date}`,
+        thisDevice: 'Cet appareil',
+        logout: 'Déconnecter',
+        logoutOthers: 'Déconnecter tous les autres appareils',
     },
     transaction: {
         types: {
@@ -216,6 +228,9 @@ export const fr: Translations = {
                 'Un email a été envoyé à cette adresse récemment. Veuillez patienter quelques minutes.',
             PASSWORD_RESET_NOT_FOUND: "Ce lien n'est pas valide, ou a déjà été utilisé.",
             PASSWORD_RESET_EXPIRED: 'Ce lien a expiré.',
+            USER_NOT_FOUND: "Ce compte n'existe plus.",
+
+            SESSION_NOT_FOUND: 'Cet appareil est déjà déconnecté.',
 
             TRANSACTION_NOT_FOUND: "Cette transaction n'existe pas, ou a été supprimée.",
         },

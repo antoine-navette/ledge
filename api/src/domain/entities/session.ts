@@ -8,7 +8,9 @@ export class Session {
 
     static readonly TOKEN_LENGTH = 64;
     private static readonly DURATION = 30 * 24 * 60 * 60 * 1000;
-    private static readonly EXTENSION_INTERVAL = 24 * 60 * 60 * 1000;
+    private static readonly EXTENSION_INTERVAL = 60 * 60 * 1000;
+    // Real browsers stay well under it (about 100 to 300 characters): only a forged header reaches it
+    private static readonly USER_AGENT_MAX_LENGTH = 512;
 
     private constructor(
         // Branded: an ID of another entity, or any string, can't be passed off as this one
@@ -16,12 +18,22 @@ export class Session {
         public readonly userId: User['id'],
         // Only the token's hash is stored: a copy of the database then can't be used to act as anyone
         public readonly tokenHash: string,
+        // The User-Agent of the browser that logged in, kept raw so that the frontend reads what it needs from it. null
+        // when the browser didn't send one
+        public readonly userAgent: string | null,
         public readonly expiresAt: Date,
         public readonly createdAt: Date,
         public readonly updatedAt: Date,
     ) {}
 
-    static create = (id: Session['id'], userId: User['id'], token: string, tokenHasher: TokenHasher, now: Date) => {
+    static create = (
+        id: Session['id'],
+        userId: User['id'],
+        token: string,
+        tokenHasher: TokenHasher,
+        userAgent: string | null,
+        now: Date,
+    ) => {
         // Token length is a security property, not an incidental format detail: a token of
         // the wrong length means the caller's TokenGenerator wiring is broken, which could
         // silently weaken every session lookup (sessions are found by their token's hash alone, with no
@@ -33,15 +45,27 @@ export class Session {
             );
         }
 
-        return new Session(id, userId, tokenHasher.hash(token), new Date(now.getTime() + Session.DURATION), now, now);
+        return new Session(
+            id,
+            userId,
+            tokenHasher.hash(token),
+            // Declared by the browser rather than typed by the user: cut rather than refused, as a login can't fail
+            // over it
+            userAgent ? userAgent.slice(0, Session.USER_AGENT_MAX_LENGTH) : null,
+            new Date(now.getTime() + Session.DURATION),
+            now,
+            now,
+        );
     };
 
-    // Sliding expiration: a session in use never expires, but an expired one can't be brought back. At most once a
-    // day, so that it is saved once a day rather than on every request: it then expires between 29 and 30 days after
-    // the last one
+    isExpired = (now: Date) => this.expiresAt < now;
+
+    // Sliding expiration: a session in use never expires, but an expired one can't be brought back. At most once an
+    // hour, so that it is saved once an hour rather than on every request: it then expires 30 days after the last one,
+    // an hour early at most. Its updatedAt tells the last activity to the hour, which the devices list shows
     extend = (now: Date) => {
-        if (this.expiresAt < now) return [null, 'SESSION_EXPIRED'] as const;
-        // Extended less than a day ago: the same instance comes back, telling the caller there is nothing to save
+        if (this.isExpired(now)) return [null, 'SESSION_EXPIRED'] as const;
+        // Extended less than an hour ago: the same instance comes back, telling the caller there is nothing to save
         if (this.expiresAt.getTime() - now.getTime() > Session.DURATION - Session.EXTENSION_INTERVAL) {
             return [this, null] as const;
         }
@@ -51,6 +75,7 @@ export class Session {
                 this.id,
                 this.userId,
                 this.tokenHash,
+                this.userAgent,
                 new Date(now.getTime() + Session.DURATION),
                 this.createdAt,
                 now,
@@ -63,10 +88,11 @@ export class Session {
         id: Session['id'],
         userId: User['id'],
         tokenHash: string,
+        userAgent: string | null,
         expiresAt: Date,
         createdAt: Date,
         updatedAt: Date,
     ) => {
-        return new Session(id, userId, tokenHash, expiresAt, createdAt, updatedAt);
+        return new Session(id, userId, tokenHash, userAgent, expiresAt, createdAt, updatedAt);
     };
 }

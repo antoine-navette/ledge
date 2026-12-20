@@ -1,6 +1,6 @@
 import type { FastifyPluginAsync } from 'fastify';
 import type { FastifyZodOpenApiSchema, FastifyZodOpenApiTypeProvider } from 'fastify-zod-openapi';
-import type { AuthenticateCommand } from '../../../application/use-cases/auth/authenticate.command.js';
+import type { AuthenticateCommand } from '../../../application/use-cases/session/authenticate.command.js';
 import type { UpdatePreferencesCommand } from '../../../application/use-cases/user/update-preferences.command.js';
 import { isAuthenticated } from '../../middlewares/is-authenticated.middleware.js';
 import { userSchema } from '../../schemas/resources/user.schema.js';

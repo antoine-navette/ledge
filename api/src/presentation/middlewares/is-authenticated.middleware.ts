@@ -1,5 +1,5 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
-import type { AuthenticateCommand } from '../../application/use-cases/auth/authenticate.command.js';
+import type { AuthenticateCommand } from '../../application/use-cases/session/authenticate.command.js';
 import { SESSION_COOKIE_NAME } from '../constants/session-cookie.js';
 import type { UnauthorizedSchema } from '../schemas/errors/unauthorized.schema.js';
 
@@ -18,7 +18,7 @@ export const isAuthenticated = (authenticateCommand: AuthenticateCommand) => {
         }
 
         request.session = session;
-        request.log = request.log.child({ sessionId: session.id, userId: session.userId });
+        request.log = request.log.child({ session: { id: session.id, userId: session.userId } });
         reply.setSessionCookie(session);
     };
 };

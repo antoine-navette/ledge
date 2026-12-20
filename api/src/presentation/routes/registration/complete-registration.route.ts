@@ -2,7 +2,9 @@ import type { FastifyPluginAsync } from 'fastify';
 import type { FastifyZodOpenApiSchema, FastifyZodOpenApiTypeProvider } from 'fastify-zod-openapi';
 import z from 'zod';
 import type { CompleteRegistrationCommand } from '../../../application/use-cases/registration/complete-registration.command.js';
+import { SessionPresenter } from '../../presenters/session.presenter.js';
 import { UserPresenter } from '../../presenters/user.presenter.js';
+import { sessionSchema } from '../../schemas/resources/session.schema.js';
 import { userSchema } from '../../schemas/resources/user.schema.js';
 import { bearerTokenSchema } from '../../schemas/values/bearer-token.schema.js';
 import { badRequestSchema } from '../../schemas/errors/bad-request.schema.js';
@@ -34,7 +36,8 @@ export const completeRegistrationRoute: FastifyPluginAsync<Options> = async (app
                 password: z.string(),
             }),
             response: {
-                201: userSchema,
+                // The session it opens, with its user, as when logging in
+                201: sessionSchema.extend({ user: userSchema }),
                 400: badRequestSchema,
                 404: registrationNotFoundSchema,
                 409: emailAlreadyInUseSchema,
@@ -50,6 +53,7 @@ export const completeRegistrationRoute: FastifyPluginAsync<Options> = async (app
             const [session, code] = await completeRegistrationCommand.execute(
                 request.headers.authorization,
                 request.body.password,
+                request.headers['user-agent'] ?? null,
             );
             if (code) {
                 if (code === 'REGISTRATION_NOT_FOUND') {
@@ -71,11 +75,13 @@ export const completeRegistrationRoute: FastifyPluginAsync<Options> = async (app
                 return code satisfies never;
             }
 
-            // Like isAuthenticated: the access log also gets them
-            request.log = request.log.child({ sessionId: session.id, userId: session.user.id });
+            // Like isAuthenticated: the access log also gets it
+            request.log = request.log.child({ session: { id: session.id, userId: session.user.id } });
             request.log.info('Registration completed');
             reply.setSessionCookie(session);
-            return reply.status(201).send(UserPresenter.toSchema(session.user));
+            return reply
+                .status(201)
+                .send({ ...SessionPresenter.toSchema(session), user: UserPresenter.toSchema(session.user) });
         },
     });
 };

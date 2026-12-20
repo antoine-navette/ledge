@@ -61,6 +61,8 @@ export class PasswordReset {
         ] as const;
     };
 
+    isExpired = (now: Date) => this.expiresAt < now;
+
     // The account's new password, chosen once the link is followed. Whether the caller had the right token is decided by
     // the repository lookup that found this request, by the token's hash: it isn't checked here
     complete = async (user: User, password: string, passwordHasher: PasswordHasher, now: Date) => {
@@ -69,7 +71,7 @@ export class PasswordReset {
             throw new Error(`PasswordReset.complete called with another account than the one of its email`);
         }
 
-        if (this.expiresAt < now) return [null, 'PASSWORD_RESET_EXPIRED'] as const;
+        if (this.isExpired(now)) return [null, 'PASSWORD_RESET_EXPIRED'] as const;
 
         return user.changePassword(password, passwordHasher, now);
     };

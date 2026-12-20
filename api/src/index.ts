@@ -11,9 +11,12 @@ import { MongoIdGenerator } from './infrastructure/adapters/mongo.id-generator.j
 import { CryptoTokenGenerator } from './infrastructure/adapters/crypto.token-generator.js';
 import { CryptoTokenHasher } from './infrastructure/adapters/crypto.token-hasher.js';
 import { BcryptPasswordHasher } from './infrastructure/adapters/bcrypt.password-hasher.js';
-import { AuthenticateCommand } from './application/use-cases/auth/authenticate.command.js';
-import { LogoutCommand } from './application/use-cases/auth/logout.command.js';
-import { LoginCommand } from './application/use-cases/auth/login.command.js';
+import { AuthenticateCommand } from './application/use-cases/session/authenticate.command.js';
+import { LogoutCommand } from './application/use-cases/session/logout.command.js';
+import { LoginCommand } from './application/use-cases/session/login.command.js';
+import { GetUserSessionsQuery } from './application/use-cases/session/get-user-sessions.query.js';
+import { DeleteSessionCommand } from './application/use-cases/session/delete-session.command.js';
+import { DeleteOtherSessionsCommand } from './application/use-cases/session/delete-other-sessions.command.js';
 import { GetCurrentRegistrationQuery } from './application/use-cases/registration/get-current-registration.query.js';
 import { CompleteRegistrationCommand } from './application/use-cases/registration/complete-registration.command.js';
 import { RequestRegistrationCommand } from './application/use-cases/registration/request-registration.command.js';
@@ -108,6 +111,9 @@ try {
         tokenGenerator,
         tokenHasher,
     );
+    const getUserSessionsQuery = new GetUserSessionsQuery(sessionRepository);
+    const deleteSessionCommand = new DeleteSessionCommand(sessionRepository);
+    const deleteOtherSessionsCommand = new DeleteOtherSessionsCommand(sessionRepository);
     const createTransactionCommand = new CreateTransactionCommand(transactionRepository, idGenerator);
     const getUserTransactionsQuery = new GetUserTransactionsQuery(transactionRepository);
     const getMonthlySummariesQuery = new GetMonthlySummariesQuery(monthlySummariesReader);
@@ -126,6 +132,9 @@ try {
         authenticateCommand,
         logoutCommand,
         loginCommand,
+        getUserSessionsQuery,
+        deleteSessionCommand,
+        deleteOtherSessionsCommand,
         requestRegistrationCommand,
         getCurrentRegistrationQuery,
         completeRegistrationCommand,
