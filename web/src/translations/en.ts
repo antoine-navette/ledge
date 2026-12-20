@@ -180,6 +180,19 @@ export const en = {
         passwordChanged: 'Password changed. Your other devices were logged out.',
         passwordResetSent: (email: string) =>
             `An email was just sent to ${email}, with a link to choose a new password. It is valid for one hour.`,
+        sessions: 'Signed-in devices',
+    },
+    sessions: {
+        title: 'Signed-in devices',
+        backToProfile: 'Profile',
+        // Each part only when recognized
+        device: (browser: string | null, os: string | null) =>
+            browser && os ? `${browser} on ${os}` : (browser ?? os ?? 'Unknown device'),
+        signedInOn: (date: string) => `Signed in on ${date}`,
+        lastActiveOn: (date: string) => `Last active on ${date}`,
+        thisDevice: 'This device',
+        logout: 'Log out',
+        logoutOthers: 'Log out all other devices',
     },
     transaction: {
         types: transactionTypes,

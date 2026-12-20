@@ -96,6 +96,18 @@ export const fr: Translations = {
         passwordChanged: 'Mot de passe modifié. Vos autres appareils ont été déconnectés.',
         passwordResetSent: (email: string) =>
             `Un email vient d'être envoyé à ${email}, avec un lien pour choisir un nouveau mot de passe. Il est valable une heure.`,
+        sessions: 'Appareils connectés',
+    },
+    sessions: {
+        title: 'Appareils connectés',
+        backToProfile: 'Profil',
+        device: (browser: string | null, os: string | null) =>
+            browser && os ? `${browser} sur ${os}` : (browser ?? os ?? 'Appareil inconnu'),
+        signedInOn: (date: string) => `Connecté le ${date}`,
+        lastActiveOn: (date: string) => `Dernière activité le ${date}`,
+        thisDevice: 'Cet appareil',
+        logout: 'Déconnecter',
+        logoutOthers: 'Déconnecter tous les autres appareils',
     },
     transaction: {
         types: {

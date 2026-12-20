@@ -17,7 +17,7 @@ export const getCurrentSession = async () => {
     return [{ ...SessionMapper.toEntity(data), user: UserMapper.toEntity(data.user) }, null] as const;
 };
 
-export const getSessions = async () => {
+export const getUserSessions = async () => {
     const [data, code] = await request(http.GET('/sessions'));
     if (code) return [null, code] as const;
 

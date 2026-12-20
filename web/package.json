@@ -15,6 +15,7 @@
     "license": "ISC",
     "type": "module",
     "dependencies": {
+        "bowser": "^2.15.1",
         "lucide-react": "^0.503.0",
         "openapi-fetch": "^0.17.0",
         "react": "^19.0.0",

@@ -1,4 +1,6 @@
 import { FormEvent, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ChevronRight } from 'lucide-react';
 import { changePassword, updatePreferences } from '../services/user.ts';
 import { logout } from '../services/session.ts';
 import { requestPasswordReset } from '../services/passwordReset.ts';
@@ -150,6 +152,16 @@ const ProfilePage = () => {
                             <dd className="text-gray-800 font-medium">{formatDate(auth.session.user.createdAt)}</dd>
                         </div>
                     </dl>
+
+                    <div className="mt-4 pt-4 border-t border-gray-100 text-sm">
+                        <Link
+                            to="/profile/sessions"
+                            className="inline-flex items-center gap-1 text-blue-600 hover:underline select-none"
+                        >
+                            {t.profile.sessions}
+                            <ChevronRight className="w-4 h-4" />
+                        </Link>
+                    </div>
                 </section>
 
                 <section className="bg-white shadow-md rounded-lg p-6">

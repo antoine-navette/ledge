@@ -16,12 +16,6 @@ entrée terminée est retirée dans le commit qui la termine.
     d'appareil (`HttpOnly`, longue durée, gardé après la déconnexion) permettrait aussi de « faire confiance à cet
     appareil » quelques semaines, et d'envoyer un email « nouvelle connexion depuis Firefox sur Linux » depuis un
     appareil inconnu.
-  - **La liste des sessions actives** dans le profil, pour repérer et supprimer une session qu'on ne reconnaît pas :
-    l'appareil déduit du User-Agent à la création (« Firefox sur Linux »), la dernière utilisation (`updatedAt`, au
-    jour près), la session en cours marquée « cet appareil » et non supprimable. `GET /sessions`,
-    `GET /sessions/current` et `DELETE /sessions/:id`, sur le modèle des transactions, et un bouton « déconnecter mes
-    autres appareils ». Pas d'empreinte de navigateur : une session recréée sur le même appareil apparaît deux fois,
-    et l'ancienne expire ou se supprime à la main.
   - **Une limite par email sur la connexion**, en plus de celle par IP : contre une attaque distribuée, où mille IP
     tentent chacune quelques mots de passe sur le même compte. Souple et sur les échecs seulement (par exemple 10 en
     15 minutes), sinon n'importe qui pourrait empêcher la vraie personne de se connecter en tapant son email en boucle.

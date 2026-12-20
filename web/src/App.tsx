@@ -7,6 +7,7 @@ import LoginPage from './pages/LoginPage.tsx';
 import RegisterPage from './pages/RegisterPage.tsx';
 import CompleteRegistrationPage from './pages/CompleteRegistrationPage.tsx';
 import ProfilePage from './pages/ProfilePage.tsx';
+import SessionsPage from './pages/SessionsPage.tsx';
 import ErrorPage from './pages/ErrorPage.tsx';
 import { useEffect } from 'react';
 import AuthGuard from './guards/AuthGuard.tsx';
@@ -45,6 +46,7 @@ const App = () => {
                     <Route path="/" element={<MonthPage />} />
                     <Route path="/statistics" element={<StatisticsPage />} />
                     <Route path="/profile" element={<ProfilePage />} />
+                    <Route path="/profile/sessions" element={<SessionsPage />} />
                     {/* Under the guard: the app is private, so a visitor who isn't signed in is sent to the login
                         page, and a signed-in user sees the 404 within the app, with the navigation */}
                     <Route path="*" element={<ErrorPage code="ROUTE_NOT_FOUND" />} />
