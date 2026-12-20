@@ -91,10 +91,16 @@ entrée terminée est retirée dans le commit qui la termine.
   sur laquelle reposent les règles typées de `typescript-eslint`.
 - **Retirer `temporal-polyfill`** du web (son import dans `main.tsx`, environ 20 kB gzippés) quand tous les navigateurs
   visés auront Temporal nativement : Safari est le dernier.
-- **Sauvegardes de Mongo** :
-  - Les copier hors du serveur, chiffrées (par exemple une étape `rclone` à la fin de `backup/backup.sh`) : elles ne
-    protègent aujourd'hui que d'une erreur ou d'une migration ratée, pas d'une panne du serveur ni de son disque.
-  - Être prévenu si celle de la nuit échoue (par exemple un heartbeat Better Stack).
+- **Copier les sauvegardes de Mongo hors du serveur**, chiffrées (par exemple une étape `rclone` à la fin de
+  `backup/backup.sh`, vers Backblaze B2 avec le module `crypt`) : elles ne protègent aujourd'hui que d'une erreur ou
+  d'une migration ratée, pas d'une panne du serveur ni de son disque.
+- **Aller plus loin avec Better Stack**, qui ne reçoit aujourd'hui que les logs :
+  - Un heartbeat appelé à la fin de la sauvegarde de la nuit, pour être prévenu si elle échoue ou ne tourne pas.
+  - Le monitoring de disponibilité : une requête régulière sur l'app et sur l'API (`/api/health`, par exemple), avec
+    une alerte quand elles ne répondent plus. L'API n'a pas encore de route de santé : à créer (`GET /health`).
+  - Une page de statut publique, alimentée par ce monitoring.
+  - Les métriques du serveur et des conteneurs (CPU, mémoire, disque), pour voir venir un disque plein ou une fuite de
+    mémoire.
 - **CI/CD** :
   - **Politique de rétention sur GHCR** : chaque build y pousse trois images (API, web, backup), jamais supprimées.
     Chacune y apparaît en trois versions : l'index taggé `sha-…`, l'image `linux/arm64` et l'attestation de provenance
