@@ -78,6 +78,11 @@ entrée terminée est retirée dans le commit qui la termine.
   s'arrêtent à TypeScript 5, ce qui fait échouer `npm ci` avec TypeScript 6 : un `overrides` dans `web/package.json` lui
   donne notre TypeScript, avec lequel il génère les types sans problème. Vérifier aussi `openapi-fetch`, du même
   projet. Pistes : `@hey-api/openapi-ts`, Orval, Kubb, à comparer sur le poids côté client et la qualité des types.
+- **Réorganiser le profil par thème**, avant ou avec la 2FA : il réunit déjà le compte, les préférences, le mot de
+  passe et le lien vers les appareils connectés, et l'email, la 2FA et les passkeys vont s'y ajouter. Par exemple
+  « Compte » (email, inscription), « Préférences » (langue, devise) et « Sécurité » (mot de passe, appareils connectés,
+  2FA, passkeys), en onglets ou en sous-pages. Les appareils connectés, aujourd'hui sur leur propre page parce qu'ils
+  ont leur propre chargement, iraient dans « Sécurité ».
 - **Revenir à la page demandée après la connexion** : `AuthGuard` passerait la page d'où il renvoie à `/login` (dans
   l'état de navigation, comme le message de réinitialisation), qui y retournerait au lieu de l'accueil. Un lien vers
   `/?month=2026-12` ouvert déconnecté mènerait alors à ce mois une fois connecté.
