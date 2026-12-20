@@ -17,6 +17,23 @@ export const getCurrentSession = async () => {
     return [{ ...SessionMapper.toEntity(data), user: UserMapper.toEntity(data.user) }, null] as const;
 };
 
+export const getSessions = async () => {
+    const [data, code] = await request(http.GET('/sessions'));
+    if (code) return [null, code] as const;
+
+    return [data.map(SessionMapper.toEntity), null] as const;
+};
+
+export const deleteSession = async (id: string) => {
+    const [, code] = await request(http.DELETE('/sessions/{id}', { params: { path: { id } } }));
+    return code;
+};
+
+export const deleteOtherSessions = async () => {
+    const [, code] = await request(http.DELETE('/sessions/others'));
+    return code;
+};
+
 export const logout = async () => {
     const [, code] = await request(http.DELETE('/sessions/current'));
     return code;

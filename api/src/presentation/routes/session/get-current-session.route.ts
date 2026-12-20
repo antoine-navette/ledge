@@ -30,12 +30,10 @@ export const getCurrentSessionRoute: FastifyPluginAsync<Options> = async (app, {
         preHandler: isAuthenticated(authenticateCommand),
         // No use case: isAuthenticated already found the session and its user
         handler: async (request, reply) => {
-            return reply
-                .status(200)
-                .send({
-                    ...SessionPresenter.toSchema(request.session),
-                    user: UserPresenter.toSchema(request.session.user),
-                });
+            return reply.status(200).send({
+                ...SessionPresenter.toSchema(request.session),
+                user: UserPresenter.toSchema(request.session.user),
+            });
         },
     });
 };

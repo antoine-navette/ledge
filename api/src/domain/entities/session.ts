@@ -58,11 +58,13 @@ export class Session {
         );
     };
 
+    isExpired = (now: Date) => this.expiresAt < now;
+
     // Sliding expiration: a session in use never expires, but an expired one can't be brought back. At most once a
     // day, so that it is saved once a day rather than on every request: it then expires between 29 and 30 days after
     // the last one
     extend = (now: Date) => {
-        if (this.expiresAt < now) return [null, 'SESSION_EXPIRED'] as const;
+        if (this.isExpired(now)) return [null, 'SESSION_EXPIRED'] as const;
         // Extended less than a day ago: the same instance comes back, telling the caller there is nothing to save
         if (this.expiresAt.getTime() - now.getTime() > Session.DURATION - Session.EXTENSION_INTERVAL) {
             return [this, null] as const;

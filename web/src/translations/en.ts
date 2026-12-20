@@ -28,6 +28,8 @@ const errorMessages: Record<ErrorCode, string> = {
     PASSWORD_RESET_EXPIRED: 'This link has expired.',
     USER_NOT_FOUND: "This account doesn't exist anymore.",
 
+    SESSION_NOT_FOUND: 'This device is already signed out.',
+
     TRANSACTION_NOT_FOUND: "This transaction doesn't exist, or was deleted.",
 };
 

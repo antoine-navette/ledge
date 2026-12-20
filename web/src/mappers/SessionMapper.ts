@@ -1,11 +1,8 @@
-import type { paths } from '../../types.gen.ts';
+import type { components } from '../../types.gen.ts';
 import type { Session } from '../entities/Session.ts';
 
-// Session isn't a schema of its own yet: only found with its user, in the current session
-type SessionSchema = paths['/sessions/current']['get']['responses'][200]['content']['application/json'];
-
 export const SessionMapper = {
-    toEntity: (schema: SessionSchema): Session => ({
+    toEntity: (schema: components['schemas']['Session']): Session => ({
         id: schema.id,
         userId: schema.userId,
         userAgent: schema.userAgent,

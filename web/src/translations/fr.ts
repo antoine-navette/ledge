@@ -218,6 +218,8 @@ export const fr: Translations = {
             PASSWORD_RESET_EXPIRED: 'Ce lien a expiré.',
             USER_NOT_FOUND: "Ce compte n'existe plus.",
 
+            SESSION_NOT_FOUND: 'Cet appareil est déjà déconnecté.',
+
             TRANSACTION_NOT_FOUND: "Cette transaction n'existe pas, ou a été supprimée.",
         },
         titles: {
