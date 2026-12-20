@@ -11,6 +11,6 @@ export type Session = Readonly<{
     // Pushed back as the session is used
     expiresAt: Date;
     createdAt: Date;
-    // When it was last pushed back, at most once an hour: the last activity, to the hour
+    // When it was last pushed back, at most every 5 minutes: the last activity, to 5 minutes
     updatedAt: Date;
 }>;

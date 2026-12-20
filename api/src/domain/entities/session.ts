@@ -8,7 +8,7 @@ export class Session {
 
     static readonly TOKEN_LENGTH = 64;
     private static readonly DURATION = 30 * 24 * 60 * 60 * 1000;
-    private static readonly EXTENSION_INTERVAL = 60 * 60 * 1000;
+    private static readonly EXTENSION_INTERVAL = 5 * 60 * 1000;
     // Real browsers stay well under it (about 100 to 300 characters): only a forged header reaches it
     private static readonly USER_AGENT_MAX_LENGTH = 512;
 
@@ -60,12 +60,13 @@ export class Session {
 
     isExpired = (now: Date) => this.expiresAt < now;
 
-    // Sliding expiration: a session in use never expires, but an expired one can't be brought back. At most once an
-    // hour, so that it is saved once an hour rather than on every request: it then expires 30 days after the last one,
-    // an hour early at most. Its updatedAt tells the last activity to the hour, which the devices list shows
+    // Sliding expiration: a session in use never expires, but an expired one can't be brought back. At most every 5
+    // minutes, so that it is saved that often rather than on every request (parallel ones included): it then expires 30
+    // days after the last one, 5 minutes early at most. Its updatedAt tells the last activity to 5 minutes, which the
+    // devices list shows
     extend = (now: Date) => {
         if (this.isExpired(now)) return [null, 'SESSION_EXPIRED'] as const;
-        // Extended less than an hour ago: the same instance comes back, telling the caller there is nothing to save
+        // Extended less than 5 minutes ago: the same instance comes back, telling the caller there is nothing to save
         if (this.expiresAt.getTime() - now.getTime() > Session.DURATION - Session.EXTENSION_INTERVAL) {
             return [this, null] as const;
         }
