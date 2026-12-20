@@ -510,7 +510,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["PasswordResetNotFound"];
+                        "application/json": components["schemas"]["PasswordResetNotFound"] | components["schemas"]["UserNotFound"];
                     };
                 };
                 /** @description Default Response */
@@ -1584,6 +1584,10 @@ export interface components {
         PasswordResetExpired: {
             /** @constant */
             code: "PASSWORD_RESET_EXPIRED";
+        };
+        UserNotFound: {
+            /** @constant */
+            code: "USER_NOT_FOUND";
         };
         CredentialsInvalid: {
             /** @constant */

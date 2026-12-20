@@ -352,6 +352,19 @@
                 ],
                 "additionalProperties": false
             },
+            "UserNotFound": {
+                "type": "object",
+                "properties": {
+                    "code": {
+                        "type": "string",
+                        "const": "USER_NOT_FOUND"
+                    }
+                },
+                "required": [
+                    "code"
+                ],
+                "additionalProperties": false
+            },
             "CredentialsInvalid": {
                 "type": "object",
                 "properties": {
@@ -1046,7 +1059,14 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/PasswordResetNotFound"
+                                    "anyOf": [
+                                        {
+                                            "$ref": "#/components/schemas/PasswordResetNotFound"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/UserNotFound"
+                                        }
+                                    ]
                                 }
                             }
                         }

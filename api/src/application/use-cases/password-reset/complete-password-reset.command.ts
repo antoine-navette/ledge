@@ -24,9 +24,9 @@ export class CompletePasswordResetCommand {
         const passwordReset = await this.passwordResetRepository.findByTokenHash(this.tokenHasher.hash(token));
         if (!passwordReset) return [null, 'PASSWORD_RESET_NOT_FOUND'] as const;
 
-        // The account holding the email now: none if it changed its email since, as if the link didn't exist
+        // The account holding the email now: none if it changed its email since
         const previous = await this.userRepository.findByEmail(passwordReset.email);
-        if (!previous) return [null, 'PASSWORD_RESET_NOT_FOUND'] as const;
+        if (!previous) return [null, 'USER_NOT_FOUND'] as const;
 
         // Kept when the password is refused, so that another one can be tried with the same link
         const [user, userCode] = await passwordReset.complete(previous, password, this.passwordHasher, now);

@@ -26,6 +26,7 @@ const errorMessages: Record<ErrorCode, string> = {
     PASSWORD_RESET_COOLDOWN_ACTIVE: 'An email was sent to this address recently. Please wait a few minutes.',
     PASSWORD_RESET_NOT_FOUND: "This link isn't valid, or was already used.",
     PASSWORD_RESET_EXPIRED: 'This link has expired.',
+    USER_NOT_FOUND: "This account doesn't exist anymore.",
 
     TRANSACTION_NOT_FOUND: "This transaction doesn't exist, or was deleted.",
 };

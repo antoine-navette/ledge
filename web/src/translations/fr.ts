@@ -216,6 +216,7 @@ export const fr: Translations = {
                 'Un email a été envoyé à cette adresse récemment. Veuillez patienter quelques minutes.',
             PASSWORD_RESET_NOT_FOUND: "Ce lien n'est pas valide, ou a déjà été utilisé.",
             PASSWORD_RESET_EXPIRED: 'Ce lien a expiré.',
+            USER_NOT_FOUND: "Ce compte n'existe plus.",
 
             TRANSACTION_NOT_FOUND: "Cette transaction n'existe pas, ou a été supprimée.",
         },
