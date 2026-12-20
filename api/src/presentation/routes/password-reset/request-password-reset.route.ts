@@ -4,6 +4,7 @@ import z from 'zod';
 import { emailSchema } from '../../schemas/values/email.schema.js';
 import type { RequestPasswordResetCommand } from '../../../application/use-cases/password-reset/request-password-reset.command.js';
 import { localeSchema } from '../../schemas/values/locale.schema.js';
+import { EMAIL_SENDING_RATE_LIMIT } from '../../constants/rate-limits.js';
 import { badRequestSchema } from '../../schemas/errors/bad-request.schema.js';
 import { payloadTooLargeSchema } from '../../schemas/errors/payload-too-large.schema.js';
 import { unsupportedMediaTypeSchema } from '../../schemas/errors/unsupported-media-type.schema.js';
@@ -19,6 +20,7 @@ export const requestPasswordResetRoute: FastifyPluginAsync<Options> = async (app
     app.withTypeProvider<FastifyZodOpenApiTypeProvider>().route({
         method: 'POST',
         url: '/password-resets',
+        config: { rateLimit: EMAIL_SENDING_RATE_LIMIT },
         schema: {
             tags: ['PasswordReset'],
             body: z.strictObject({

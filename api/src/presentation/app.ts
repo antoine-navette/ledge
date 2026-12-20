@@ -29,6 +29,7 @@ import type { DeleteTransactionCommand } from '../application/use-cases/transact
 import type { UpdatePreferencesCommand } from '../application/use-cases/user/update-preferences.command.js';
 import type { Session } from '../domain/entities/session.js';
 import type { User } from '../domain/entities/user.js';
+import { GLOBAL_RATE_LIMIT } from './constants/rate-limits.js';
 import { SESSION_COOKIE_NAME } from './constants/session-cookie.js';
 import { loginRoute } from './routes/auth/login.route.js';
 import { logoutRoute } from './routes/auth/logout.route.js';
@@ -123,10 +124,7 @@ export const createApp = (
     });
 
     // Security
-    app.register(fastifyRateLimit, {
-        max: 60,
-        timeWindow: '1 minute',
-    });
+    app.register(fastifyRateLimit, GLOBAL_RATE_LIMIT);
 
     // Parsing
     app.register(fastifyCookie);

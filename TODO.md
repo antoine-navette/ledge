@@ -22,9 +22,10 @@ entrée terminée est retirée dans le commit qui la termine.
     `GET /sessions/current` et `DELETE /sessions/:id`, sur le modèle des transactions, et un bouton « déconnecter mes
     autres appareils ». Pas d'empreinte de navigateur : une session recréée sur le même appareil apparaît deux fois,
     et l'ancienne expire ou se supprime à la main.
-  - **Une politique de rate limiting par route** : seule une limite globale existe aujourd'hui (60 requêtes par minute
-    et par IP, dans `app.ts`). Brider fortement les routes sensibles (connexion, inscription, mot de passe oublié),
-    qui envoient des emails ou vérifient un mot de passe, et laisser les autres à la limite globale.
+  - **Une limite par email sur la connexion**, en plus de celle par IP : contre une attaque distribuée, où mille IP
+    tentent chacune quelques mots de passe sur le même compte. Souple et sur les échecs seulement (par exemple 10 en
+    15 minutes), sinon n'importe qui pourrait empêcher la vraie personne de se connecter en tapant son email en boucle.
+    À revoir avec la 2FA, qui rend le mot de passe seul insuffisant.
   - **Les passkeys** (WebAuthn), à découvrir : une connexion sans mot de passe, par une clé liée à l'appareil, en plus
     du mot de passe plutôt qu'à sa place.
   - **Se connecter avec Google** (OpenID Connect, au-dessus d'OAuth : Ledge y est le client), après le reste de cette
