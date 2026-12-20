@@ -2,7 +2,7 @@ import type { FastifyPluginAsync } from 'fastify';
 import type { FastifyZodOpenApiSchema, FastifyZodOpenApiTypeProvider } from 'fastify-zod-openapi';
 import z from 'zod';
 import type { GetMonthlySummariesQuery } from '../../../application/use-cases/transaction/get-monthly-summaries.query.js';
-import type { AuthenticateCommand } from '../../../application/use-cases/auth/authenticate.command.js';
+import type { AuthenticateCommand } from '../../../application/use-cases/session/authenticate.command.js';
 import { isAuthenticated } from '../../middlewares/is-authenticated.middleware.js';
 import { monthlySummarySchema } from '../../schemas/resources/monthly-summary.schema.js';
 import { plainYearMonthSchema } from '../../schemas/values/plain-year-month.schema.js';

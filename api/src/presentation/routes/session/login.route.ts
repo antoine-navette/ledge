@@ -2,7 +2,8 @@ import type { FastifyPluginAsync } from 'fastify';
 import type { FastifyZodOpenApiSchema, FastifyZodOpenApiTypeProvider } from 'fastify-zod-openapi';
 import z from 'zod';
 import { emailSchema } from '../../schemas/values/email.schema.js';
-import type { LoginCommand } from '../../../application/use-cases/auth/login.command.js';
+import type { LoginCommand } from '../../../application/use-cases/session/login.command.js';
+import { sessionSchema } from '../../schemas/resources/session.schema.js';
 import { userSchema } from '../../schemas/resources/user.schema.js';
 import { credentialsInvalidSchema } from '../../schemas/errors/credentials-invalid.schema.js';
 import { PASSWORD_CHECK_RATE_LIMIT } from '../../constants/rate-limits.js';
@@ -11,6 +12,7 @@ import { payloadTooLargeSchema } from '../../schemas/errors/payload-too-large.sc
 import { unsupportedMediaTypeSchema } from '../../schemas/errors/unsupported-media-type.schema.js';
 import { tooManyRequestsSchema } from '../../schemas/errors/too-many-requests.schema.js';
 import { internalServerErrorSchema } from '../../schemas/errors/internal-server-error.schema.js';
+import { SessionPresenter } from '../../presenters/session.presenter.js';
 import { UserPresenter } from '../../presenters/user.presenter.js';
 
 type Options = {
@@ -20,16 +22,17 @@ type Options = {
 export const loginRoute: FastifyPluginAsync<Options> = async (app, { loginCommand }) => {
     app.withTypeProvider<FastifyZodOpenApiTypeProvider>().route({
         method: 'POST',
-        url: '/auth/login',
+        url: '/sessions',
         config: { rateLimit: PASSWORD_CHECK_RATE_LIMIT },
         schema: {
-            tags: ['Auth'],
+            tags: ['Session'],
             body: z.strictObject({
                 email: emailSchema,
                 password: z.string(),
             }),
             response: {
-                200: userSchema,
+                // With its user: the client then knows who is signed in without asking
+                201: sessionSchema.extend({ user: userSchema }),
                 400: badRequestSchema,
                 401: credentialsInvalidSchema,
                 413: payloadTooLargeSchema,
@@ -56,7 +59,9 @@ export const loginRoute: FastifyPluginAsync<Options> = async (app, { loginComman
             request.log = request.log.child({ sessionId: session.id, userId: session.user.id });
             request.log.info('User logged in');
             reply.setSessionCookie(session);
-            return reply.status(200).send(UserPresenter.toSchema(session.user));
+            return reply
+                .status(201)
+                .send({ ...SessionPresenter.toSchema(session), user: UserPresenter.toSchema(session.user) });
         },
     });
 };

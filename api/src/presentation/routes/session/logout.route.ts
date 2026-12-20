@@ -1,7 +1,7 @@
 import type { FastifyPluginAsync } from 'fastify';
 import type { FastifyZodOpenApiSchema, FastifyZodOpenApiTypeProvider } from 'fastify-zod-openapi';
-import type { AuthenticateCommand } from '../../../application/use-cases/auth/authenticate.command.js';
-import type { LogoutCommand } from '../../../application/use-cases/auth/logout.command.js';
+import type { AuthenticateCommand } from '../../../application/use-cases/session/authenticate.command.js';
+import type { LogoutCommand } from '../../../application/use-cases/session/logout.command.js';
 import { isAuthenticated } from '../../middlewares/is-authenticated.middleware.js';
 import { unauthorizedSchema } from '../../schemas/errors/unauthorized.schema.js';
 import { badRequestSchema } from '../../schemas/errors/bad-request.schema.js';
@@ -17,10 +17,10 @@ type Options = {
 
 export const logoutRoute: FastifyPluginAsync<Options> = async (app, { authenticateCommand, logoutCommand }) => {
     app.withTypeProvider<FastifyZodOpenApiTypeProvider>().route({
-        method: 'POST',
-        url: '/auth/logout',
+        method: 'DELETE',
+        url: '/sessions/current',
         schema: {
-            tags: ['Auth'],
+            tags: ['Session'],
             response: {
                 204: {},
                 400: badRequestSchema,

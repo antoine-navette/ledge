@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { logout } from '../services/auth.ts';
+import { logout } from '../services/session.ts';
 import { useAuth } from '../contexts/AuthContext.ts';
 import type { ErrorCode } from '../services/types/ErrorCode.ts';
 import { useLocale } from '../hooks/useLocale.ts';
@@ -17,7 +17,7 @@ const AlreadySignedIn = () => {
     >({ status: 'idle' });
 
     // Only rendered signed in
-    if (!auth.user) return;
+    if (!auth.session) return;
 
     const handleLogout = async () => {
         setState({ status: 'loading' });
@@ -29,7 +29,7 @@ const AlreadySignedIn = () => {
             return;
         }
 
-        auth.setUser(null);
+        auth.setSession(null);
     };
 
     return (
@@ -37,7 +37,7 @@ const AlreadySignedIn = () => {
             <p>
                 {t.alreadySignedIn.signedInAs}
                 <br />
-                <span className="font-medium text-gray-800 break-all">{auth.user.email}</span>
+                <span className="font-medium text-gray-800 break-all">{auth.session.user.email}</span>
             </p>
 
             {state.status === 'error' && (

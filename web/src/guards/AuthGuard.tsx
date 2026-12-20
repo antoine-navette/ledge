@@ -3,7 +3,7 @@ import { Navigate, Outlet } from 'react-router-dom';
 
 const AuthGuard = () => {
     const auth = useAuth();
-    if (!auth.user) return <Navigate to="/login" replace />;
+    if (!auth.session) return <Navigate to="/login" replace />;
 
     return <Outlet />;
 };

@@ -11,9 +11,9 @@ import { MongoIdGenerator } from './infrastructure/adapters/mongo.id-generator.j
 import { CryptoTokenGenerator } from './infrastructure/adapters/crypto.token-generator.js';
 import { CryptoTokenHasher } from './infrastructure/adapters/crypto.token-hasher.js';
 import { BcryptPasswordHasher } from './infrastructure/adapters/bcrypt.password-hasher.js';
-import { AuthenticateCommand } from './application/use-cases/auth/authenticate.command.js';
-import { LogoutCommand } from './application/use-cases/auth/logout.command.js';
-import { LoginCommand } from './application/use-cases/auth/login.command.js';
+import { AuthenticateCommand } from './application/use-cases/session/authenticate.command.js';
+import { LogoutCommand } from './application/use-cases/session/logout.command.js';
+import { LoginCommand } from './application/use-cases/session/login.command.js';
 import { GetCurrentRegistrationQuery } from './application/use-cases/registration/get-current-registration.query.js';
 import { CompleteRegistrationCommand } from './application/use-cases/registration/complete-registration.command.js';
 import { RequestRegistrationCommand } from './application/use-cases/registration/request-registration.command.js';

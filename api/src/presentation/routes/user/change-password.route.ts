@@ -1,7 +1,7 @@
 import type { FastifyPluginAsync } from 'fastify';
 import type { FastifyZodOpenApiSchema, FastifyZodOpenApiTypeProvider } from 'fastify-zod-openapi';
 import z from 'zod';
-import type { AuthenticateCommand } from '../../../application/use-cases/auth/authenticate.command.js';
+import type { AuthenticateCommand } from '../../../application/use-cases/session/authenticate.command.js';
 import type { ChangePasswordCommand } from '../../../application/use-cases/user/change-password.command.js';
 import { isAuthenticated } from '../../middlewares/is-authenticated.middleware.js';
 import { PASSWORD_CHECK_RATE_LIMIT } from '../../constants/rate-limits.js';

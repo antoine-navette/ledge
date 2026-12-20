@@ -2,7 +2,7 @@ import type { FastifyPluginAsync } from 'fastify';
 import type { FastifyZodOpenApiSchema, FastifyZodOpenApiTypeProvider } from 'fastify-zod-openapi';
 import z from 'zod';
 import type { UpdateTransactionCommand } from '../../../application/use-cases/transaction/update-transaction.command.js';
-import type { AuthenticateCommand } from '../../../application/use-cases/auth/authenticate.command.js';
+import type { AuthenticateCommand } from '../../../application/use-cases/session/authenticate.command.js';
 import type { Transaction } from '../../../domain/entities/transaction.js';
 import { isAuthenticated } from '../../middlewares/is-authenticated.middleware.js';
 import { transactionSchema } from '../../schemas/resources/transaction.schema.js';

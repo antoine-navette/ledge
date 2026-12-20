@@ -11,9 +11,9 @@ import {
     validatorCompiler,
 } from 'fastify-zod-openapi';
 import type { Logger } from 'pino';
-import type { AuthenticateCommand } from '../application/use-cases/auth/authenticate.command.js';
-import type { LogoutCommand } from '../application/use-cases/auth/logout.command.js';
-import type { LoginCommand } from '../application/use-cases/auth/login.command.js';
+import type { AuthenticateCommand } from '../application/use-cases/session/authenticate.command.js';
+import type { LogoutCommand } from '../application/use-cases/session/logout.command.js';
+import type { LoginCommand } from '../application/use-cases/session/login.command.js';
 import type { GetCurrentRegistrationQuery } from '../application/use-cases/registration/get-current-registration.query.js';
 import type { CompleteRegistrationCommand } from '../application/use-cases/registration/complete-registration.command.js';
 import type { RequestRegistrationCommand } from '../application/use-cases/registration/request-registration.command.js';
@@ -31,9 +31,9 @@ import type { Session } from '../domain/entities/session.js';
 import type { User } from '../domain/entities/user.js';
 import { GLOBAL_RATE_LIMIT } from './constants/rate-limits.js';
 import { SESSION_COOKIE_NAME } from './constants/session-cookie.js';
-import { loginRoute } from './routes/auth/login.route.js';
-import { logoutRoute } from './routes/auth/logout.route.js';
-import { meRoute } from './routes/user/me.route.js';
+import { loginRoute } from './routes/session/login.route.js';
+import { logoutRoute } from './routes/session/logout.route.js';
+import { getCurrentSessionRoute } from './routes/session/get-current-session.route.js';
 import { updatePreferencesRoute } from './routes/user/update-preferences.route.js';
 import { changePasswordRoute } from './routes/user/change-password.route.js';
 import { requestPasswordResetRoute } from './routes/password-reset/request-password-reset.route.js';
@@ -171,7 +171,7 @@ export const createApp = (
     app.register(completePasswordResetRoute, { completePasswordResetCommand });
     app.register(loginRoute, { loginCommand });
     app.register(logoutRoute, { authenticateCommand, logoutCommand });
-    app.register(meRoute, { authenticateCommand });
+    app.register(getCurrentSessionRoute, { authenticateCommand });
     app.register(updatePreferencesRoute, { updatePreferencesCommand, authenticateCommand });
     app.register(changePasswordRoute, { changePasswordCommand, authenticateCommand });
     app.register(createTransactionRoute, { createTransactionCommand, authenticateCommand });

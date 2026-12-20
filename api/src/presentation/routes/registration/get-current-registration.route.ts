@@ -21,7 +21,7 @@ export const getCurrentRegistrationRoute: FastifyPluginAsync<Options> = async (
 ) => {
     app.withTypeProvider<FastifyZodOpenApiTypeProvider>().route({
         method: 'GET',
-        // current: the one the token designates, as /users/me is the one the session cookie designates
+        // current: the one the token designates, as /sessions/current is the one the session cookie designates
         url: '/registrations/current',
         schema: {
             tags: ['Registration'],
