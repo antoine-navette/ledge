@@ -86,7 +86,11 @@ export const createApp = (
     const app = Fastify({
         loggerInstance: logger,
         logController: new LogController({ disableRequestLogging: true }),
-        trustProxy: true,
+        // request.ip is read from X-Forwarded-For, right to left: every proxy appends the address that connected to
+        // it, and anything further left was written by the client, who can put any IP there. The private addresses are
+        // our own proxies (nginx, the tunnel), so the first public one is the client's, as the outermost proxy saw it.
+        // A public proxy in front without a tunnel (a CDN reaching nginx directly) would need its ranges added here
+        trustProxy: 'loopback, linklocal, uniquelocal',
         bodyLimit: 100 * 1024,
         genReqId: () => randomUUID(),
     });
