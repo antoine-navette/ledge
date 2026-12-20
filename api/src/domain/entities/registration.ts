@@ -64,10 +64,12 @@ export class Registration {
         ] as const;
     };
 
+    isExpired = (now: Date) => this.expiresAt < now;
+
     // The account, with the password chosen once the link is followed. Whether the caller had the right token is decided
     // by the repository lookup that found this request, by the token's hash: it isn't checked here
     complete = async (userId: User['id'], password: string, passwordHasher: PasswordHasher, now: Date) => {
-        if (this.expiresAt < now) return [null, 'REGISTRATION_EXPIRED'] as const;
+        if (this.isExpired(now)) return [null, 'REGISTRATION_EXPIRED'] as const;
 
         return User.register(userId, this.email, password, this.locale, passwordHasher, now);
     };

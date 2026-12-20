@@ -15,7 +15,7 @@ export class GetCurrentRegistrationQuery {
         const registration = await this.registrationRepository.findByTokenHash(this.tokenHasher.hash(token));
         if (!registration) return [null, 'REGISTRATION_NOT_FOUND'] as const;
         // Tested here rather than through complete(), which also creates the user: the two checks may diverge
-        if (registration.expiresAt < now) return [null, 'REGISTRATION_EXPIRED'] as const;
+        if (registration.isExpired(now)) return [null, 'REGISTRATION_EXPIRED'] as const;
 
         return [registration, null] as const;
     };
