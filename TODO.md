@@ -62,11 +62,6 @@ entrée terminée est retirée dans le commit qui la termine.
   les `headers` d'une route, qui gardent une désactivation commentée. Reste à décider pour
   `infrastructure/config/env.ts`, qui construit lui-même l'objet qu'il valide : le passer en strict aussi, ou
   l'exclure de la règle.
-- **Passer les migrations à la nouvelle forme de `createIndex`** : depuis `mongodb` v7, `createIndex(keys, options)` est
-  dépréciée au profit de `createIndex(keys, indexOptions, commandOptions)`, qui sépare les options de l'index
-  (`unique`, `expireAfterSeconds`) de celles de la commande. L'ancienne forme disparaîtra dans une future version
-  majeure, et les migrations ne compileraient plus. Un changement de syntaxe sans effet sur ce qui s'exécute : on peut
-  donc toucher aux migrations déjà jouées. Avant ou avec `no-deprecated`.
 - **Passer les instants en `Temporal.Instant`** (`now`, `createdAt`, `updatedAt`, les expirations de session…), à la
   place de `Date` : immuable, sans heure locale implicite, et jamais invalide. Aucun changement de comportement
   aujourd'hui, puisque nos `Date` viennent toujours de `new Date()`. Les mappers Mongo convertiront, puisque Mongo stocke
