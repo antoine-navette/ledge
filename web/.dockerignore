@@ -1,3 +1,6 @@
+coverage/
 dist/
 node_modules/
-.env
+# Vite reads .env, .env.local, .env.production... on its own at build, and writes their VITE_ variables into the bundle
+# every browser downloads: none may reach the image, whatever machine builds it
+.env*

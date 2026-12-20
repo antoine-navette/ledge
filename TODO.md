@@ -90,11 +90,6 @@ entrée terminée est retirée dans le commit qui la termine.
   sur laquelle reposent les règles typées de `typescript-eslint`.
 - **Retirer `temporal-polyfill`** du web (son import dans `main.tsx`, environ 20 kB gzippés) quand tous les navigateurs
   visés auront Temporal nativement : Safari est le dernier.
-- **Renforcer `web/.dockerignore`** : `.env*` plutôt que `.env`, puisque Vite lit aussi tout seul `.env.local` et
-  `.env.production` au build, et grave leurs variables `VITE_*` en clair dans le bundle. Avec un commentaire qui le dit,
-  comme dans `api/.dockerignore`, `coverage/` que les conventions listent, et la ligne vide finale qui manque. Rien ne
-  fuit aujourd'hui (le web n'a aucun fichier d'environnement, et la CI build dans un environnement vierge) : c'est un
-  garde-fou pour un build lancé depuis une machine de développement.
 - **Sauvegardes de Mongo** :
   - Les copier hors du serveur, chiffrées (par exemple une étape `rclone` à la fin de `backup/backup.sh`) : elles ne
     protègent aujourd'hui que d'une erreur ou d'une migration ratée, pas d'une panne du serveur ni de son disque.
