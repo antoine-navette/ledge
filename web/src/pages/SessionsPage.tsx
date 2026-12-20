@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronLeft, Monitor, Smartphone, Tablet } from 'lucide-react';
+import { ChevronLeft, CircleHelp, Monitor, Smartphone, Tablet } from 'lucide-react';
 import { deleteOtherSessions, deleteSession, getUserSessions } from '../services/session.ts';
 import { useAuth } from '../contexts/AuthContext.ts';
 import type { Session } from '../entities/Session.ts';
@@ -104,17 +104,23 @@ const SessionsPage = () => {
             <div className="w-full max-w-xl space-y-6">
                 <section className="bg-white shadow-md rounded-lg divide-y divide-gray-100">
                     {sessions.map((session) => {
+                        // A question mark rather than a computer when the type isn't known, like the name
                         const DeviceIcon =
-                            session.deviceType === 'mobile'
-                                ? Smartphone
-                                : session.deviceType === 'tablet'
-                                  ? Tablet
-                                  : Monitor;
+                            session.deviceType === 'desktop'
+                                ? Monitor
+                                : session.deviceType === 'mobile'
+                                  ? Smartphone
+                                  : session.deviceType === 'tablet'
+                                    ? Tablet
+                                    : CircleHelp;
 
                         return (
                             <div key={session.id} className="p-4 space-y-3">
                                 <div className="flex items-center gap-4">
-                                    <DeviceIcon className="w-6 h-6 shrink-0 text-gray-500" />
+                                    {/* A tablet lies in landscape, so that it isn't mistaken for a phone at this size */}
+                                    <DeviceIcon
+                                        className={`w-6 h-6 shrink-0 text-gray-500 ${session.deviceType === 'tablet' ? '-rotate-90' : ''}`}
+                                    />
 
                                     <div className="flex-1 min-w-0">
                                         <p className="font-medium text-gray-800">
