@@ -75,8 +75,8 @@ export const completeRegistrationRoute: FastifyPluginAsync<Options> = async (app
                 return code satisfies never;
             }
 
-            // Like isAuthenticated: the access log also gets them
-            request.log = request.log.child({ sessionId: session.id, userId: session.user.id });
+            // Like isAuthenticated: the access log also gets it
+            request.log = request.log.child({ session: { id: session.id, userId: session.user.id } });
             request.log.info('Registration completed');
             reply.setSessionCookie(session);
             return reply

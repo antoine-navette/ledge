@@ -61,8 +61,7 @@ export const deleteSessionRoute: FastifyPluginAsync<Options> = async (
                 return code satisfies never;
             }
 
-            // Not sessionId: the access log already has it, for the session that asked
-            request.log.info({ deletedSessionId: session.id }, 'Session deleted');
+            request.log.info({ sessionId: session.id }, 'Session deleted');
             return reply.status(204).send();
         },
     });

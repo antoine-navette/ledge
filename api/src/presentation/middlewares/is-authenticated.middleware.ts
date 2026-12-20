@@ -18,7 +18,7 @@ export const isAuthenticated = (authenticateCommand: AuthenticateCommand) => {
         }
 
         request.session = session;
-        request.log = request.log.child({ sessionId: session.id, userId: session.userId });
+        request.log = request.log.child({ session: { id: session.id, userId: session.userId } });
         reply.setSessionCookie(session);
     };
 };
