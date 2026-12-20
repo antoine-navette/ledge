@@ -7,6 +7,7 @@ export const SessionPresenter = {
         id: session.id,
         userId: session.userId,
         userAgent: session.userAgent,
+        persistent: session.persistent,
         expiresAt: session.expiresAt.toISOString(),
         createdAt: session.createdAt.toISOString(),
         updatedAt: session.updatedAt.toISOString(),

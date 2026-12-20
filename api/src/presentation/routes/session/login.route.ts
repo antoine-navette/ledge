@@ -29,6 +29,8 @@ export const loginRoute: FastifyPluginAsync<Options> = async (app, { loginComman
             body: z.strictObject({
                 email: emailSchema,
                 password: z.string(),
+                // Required: the client always says, the server doesn't guess
+                remember: z.boolean(),
             }),
             response: {
                 // With its user: the client then knows who is signed in without asking
@@ -45,6 +47,7 @@ export const loginRoute: FastifyPluginAsync<Options> = async (app, { loginComman
             const [session, code] = await loginCommand.execute(
                 request.body.email,
                 request.body.password,
+                request.body.remember,
                 request.headers['user-agent'] ?? null,
             );
             if (code) {

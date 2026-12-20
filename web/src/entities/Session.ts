@@ -8,9 +8,11 @@ export type Session = Readonly<{
     browser: string | null;
     os: string | null;
     deviceType: 'desktop' | 'mobile' | 'tablet' | null;
+    // Remembered ("Remember me"): a month rather than an hour without activity
+    persistent: boolean;
     // Pushed back as the session is used
     expiresAt: Date;
     createdAt: Date;
-    // When it was last pushed back, at most once an hour: the last activity, to the hour
+    // When it was last pushed back, at most every 5 minutes: the last activity, to 5 minutes
     updatedAt: Date;
 }>;

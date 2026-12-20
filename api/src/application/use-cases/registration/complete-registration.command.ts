@@ -50,6 +50,9 @@ export class CompleteRegistrationCommand {
             sessionToken,
             this.tokenHasher,
             userAgent,
+            // Remembered without asking: an account is almost always created from one's own device, which can still log
+            // out, or be logged out from the devices list
+            true,
             now,
         );
         await this.sessionRepository.create(session);

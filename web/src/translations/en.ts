@@ -110,6 +110,7 @@ export const en = {
         noAccount: "Don't have an account?",
         register: 'Register',
         forgotPassword: 'Forgot your password?',
+        remember: 'Remember me',
         passwordReset: 'Password changed. You can now log in with your new password.',
     },
     register: {

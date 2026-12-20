@@ -17,7 +17,7 @@ export class LoginCommand {
         private tokenHasher: TokenHasher,
     ) {}
 
-    execute = async (email: Email, password: string, userAgent: string | null) => {
+    execute = async (email: Email, password: string, remember: boolean, userAgent: string | null) => {
         const now = new Date();
 
         const user = await this.userRepository.findByEmail(email);
@@ -33,6 +33,7 @@ export class LoginCommand {
             token,
             this.tokenHasher,
             userAgent,
+            remember,
             now,
         );
         await this.sessionRepository.create(session);

@@ -146,7 +146,10 @@ export const createApp = (
             // Also works in development: browsers treat http://localhost as a secure context
             secure: true,
             sameSite: 'strict',
-            expires: session.expiresAt,
+            // None for a session that isn't remembered: the browser drops the cookie when it closes, if it doesn't
+            // restore it, and the server's shorter expiration covers the rest. Left out on every renewal too, or the
+            // first request would make it persistent
+            ...(session.persistent && { expires: session.expiresAt }),
         });
     });
     app.decorateReply('clearSessionCookie', function () {

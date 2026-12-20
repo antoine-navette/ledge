@@ -406,6 +406,9 @@
                             "null"
                         ]
                     },
+                    "persistent": {
+                        "type": "boolean"
+                    },
                     "expiresAt": {
                         "type": "string",
                         "format": "date-time",
@@ -426,6 +429,7 @@
                     "id",
                     "userId",
                     "userAgent",
+                    "persistent",
                     "expiresAt",
                     "createdAt",
                     "updatedAt"
@@ -801,6 +805,9 @@
                                                 "null"
                                             ]
                                         },
+                                        "persistent": {
+                                            "type": "boolean"
+                                        },
                                         "expiresAt": {
                                             "type": "string",
                                             "format": "date-time",
@@ -824,6 +831,7 @@
                                         "id",
                                         "userId",
                                         "userAgent",
+                                        "persistent",
                                         "expiresAt",
                                         "createdAt",
                                         "updatedAt",
@@ -1247,11 +1255,15 @@
                                     },
                                     "password": {
                                         "type": "string"
+                                    },
+                                    "remember": {
+                                        "type": "boolean"
                                     }
                                 },
                                 "required": [
                                     "email",
-                                    "password"
+                                    "password",
+                                    "remember"
                                 ],
                                 "additionalProperties": false
                             }
@@ -1278,6 +1290,9 @@
                                                 "null"
                                             ]
                                         },
+                                        "persistent": {
+                                            "type": "boolean"
+                                        },
                                         "expiresAt": {
                                             "type": "string",
                                             "format": "date-time",
@@ -1301,6 +1316,7 @@
                                         "id",
                                         "userId",
                                         "userAgent",
+                                        "persistent",
                                         "expiresAt",
                                         "createdAt",
                                         "updatedAt",
@@ -1519,6 +1535,9 @@
                                                 "null"
                                             ]
                                         },
+                                        "persistent": {
+                                            "type": "boolean"
+                                        },
                                         "expiresAt": {
                                             "type": "string",
                                             "format": "date-time",
@@ -1542,6 +1561,7 @@
                                         "id",
                                         "userId",
                                         "userAgent",
+                                        "persistent",
                                         "expiresAt",
                                         "createdAt",
                                         "updatedAt",

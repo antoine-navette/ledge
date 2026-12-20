@@ -22,6 +22,7 @@ export const fr: Translations = {
         noAccount: 'Pas encore de compte\u00a0?',
         register: 'Créer un compte',
         forgotPassword: 'Mot de passe oublié\u00a0?',
+        remember: 'Se souvenir de moi',
         passwordReset: 'Mot de passe modifié. Vous pouvez maintenant vous connecter avec votre nouveau mot de passe.',
     },
     register: {
