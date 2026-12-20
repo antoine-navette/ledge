@@ -28,6 +28,8 @@ export class MongoSessionRepository implements SessionRepository {
     };
 
     findManyByUserId = async (userId: Session['userId']): Promise<Session[]> => {
+        if (!ObjectId.isValid(userId)) return [];
+
         const documents = await this.sessionCollection.find({ userId: new ObjectId(userId) }).toArray();
 
         return documents.map(MongoSessionMapper.toDomain);
