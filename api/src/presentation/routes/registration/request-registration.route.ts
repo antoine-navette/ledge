@@ -4,6 +4,7 @@ import z from 'zod';
 import { emailSchema } from '../../schemas/values/email.schema.js';
 import type { RequestRegistrationCommand } from '../../../application/use-cases/registration/request-registration.command.js';
 import { localeSchema } from '../../schemas/values/locale.schema.js';
+import { EMAIL_SENDING_RATE_LIMIT } from '../../constants/rate-limits.js';
 import { badRequestSchema } from '../../schemas/errors/bad-request.schema.js';
 import { payloadTooLargeSchema } from '../../schemas/errors/payload-too-large.schema.js';
 import { unsupportedMediaTypeSchema } from '../../schemas/errors/unsupported-media-type.schema.js';
@@ -19,6 +20,7 @@ export const requestRegistrationRoute: FastifyPluginAsync<Options> = async (app,
     app.withTypeProvider<FastifyZodOpenApiTypeProvider>().route({
         method: 'POST',
         url: '/registrations',
+        config: { rateLimit: EMAIL_SENDING_RATE_LIMIT },
         schema: {
             tags: ['Registration'],
             body: z.strictObject({

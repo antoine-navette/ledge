@@ -5,6 +5,7 @@ import { emailSchema } from '../../schemas/values/email.schema.js';
 import type { LoginCommand } from '../../../application/use-cases/auth/login.command.js';
 import { userSchema } from '../../schemas/resources/user.schema.js';
 import { credentialsInvalidSchema } from '../../schemas/errors/credentials-invalid.schema.js';
+import { PASSWORD_CHECK_RATE_LIMIT } from '../../constants/rate-limits.js';
 import { badRequestSchema } from '../../schemas/errors/bad-request.schema.js';
 import { payloadTooLargeSchema } from '../../schemas/errors/payload-too-large.schema.js';
 import { unsupportedMediaTypeSchema } from '../../schemas/errors/unsupported-media-type.schema.js';
@@ -20,6 +21,7 @@ export const loginRoute: FastifyPluginAsync<Options> = async (app, { loginComman
     app.withTypeProvider<FastifyZodOpenApiTypeProvider>().route({
         method: 'POST',
         url: '/auth/login',
+        config: { rateLimit: PASSWORD_CHECK_RATE_LIMIT },
         schema: {
             tags: ['Auth'],
             body: z.strictObject({

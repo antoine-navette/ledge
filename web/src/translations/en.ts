@@ -7,7 +7,7 @@ const errorMessages: Record<ErrorCode, string> = {
     NETWORK_ERROR: "Can't reach the server. Check your internet connection.",
     INTERNAL_SERVER_ERROR: 'Something went wrong on our side. Please try again later.',
     ROUTE_NOT_FOUND: "This page doesn't exist.",
-    TOO_MANY_REQUESTS: 'Too many attempts in a short time. Please wait a moment.',
+    TOO_MANY_REQUESTS: 'Too many attempts in a short time. Please try again later.',
     PAYLOAD_TOO_LARGE: 'The data sent is too large.',
     UNSUPPORTED_MEDIA_TYPE: "The format of the data sent isn't supported.",
     BAD_REQUEST: 'The data sent is invalid.',

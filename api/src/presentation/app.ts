@@ -29,6 +29,7 @@ import type { DeleteTransactionCommand } from '../application/use-cases/transact
 import type { UpdatePreferencesCommand } from '../application/use-cases/user/update-preferences.command.js';
 import type { Session } from '../domain/entities/session.js';
 import type { User } from '../domain/entities/user.js';
+import { GLOBAL_RATE_LIMIT } from './constants/rate-limits.js';
 import { SESSION_COOKIE_NAME } from './constants/session-cookie.js';
 import { loginRoute } from './routes/auth/login.route.js';
 import { logoutRoute } from './routes/auth/logout.route.js';
@@ -86,7 +87,11 @@ export const createApp = (
     const app = Fastify({
         loggerInstance: logger,
         logController: new LogController({ disableRequestLogging: true }),
-        trustProxy: true,
+        // request.ip is read from X-Forwarded-For, right to left: every proxy appends the address that connected to
+        // it, and anything further left was written by the client, who can put any IP there. The private addresses are
+        // our own proxies (nginx, the tunnel), so the first public one is the client's, as the outermost proxy saw it.
+        // A public proxy in front without a tunnel (a CDN reaching nginx directly) would need its ranges added here
+        trustProxy: 'loopback, linklocal, uniquelocal',
         bodyLimit: 100 * 1024,
         genReqId: () => randomUUID(),
     });
@@ -119,10 +124,7 @@ export const createApp = (
     });
 
     // Security
-    app.register(fastifyRateLimit, {
-        max: 60,
-        timeWindow: '1 minute',
-    });
+    app.register(fastifyRateLimit, GLOBAL_RATE_LIMIT);
 
     // Parsing
     app.register(fastifyCookie);

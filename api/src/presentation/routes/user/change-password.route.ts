@@ -4,6 +4,7 @@ import z from 'zod';
 import type { AuthenticateCommand } from '../../../application/use-cases/auth/authenticate.command.js';
 import type { ChangePasswordCommand } from '../../../application/use-cases/user/change-password.command.js';
 import { isAuthenticated } from '../../middlewares/is-authenticated.middleware.js';
+import { PASSWORD_CHECK_RATE_LIMIT } from '../../constants/rate-limits.js';
 import { badRequestSchema } from '../../schemas/errors/bad-request.schema.js';
 import { unauthorizedSchema } from '../../schemas/errors/unauthorized.schema.js';
 import { passwordIncorrectSchema } from '../../schemas/errors/password-incorrect.schema.js';
@@ -25,6 +26,7 @@ export const changePasswordRoute: FastifyPluginAsync<Options> = async (
     app.withTypeProvider<FastifyZodOpenApiTypeProvider>().route({
         method: 'PUT',
         url: '/users/me/password',
+        config: { rateLimit: PASSWORD_CHECK_RATE_LIMIT },
         schema: {
             tags: ['User'],
             body: z.strictObject({

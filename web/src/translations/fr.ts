@@ -195,7 +195,7 @@ export const fr: Translations = {
             NETWORK_ERROR: 'Impossible de joindre le serveur. Vérifiez votre connexion internet.',
             INTERNAL_SERVER_ERROR: 'Une erreur est survenue de notre côté. Veuillez réessayer plus tard.',
             ROUTE_NOT_FOUND: "Cette page n'existe pas.",
-            TOO_MANY_REQUESTS: 'Trop de tentatives en peu de temps. Veuillez patienter un instant.',
+            TOO_MANY_REQUESTS: 'Trop de tentatives en peu de temps. Veuillez réessayer plus tard.',
             PAYLOAD_TOO_LARGE: 'Les données envoyées sont trop volumineuses.',
             UNSUPPORTED_MEDIA_TYPE: "Le format des données envoyées n'est pas pris en charge.",
             BAD_REQUEST: 'Les données envoyées sont invalides.',
