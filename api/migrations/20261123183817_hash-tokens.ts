@@ -6,7 +6,7 @@ import type { Db } from 'mongodb';
 export const up = async (db: Db) => {
     await db.collection('sessions').deleteMany({});
     if (await db.collection('sessions').indexExists('token_1')) await db.collection('sessions').dropIndex('token_1');
-    await db.collection('sessions').createIndex({ tokenHash: 1 }, { unique: true });
+    await db.collection('sessions').createIndex({ tokenHash: 1 }, { unique: true }, undefined);
 
     await db
         .collection('users')
@@ -15,5 +15,7 @@ export const up = async (db: Db) => {
         await db.collection('users').dropIndex('emailVerification.token_1');
     }
     // sparse: users without a pending verification would otherwise all collide on a null hash
-    await db.collection('users').createIndex({ 'emailVerification.tokenHash': 1 }, { unique: true, sparse: true });
+    await db
+        .collection('users')
+        .createIndex({ 'emailVerification.tokenHash': 1 }, { unique: true, sparse: true }, undefined);
 };

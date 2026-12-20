@@ -62,11 +62,6 @@ entrée terminée est retirée dans le commit qui la termine.
   les `headers` d'une route, qui gardent une désactivation commentée. Reste à décider pour
   `infrastructure/config/env.ts`, qui construit lui-même l'objet qu'il valide : le passer en strict aussi, ou
   l'exclure de la règle.
-- **Passer les migrations à la nouvelle forme de `createIndex`** : depuis `mongodb` v7, `createIndex(keys, options)` est
-  dépréciée au profit de `createIndex(keys, indexOptions, commandOptions)`, qui sépare les options de l'index
-  (`unique`, `expireAfterSeconds`) de celles de la commande. L'ancienne forme disparaîtra dans une future version
-  majeure, et les migrations ne compileraient plus. Un changement de syntaxe sans effet sur ce qui s'exécute : on peut
-  donc toucher aux migrations déjà jouées. Avant ou avec `no-deprecated`.
 - **Passer les instants en `Temporal.Instant`** (`now`, `createdAt`, `updatedAt`, les expirations de session…), à la
   place de `Date` : immuable, sans heure locale implicite, et jamais invalide. Aucun changement de comportement
   aujourd'hui, puisque nos `Date` viennent toujours de `new Date()`. Les mappers Mongo convertiront, puisque Mongo stocke
@@ -95,11 +90,6 @@ entrée terminée est retirée dans le commit qui la termine.
   sur laquelle reposent les règles typées de `typescript-eslint`.
 - **Retirer `temporal-polyfill`** du web (son import dans `main.tsx`, environ 20 kB gzippés) quand tous les navigateurs
   visés auront Temporal nativement : Safari est le dernier.
-- **Renforcer `web/.dockerignore`** : `.env*` plutôt que `.env`, puisque Vite lit aussi tout seul `.env.local` et
-  `.env.production` au build, et grave leurs variables `VITE_*` en clair dans le bundle. Avec un commentaire qui le dit,
-  comme dans `api/.dockerignore`, `coverage/` que les conventions listent, et la ligne vide finale qui manque. Rien ne
-  fuit aujourd'hui (le web n'a aucun fichier d'environnement, et la CI build dans un environnement vierge) : c'est un
-  garde-fou pour un build lancé depuis une machine de développement.
 - **Sauvegardes de Mongo** :
   - Les copier hors du serveur, chiffrées (par exemple une étape `rclone` à la fin de `backup/backup.sh`) : elles ne
     protègent aujourd'hui que d'une erreur ou d'une migration ratée, pas d'une panne du serveur ni de son disque.

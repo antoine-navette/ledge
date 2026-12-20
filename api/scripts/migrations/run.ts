@@ -42,7 +42,7 @@ const run = async () => {
 
         const migrationCollection = mongo.db.collection<MigrationDocument>('migrations');
         // Guarantees a migration can't be recorded twice
-        await migrationCollection.createIndex({ name: 1 }, { unique: true });
+        await migrationCollection.createIndex({ name: 1 }, { unique: true }, undefined);
 
         const appliedNames = new Set((await migrationCollection.find().toArray()).map((document) => document.name));
 
