@@ -1,5 +1,5 @@
-import { FormEvent, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { FormEvent, startTransition, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import { changePassword, updatePreferences } from '../services/user.ts';
 import { logout } from '../services/session.ts';
@@ -22,6 +22,7 @@ const LOCALE_LABELS: Record<User['preferences']['locale'], string> = {
 
 const ProfilePage = () => {
     const auth = useAuth();
+    const navigate = useNavigate();
     const { t, formatDate } = useLocale();
 
     // Four independent actions, each with its own state
@@ -125,7 +126,13 @@ const ProfilePage = () => {
             return;
         }
 
-        auth.setSession(null); // AuthGuard will redirect us to login
+        // Sent to the login page here rather than by AuthGuard, which would pass this page on to come back to:
+        // logging out asks for nothing. In a transition, like the router's own change of location, so that both are
+        // rendered at once: alone, the session would be gone first, still on this page, and AuthGuard would redirect
+        startTransition(() => {
+            void navigate('/login');
+            auth.setSession(null);
+        });
     };
 
     const isPreferencesUnchanged =
