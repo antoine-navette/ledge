@@ -14,8 +14,9 @@ const LoginPage = () => {
     const navigate = useNavigate();
     const { t } = useLocale();
 
-    // Sent by the reset password page, which doesn't sign in
-    const isPasswordReset = (useLocation().state as { passwordReset?: boolean } | null)?.passwordReset === true;
+    // From the reset password page, which doesn't sign in, and from AuthGuard, with the page that was asked for
+    const locationState = useLocation().state as { passwordReset?: boolean; from?: string } | null;
+    const isPasswordReset = locationState?.passwordReset === true;
 
     const [state, setState] = useState<
         { status: 'idle' } | { status: 'loading' } | { status: 'error'; code: ErrorCode }
@@ -56,7 +57,8 @@ const LoginPage = () => {
         }
 
         auth.setSession(session);
-        void navigate('/');
+        // Replaced, so that going back doesn't return to the login page
+        void navigate(locationState?.from ?? '/', { replace: true });
     };
 
     return (
