@@ -4,8 +4,10 @@ import { ChevronRight } from 'lucide-react';
 import { changePassword, updatePreferences } from '../services/user.ts';
 import { logout } from '../services/session.ts';
 import { requestPasswordReset } from '../services/passwordReset.ts';
+import { requestEmailChange } from '../services/emailChange.ts';
 import { useAuth } from '../contexts/AuthContext.ts';
 import { User } from '../entities/User.ts';
+import { Email } from '../value-objects/Email.ts';
 import type { ErrorCode } from '../services/types/ErrorCode.ts';
 import { useLocale } from '../hooks/useLocale.ts';
 import PasswordInput from '../components/PasswordInput.tsx';
@@ -25,9 +27,16 @@ const ProfilePage = () => {
     const navigate = useNavigate();
     const { t, formatDate } = useLocale();
 
-    // Four independent actions, each with its own state
+    // Five independent actions, each with its own state
     const [preferencesState, setPreferencesState] = useState<
         { status: 'idle' } | { status: 'loading' } | { status: 'success' } | { status: 'error'; code: ErrorCode }
+    >({ status: 'idle' });
+    // The email the link was sent to, kept for the message once the form is emptied
+    const [emailState, setEmailState] = useState<
+        | { status: 'idle' }
+        | { status: 'loading' }
+        | { status: 'success'; email: string }
+        | { status: 'error'; code: ErrorCode }
     >({ status: 'idle' });
     const [passwordState, setPasswordState] = useState<
         { status: 'idle' } | { status: 'loading' } | { status: 'success' } | { status: 'error'; code: ErrorCode }
@@ -41,9 +50,18 @@ const ProfilePage = () => {
 
     // null until a preference is changed: the saved ones are shown meanwhile, and sent only on submit
     const [form, setForm] = useState<User['preferences'] | null>(null);
+    const [emailForm, setEmailForm] = useState({ email: '', currentPassword: '' });
     const [passwordForm, setPasswordForm] = useState({ currentPassword: '', newPassword: '' });
     // The errors are only shown once a submit was tried, then follow the typing
+    const [isEmailSubmitted, setIsEmailSubmitted] = useState(false);
     const [isPasswordSubmitted, setIsPasswordSubmitted] = useState(false);
+
+    const email = emailForm.email.trim();
+    // Keyed by field id. The API refuses the account's own email too, but tells it apart from nothing else: said here
+    const emailErrors = {
+        newEmail: Email.validate(email) ?? (email === auth.session?.user.email ? ('EMAIL_UNCHANGED' as const) : null),
+        emailCurrentPassword: emailForm.currentPassword === '' ? ('PASSWORD_REQUIRED' as const) : null,
+    };
 
     // The current password is only required, its rules never hinted at, as at login: an older one may not follow them
     const passwordErrors = {
@@ -71,6 +89,32 @@ const ProfilePage = () => {
         if (auth.session) auth.setSession({ ...auth.session, user });
         setForm(null);
         setPreferencesState({ status: 'success' });
+    };
+
+    const handleSubmitEmail = async (e: FormEvent) => {
+        e.preventDefault();
+
+        setIsEmailSubmitted(true);
+        // Its key is its field's id
+        const invalidField = Object.entries(emailErrors).find(([, code]) => code)?.[0];
+        if (invalidField) {
+            document.getElementById(invalidField)?.focus();
+            return;
+        }
+
+        setEmailState({ status: 'loading' });
+
+        // The same answer whether another account uses the email or not: the email sent there says which
+        const code = await requestEmailChange(email, emailForm.currentPassword);
+        if (code) {
+            setEmailState({ status: 'error', code });
+            return;
+        }
+
+        // Nothing changes until the link is followed: the session keeps its email
+        setEmailForm({ email: '', currentPassword: '' });
+        setIsEmailSubmitted(false);
+        setEmailState({ status: 'success', email });
     };
 
     const handleSubmitPassword = async (e: FormEvent) => {
@@ -242,6 +286,89 @@ const ProfilePage = () => {
                             className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed select-none"
                         >
                             {preferencesState.status === 'loading' ? t.common.saving : t.profile.save}
+                        </button>
+                    </form>
+                </section>
+
+                <section className="bg-white shadow-md rounded-lg p-6">
+                    <h2 className="text-xl font-semibold text-gray-800 mb-4">{t.profile.email}</h2>
+
+                    <form onSubmit={handleSubmitEmail} noValidate className="space-y-4">
+                        <div>
+                            <label
+                                htmlFor="newEmail"
+                                className="block text-sm font-medium mb-1 text-gray-700 cursor-pointer select-none"
+                            >
+                                {t.profile.newEmail}
+                            </label>
+                            <input
+                                type="email"
+                                id="newEmail"
+                                value={emailForm.email}
+                                onChange={(e) =>
+                                    setEmailForm((prev) => ({ ...prev, email: e.target.value.toLowerCase() }))
+                                }
+                                autoComplete="email"
+                                aria-invalid={isEmailSubmitted && emailErrors.newEmail !== null}
+                                aria-describedby={
+                                    isEmailSubmitted && emailErrors.newEmail ? 'newEmail-error' : undefined
+                                }
+                                className={`block w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors ${isEmailSubmitted && emailErrors.newEmail ? 'border-red-500' : 'border-gray-300'}`}
+                            />
+                            <FieldError
+                                id="newEmail-error"
+                                message={
+                                    isEmailSubmitted && emailErrors.newEmail ? t.validation[emailErrors.newEmail] : null
+                                }
+                            />
+                        </div>
+
+                        <div>
+                            <label
+                                htmlFor="emailCurrentPassword"
+                                className="block text-sm font-medium mb-1 text-gray-700 cursor-pointer select-none"
+                            >
+                                {t.profile.currentPassword}
+                            </label>
+                            <PasswordInput
+                                id="emailCurrentPassword"
+                                value={emailForm.currentPassword}
+                                onChange={(currentPassword) => setEmailForm((prev) => ({ ...prev, currentPassword }))}
+                                autoComplete="current-password"
+                                errorId={
+                                    isEmailSubmitted && emailErrors.emailCurrentPassword
+                                        ? 'emailCurrentPassword-error'
+                                        : null
+                                }
+                            />
+                            <FieldError
+                                id="emailCurrentPassword-error"
+                                message={
+                                    isEmailSubmitted && emailErrors.emailCurrentPassword
+                                        ? t.validation[emailErrors.emailCurrentPassword]
+                                        : null
+                                }
+                            />
+                        </div>
+
+                        {emailState.status === 'error' && (
+                            <div className="p-3 rounded bg-red-50 text-red-600 text-sm text-center font-medium border border-red-100">
+                                {t.errors.messages[emailState.code]}
+                            </div>
+                        )}
+
+                        {emailState.status === 'success' && (
+                            <div className="text-sm text-green-600 break-words">
+                                {t.profile.emailChangeSent(emailState.email)}
+                            </div>
+                        )}
+
+                        <button
+                            type="submit"
+                            disabled={emailState.status === 'loading'}
+                            className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed select-none"
+                        >
+                            {emailState.status === 'loading' ? t.common.saving : t.profile.changeEmail}
                         </button>
                     </form>
                 </section>

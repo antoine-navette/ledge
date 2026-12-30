@@ -28,6 +28,10 @@ const errorMessages: Record<ErrorCode, string> = {
     PASSWORD_RESET_EXPIRED: 'This link has expired.',
     USER_NOT_FOUND: "This account doesn't exist anymore.",
 
+    EMAIL_CHANGE_COOLDOWN_ACTIVE: 'You asked for an email change recently. Please wait a few minutes.',
+    EMAIL_CHANGE_NOT_FOUND: "This link isn't valid, or was already used.",
+    EMAIL_CHANGE_EXPIRED: 'This link has expired.',
+
     SESSION_NOT_FOUND: 'This device is already signed out.',
 
     TRANSACTION_NOT_FOUND: "This transaction doesn't exist, or was deleted.",
@@ -140,6 +144,14 @@ export const en = {
         title: 'Choose a new password',
         submit: 'Change my password',
     },
+    completeEmailChange: {
+        title: 'Confirm your new email',
+        description: 'Your account will now use the email address',
+        submit: 'Confirm',
+        changed: (email: string) => `Your account now uses ${email}.`,
+        goToProfile: 'Go to my profile',
+        requestNewLink: 'Ask for a new link from my profile',
+    },
     // A visitor's page opened signed in
     alreadySignedIn: {
         signedInAs: "You're already signed in as",
@@ -182,6 +194,11 @@ export const en = {
         passwordResetSent: (email: string) =>
             `An email was just sent to ${email}, with a link to choose a new password. It is valid for one hour.`,
         sessions: 'Signed-in devices',
+        email: 'Email address',
+        newEmail: 'New email address',
+        changeEmail: 'Change email address',
+        emailChangeSent: (email: string) =>
+            `An email was just sent to ${email}, with a link to confirm it. It is valid for one hour: your current address is kept until then.`,
     },
     sessions: {
         title: 'Signed-in devices',
@@ -253,6 +270,7 @@ export const en = {
         EMAIL_REQUIRED: 'Enter your email.',
         EMAIL_INVALID: 'Enter a valid email, such as name@example.com.',
         PASSWORD_REQUIRED: 'Enter your password.',
+        EMAIL_UNCHANGED: 'This is already your email address.',
     },
     deleteTransaction: {
         title: 'Delete transaction',

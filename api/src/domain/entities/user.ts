@@ -56,6 +56,11 @@ export class User {
         return [new User(this.id, this.email, passwordHash, this.preferences, this.createdAt, now), null] as const;
     };
 
+    // Only through an EmailChange, once its link proved control of the new email
+    changeEmail = (email: Email, now: Date) => {
+        return new User(this.id, email, this.passwordHash, this.preferences, this.createdAt, now);
+    };
+
     updatePreferences = (preferences: User['preferences'], now: Date) => {
         return new User(this.id, this.email, this.passwordHash, preferences, this.createdAt, now);
     };
