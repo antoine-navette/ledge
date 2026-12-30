@@ -14,9 +14,9 @@ export class MongoPasswordResetRepository implements PasswordResetRepository {
             await this.passwordResetCollection.insertOne(document);
             return null;
         } catch (err) {
-            // Duplicate key on the unique email index: a request for this email was made at the same time
+            // Duplicate key on the unique email index: a request for this email already exists
             if (err instanceof MongoServerError && err.code === 11000 && err['keyPattern']?.email) {
-                return 'PASSWORD_RESET_COOLDOWN_ACTIVE' as const;
+                return 'PASSWORD_RESET_ALREADY_EXISTS' as const;
             }
             throw err;
         }

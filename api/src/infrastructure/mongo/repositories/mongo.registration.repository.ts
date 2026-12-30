@@ -14,9 +14,9 @@ export class MongoRegistrationRepository implements RegistrationRepository {
             await this.registrationCollection.insertOne(document);
             return null;
         } catch (err) {
-            // Duplicate key on the unique email index: a request for this email was made at the same time
+            // Duplicate key on the unique email index: a request for this email already exists
             if (err instanceof MongoServerError && err.code === 11000 && err['keyPattern']?.email) {
-                return 'REGISTRATION_COOLDOWN_ACTIVE' as const;
+                return 'REGISTRATION_ALREADY_EXISTS' as const;
             }
             throw err;
         }

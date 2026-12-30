@@ -45,7 +45,11 @@ export class RequestPasswordResetCommand {
 
         if (previous) await this.passwordResetRepository.delete(previous);
         const createCode = await this.passwordResetRepository.create(passwordReset);
-        if (createCode) return createCode;
+        // The previous request was just deleted: only one made at the same time can hold its place, so this one came
+        // too soon. A table rather than a plain return, so that a new code from the repository fails to compile here
+        // instead of passing for a cooldown
+        if (createCode)
+            return ({ PASSWORD_RESET_ALREADY_EXISTS: 'PASSWORD_RESET_COOLDOWN_ACTIVE' } as const)[createCode];
 
         if (user) {
             await this.emailSender.sendPasswordReset(Object.assign(passwordReset, { token }), user);
