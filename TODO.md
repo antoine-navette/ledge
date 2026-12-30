@@ -7,7 +7,6 @@ entrée terminée est retirée dans le commit qui la termine.
 ## Fonctionnalités
 
 - **Revoir l'authentification**, dans une même branche :
-  - **Modifier son email**, confirmé par un lien envoyé à la nouvelle adresse.
   - **2FA** (TOTP, avec une application d'authentification), demandée seulement à la connexion pour commencer. Plus
     tard, peut-être un « mode sudo » qui la redemande pour les actions sensibles (changer son mot de passe ou son
     email), si une session ouverte et le mot de passe ne semblent plus suffire. Une réinitialisation ne change que le
