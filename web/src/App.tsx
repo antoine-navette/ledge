@@ -3,6 +3,7 @@ import MonthPage from './pages/MonthPage.tsx';
 import StatisticsPage from './pages/StatisticsPage.tsx';
 import ForgotPasswordPage from './pages/ForgotPasswordPage.tsx';
 import ResetPasswordPage from './pages/ResetPasswordPage.tsx';
+import CompleteEmailChangePage from './pages/CompleteEmailChangePage.tsx';
 import LoginPage from './pages/LoginPage.tsx';
 import RegisterPage from './pages/RegisterPage.tsx';
 import CompleteRegistrationPage from './pages/CompleteRegistrationPage.tsx';
@@ -39,6 +40,7 @@ const App = () => {
             {/* Opened from an email's link, with its token: they work signed in or not */}
             <Route path="/register/complete" element={<CompleteRegistrationPage />} />
             <Route path="/reset-password" element={<ResetPasswordPage />} />
+            <Route path="/email-change/complete" element={<CompleteEmailChangePage />} />
 
             <Route element={<AuthGuard />}>
                 <Route element={<AppLayout />}>

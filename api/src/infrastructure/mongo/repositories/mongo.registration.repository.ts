@@ -14,27 +14,27 @@ export class MongoRegistrationRepository implements RegistrationRepository {
             await this.registrationCollection.insertOne(document);
             return null;
         } catch (err) {
-            // Duplicate key on the unique email index: a request for this email was made at the same time
+            // Duplicate key on the unique email index: a request for this email already exists
             if (err instanceof MongoServerError && err.code === 11000 && err['keyPattern']?.email) {
-                return 'REGISTRATION_COOLDOWN_ACTIVE' as const;
+                return 'REGISTRATION_ALREADY_EXISTS' as const;
             }
             throw err;
         }
     };
 
-    findByEmail = async (email: Registration['email']): Promise<Registration | null> => {
+    findByEmail = async (email: Registration['email']) => {
         const document = await this.registrationCollection.findOne({ email: email.toString() });
 
         return document ? MongoRegistrationMapper.toDomain(document) : null;
     };
 
-    findByTokenHash = async (tokenHash: Registration['tokenHash']): Promise<Registration | null> => {
+    findByTokenHash = async (tokenHash: Registration['tokenHash']) => {
         const document = await this.registrationCollection.findOne({ tokenHash });
 
         return document ? MongoRegistrationMapper.toDomain(document) : null;
     };
 
-    delete = async (registration: Registration): Promise<void> => {
+    delete = async (registration: Registration) => {
         const { _id } = MongoRegistrationMapper.toInfrastructure(registration);
 
         await this.registrationCollection.deleteOne({ _id });

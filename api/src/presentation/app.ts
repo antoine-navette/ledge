@@ -21,6 +21,9 @@ import type { GetCurrentRegistrationQuery } from '../application/use-cases/regis
 import type { CompleteRegistrationCommand } from '../application/use-cases/registration/complete-registration.command.js';
 import type { RequestRegistrationCommand } from '../application/use-cases/registration/request-registration.command.js';
 import type { CompletePasswordResetCommand } from '../application/use-cases/password-reset/complete-password-reset.command.js';
+import type { RequestEmailChangeCommand } from '../application/use-cases/email-change/request-email-change.command.js';
+import type { GetCurrentEmailChangeQuery } from '../application/use-cases/email-change/get-current-email-change.query.js';
+import type { CompleteEmailChangeCommand } from '../application/use-cases/email-change/complete-email-change.command.js';
 import type { GetCurrentPasswordResetQuery } from '../application/use-cases/password-reset/get-current-password-reset.query.js';
 import type { RequestPasswordResetCommand } from '../application/use-cases/password-reset/request-password-reset.command.js';
 import type { ChangePasswordCommand } from '../application/use-cases/user/change-password.command.js';
@@ -45,6 +48,9 @@ import { changePasswordRoute } from './routes/user/change-password.route.js';
 import { requestPasswordResetRoute } from './routes/password-reset/request-password-reset.route.js';
 import { getCurrentPasswordResetRoute } from './routes/password-reset/get-current-password-reset.route.js';
 import { completePasswordResetRoute } from './routes/password-reset/complete-password-reset.route.js';
+import { requestEmailChangeRoute } from './routes/email-change/request-email-change.route.js';
+import { getCurrentEmailChangeRoute } from './routes/email-change/get-current-email-change.route.js';
+import { completeEmailChangeRoute } from './routes/email-change/complete-email-change.route.js';
 import { getCurrentRegistrationRoute } from './routes/registration/get-current-registration.route.js';
 import { completeRegistrationRoute } from './routes/registration/complete-registration.route.js';
 import { requestRegistrationRoute } from './routes/registration/request-registration.route.js';
@@ -85,6 +91,9 @@ export const createApp = (
     requestPasswordResetCommand: RequestPasswordResetCommand,
     getCurrentPasswordResetQuery: GetCurrentPasswordResetQuery,
     completePasswordResetCommand: CompletePasswordResetCommand,
+    requestEmailChangeCommand: RequestEmailChangeCommand,
+    getCurrentEmailChangeQuery: GetCurrentEmailChangeQuery,
+    completeEmailChangeCommand: CompleteEmailChangeCommand,
     createTransactionCommand: CreateTransactionCommand,
     getUserTransactionsQuery: GetUserTransactionsQuery,
     getMonthlySummariesQuery: GetMonthlySummariesQuery,
@@ -181,6 +190,9 @@ export const createApp = (
     app.register(requestPasswordResetRoute, { requestPasswordResetCommand });
     app.register(getCurrentPasswordResetRoute, { getCurrentPasswordResetQuery });
     app.register(completePasswordResetRoute, { completePasswordResetCommand });
+    app.register(requestEmailChangeRoute, { requestEmailChangeCommand, authenticateCommand });
+    app.register(getCurrentEmailChangeRoute, { getCurrentEmailChangeQuery });
+    app.register(completeEmailChangeRoute, { completeEmailChangeCommand });
     app.register(loginRoute, { loginCommand });
     app.register(logoutRoute, { authenticateCommand, logoutCommand });
     app.register(getCurrentSessionRoute, { authenticateCommand });
