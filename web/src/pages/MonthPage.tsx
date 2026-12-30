@@ -100,7 +100,8 @@ const MonthPage = () => {
         // Not a month that can be browsed: the page redirects below, with nothing to load
         if (monthKey === undefined) return;
 
-        let ignore = false; // Permet d'ignorer les réponses des anciennes requêtes lorsque l'on change de page trop vite
+        // Drops the response of a previous request, when the month changed before it arrived
+        let ignore = false;
 
         const fetchData = async () => {
             setState({ status: 'loading' });
