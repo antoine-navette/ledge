@@ -52,6 +52,14 @@ export const fr: Translations = {
         title: 'Choisissez un nouveau mot de passe',
         submit: 'Modifier mon mot de passe',
     },
+    completeEmailChange: {
+        title: 'Confirmez votre nouvelle adresse',
+        description: "Votre compte utilisera désormais l'adresse email",
+        submit: 'Confirmer',
+        changed: (email: string) => `Votre compte utilise désormais ${email}.`,
+        goToProfile: 'Aller à mon profil',
+        requestNewLink: 'Demander un nouveau lien depuis mon profil',
+    },
     alreadySignedIn: {
         signedInAs: 'Vous êtes déjà connecté en tant que',
         home: "Aller à l'accueil",
@@ -98,6 +106,11 @@ export const fr: Translations = {
         passwordResetSent: (email: string) =>
             `Un email vient d'être envoyé à ${email}, avec un lien pour choisir un nouveau mot de passe. Il est valable une heure.`,
         sessions: 'Appareils connectés',
+        email: 'Adresse email',
+        newEmail: 'Nouvelle adresse email',
+        changeEmail: "Modifier l'adresse email",
+        emailChangeSent: (email: string) =>
+            `Un email vient d'être envoyé à ${email}, avec un lien pour la confirmer. Il est valable une heure\u00a0: votre adresse actuelle est conservée d'ici là.`,
     },
     sessions: {
         title: 'Appareils connectés',
@@ -194,6 +207,7 @@ export const fr: Translations = {
         EMAIL_REQUIRED: 'Indiquez votre email.',
         EMAIL_INVALID: 'Indiquez un email valide, par exemple nom@exemple.fr.',
         PASSWORD_REQUIRED: 'Indiquez votre mot de passe.',
+        EMAIL_UNCHANGED: "C'est déjà votre adresse email.",
     },
     deleteTransaction: {
         title: 'Supprimer la transaction',
@@ -230,6 +244,11 @@ export const fr: Translations = {
             PASSWORD_RESET_NOT_FOUND: "Ce lien n'est pas valide, ou a déjà été utilisé.",
             PASSWORD_RESET_EXPIRED: 'Ce lien a expiré.',
             USER_NOT_FOUND: "Ce compte n'existe plus.",
+
+            EMAIL_CHANGE_COOLDOWN_ACTIVE:
+                "Vous avez demandé un changement d'adresse récemment. Veuillez patienter quelques minutes.",
+            EMAIL_CHANGE_NOT_FOUND: "Ce lien n'est pas valide, ou a déjà été utilisé.",
+            EMAIL_CHANGE_EXPIRED: 'Ce lien a expiré.',
 
             SESSION_NOT_FOUND: 'Cet appareil est déjà déconnecté.',
 

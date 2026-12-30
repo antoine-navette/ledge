@@ -7,13 +7,13 @@ import { MongoSessionMapper } from '../mappers/mongo.session.mapper.js';
 export class MongoSessionRepository implements SessionRepository {
     constructor(private sessionCollection: Collection<MongoSessionDocument>) {}
 
-    create = async (session: Session): Promise<void> => {
+    create = async (session: Session) => {
         const document = MongoSessionMapper.toInfrastructure(session);
 
         await this.sessionCollection.insertOne(document);
     };
 
-    findById = async (id: Session['id']): Promise<Session | null> => {
+    findById = async (id: Session['id']) => {
         if (!ObjectId.isValid(id)) return null;
 
         const document = await this.sessionCollection.findOne({ _id: new ObjectId(id) });
@@ -21,13 +21,13 @@ export class MongoSessionRepository implements SessionRepository {
         return document ? MongoSessionMapper.toDomain(document) : null;
     };
 
-    findByTokenHash = async (tokenHash: Session['tokenHash']): Promise<Session | null> => {
+    findByTokenHash = async (tokenHash: Session['tokenHash']) => {
         const document = await this.sessionCollection.findOne({ tokenHash });
 
         return document ? MongoSessionMapper.toDomain(document) : null;
     };
 
-    findManyByUserId = async (userId: Session['userId']): Promise<Session[]> => {
+    findManyByUserId = async (userId: Session['userId']) => {
         if (!ObjectId.isValid(userId)) return [];
 
         const documents = await this.sessionCollection.find({ userId: new ObjectId(userId) }).toArray();
@@ -35,19 +35,19 @@ export class MongoSessionRepository implements SessionRepository {
         return documents.map(MongoSessionMapper.toDomain);
     };
 
-    save = async (session: Session): Promise<void> => {
+    save = async (session: Session) => {
         const { _id, ...rest } = MongoSessionMapper.toInfrastructure(session);
 
         await this.sessionCollection.updateOne({ _id }, { $set: rest });
     };
 
-    delete = async (session: Session): Promise<void> => {
+    delete = async (session: Session) => {
         const { _id } = MongoSessionMapper.toInfrastructure(session);
 
         await this.sessionCollection.deleteOne({ _id });
     };
 
-    deleteMany = async (sessions: Session[]): Promise<void> => {
+    deleteMany = async (sessions: Session[]) => {
         const ids = sessions.map((session) => MongoSessionMapper.toInfrastructure(session)._id);
 
         await this.sessionCollection.deleteMany({ _id: { $in: ids } });

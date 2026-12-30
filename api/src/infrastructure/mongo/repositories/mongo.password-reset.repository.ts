@@ -14,27 +14,27 @@ export class MongoPasswordResetRepository implements PasswordResetRepository {
             await this.passwordResetCollection.insertOne(document);
             return null;
         } catch (err) {
-            // Duplicate key on the unique email index: a request for this email was made at the same time
+            // Duplicate key on the unique email index: a request for this email already exists
             if (err instanceof MongoServerError && err.code === 11000 && err['keyPattern']?.email) {
-                return 'PASSWORD_RESET_COOLDOWN_ACTIVE' as const;
+                return 'PASSWORD_RESET_ALREADY_EXISTS' as const;
             }
             throw err;
         }
     };
 
-    findByEmail = async (email: PasswordReset['email']): Promise<PasswordReset | null> => {
+    findByEmail = async (email: PasswordReset['email']) => {
         const document = await this.passwordResetCollection.findOne({ email: email.toString() });
 
         return document ? MongoPasswordResetMapper.toDomain(document) : null;
     };
 
-    findByTokenHash = async (tokenHash: PasswordReset['tokenHash']): Promise<PasswordReset | null> => {
+    findByTokenHash = async (tokenHash: PasswordReset['tokenHash']) => {
         const document = await this.passwordResetCollection.findOne({ tokenHash });
 
         return document ? MongoPasswordResetMapper.toDomain(document) : null;
     };
 
-    delete = async (passwordReset: PasswordReset): Promise<void> => {
+    delete = async (passwordReset: PasswordReset) => {
         const { _id } = MongoPasswordResetMapper.toInfrastructure(passwordReset);
 
         await this.passwordResetCollection.deleteOne({ _id });
