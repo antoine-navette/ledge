@@ -22,19 +22,19 @@ export class MongoRegistrationRepository implements RegistrationRepository {
         }
     };
 
-    findByEmail = async (email: Registration['email']): Promise<Registration | null> => {
+    findByEmail = async (email: Registration['email']) => {
         const document = await this.registrationCollection.findOne({ email: email.toString() });
 
         return document ? MongoRegistrationMapper.toDomain(document) : null;
     };
 
-    findByTokenHash = async (tokenHash: Registration['tokenHash']): Promise<Registration | null> => {
+    findByTokenHash = async (tokenHash: Registration['tokenHash']) => {
         const document = await this.registrationCollection.findOne({ tokenHash });
 
         return document ? MongoRegistrationMapper.toDomain(document) : null;
     };
 
-    delete = async (registration: Registration): Promise<void> => {
+    delete = async (registration: Registration) => {
         const { _id } = MongoRegistrationMapper.toInfrastructure(registration);
 
         await this.registrationCollection.deleteOne({ _id });

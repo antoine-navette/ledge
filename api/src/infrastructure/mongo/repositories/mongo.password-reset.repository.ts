@@ -22,19 +22,19 @@ export class MongoPasswordResetRepository implements PasswordResetRepository {
         }
     };
 
-    findByEmail = async (email: PasswordReset['email']): Promise<PasswordReset | null> => {
+    findByEmail = async (email: PasswordReset['email']) => {
         const document = await this.passwordResetCollection.findOne({ email: email.toString() });
 
         return document ? MongoPasswordResetMapper.toDomain(document) : null;
     };
 
-    findByTokenHash = async (tokenHash: PasswordReset['tokenHash']): Promise<PasswordReset | null> => {
+    findByTokenHash = async (tokenHash: PasswordReset['tokenHash']) => {
         const document = await this.passwordResetCollection.findOne({ tokenHash });
 
         return document ? MongoPasswordResetMapper.toDomain(document) : null;
     };
 
-    delete = async (passwordReset: PasswordReset): Promise<void> => {
+    delete = async (passwordReset: PasswordReset) => {
         const { _id } = MongoPasswordResetMapper.toInfrastructure(passwordReset);
 
         await this.passwordResetCollection.deleteOne({ _id });

@@ -22,7 +22,7 @@ export class MongoUserRepository implements UserRepository {
         }
     };
 
-    findById = async (id: User['id']): Promise<User | null> => {
+    findById = async (id: User['id']) => {
         if (!ObjectId.isValid(id)) return null;
 
         const document = await this.userCollection.findOne({ _id: new ObjectId(id) });
@@ -30,13 +30,13 @@ export class MongoUserRepository implements UserRepository {
         return document ? MongoUserMapper.toDomain(document) : null;
     };
 
-    findByEmail = async (email: User['email']): Promise<User | null> => {
+    findByEmail = async (email: User['email']) => {
         const document = await this.userCollection.findOne({ email: email.toString() });
 
         return document ? MongoUserMapper.toDomain(document) : null;
     };
 
-    save = async (user: User): Promise<void> => {
+    save = async (user: User) => {
         const { _id, ...rest } = MongoUserMapper.toInfrastructure(user);
 
         await this.userCollection.updateOne({ _id }, { $set: rest });

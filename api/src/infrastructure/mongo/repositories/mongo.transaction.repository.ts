@@ -7,16 +7,13 @@ import { MongoTransactionMapper } from '../mappers/mongo.transaction.mapper.js';
 export class MongoTransactionRepository implements TransactionRepository {
     constructor(private transactionCollection: Collection<MongoTransactionDocument>) {}
 
-    create = async (transaction: Transaction): Promise<void> => {
+    create = async (transaction: Transaction) => {
         const document = MongoTransactionMapper.toInfrastructure(transaction);
 
         await this.transactionCollection.insertOne(document);
     };
 
-    findByUserIdAndMonth = async (
-        userId: Transaction['userId'],
-        month: Temporal.PlainYearMonth,
-    ): Promise<Transaction[]> => {
+    findByUserIdAndMonth = async (userId: Transaction['userId'], month: Temporal.PlainYearMonth) => {
         if (!ObjectId.isValid(userId)) return [];
 
         // From the first day of the month, up to the first day of the next one: ISO dates sort like strings
@@ -30,7 +27,7 @@ export class MongoTransactionRepository implements TransactionRepository {
         return documents.map((document) => MongoTransactionMapper.toDomain(document));
     };
 
-    findById = async (id: Transaction['id']): Promise<Transaction | null> => {
+    findById = async (id: Transaction['id']) => {
         if (!ObjectId.isValid(id)) return null;
 
         const document = await this.transactionCollection.findOne({ _id: new ObjectId(id) });
@@ -38,13 +35,13 @@ export class MongoTransactionRepository implements TransactionRepository {
         return document ? MongoTransactionMapper.toDomain(document) : null;
     };
 
-    save = async (transaction: Transaction): Promise<void> => {
+    save = async (transaction: Transaction) => {
         const { _id, ...rest } = MongoTransactionMapper.toInfrastructure(transaction);
 
         await this.transactionCollection.updateOne({ _id }, { $set: rest });
     };
 
-    delete = async (transaction: Transaction): Promise<void> => {
+    delete = async (transaction: Transaction) => {
         const { _id } = MongoTransactionMapper.toInfrastructure(transaction);
 
         await this.transactionCollection.deleteOne({ _id });
