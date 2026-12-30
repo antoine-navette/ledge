@@ -3,12 +3,16 @@ import type { User } from '../../domain/entities/user.js';
 import type { EmailSender } from '../../domain/ports/email-sender.js';
 import type { Registration } from '../../domain/entities/registration.js';
 import type { PasswordReset } from '../../domain/entities/password-reset.js';
+import type { EmailChange } from '../../domain/entities/email-change.js';
 import type { Email } from '../../domain/value-objects/email.js';
 import { registrationTemplate } from '../templates/registration.template.js';
 import { accountAlreadyExistsTemplate } from '../templates/account-already-exists.template.js';
 import { passwordChangedTemplate } from '../templates/password-changed.template.js';
 import { passwordResetTemplate } from '../templates/password-reset.template.js';
 import { accountNotFoundTemplate } from '../templates/account-not-found.template.js';
+import { emailChangeTemplate } from '../templates/email-change.template.js';
+import { emailAlreadyInUseTemplate } from '../templates/email-already-in-use.template.js';
+import { emailChangedTemplate } from '../templates/email-changed.template.js';
 
 // The language of each locale: a Record, so that a new locale without one fails the build
 const LANGUAGES: Record<User['preferences']['locale'], 'en' | 'fr'> = {
@@ -62,5 +66,26 @@ export class NodemailerEmailSender implements EmailSender {
         );
 
         await this.transporter.sendMail({ from: this.from, to: user.email.toString(), subject, html });
+    };
+
+    sendEmailChange = async (emailChange: EmailChange & { token: string }, user: User) => {
+        const { subject, html } = emailChangeTemplate[LANGUAGES[user.preferences.locale]](
+            // In the fragment, which browsers never send: the token stays out of every server's logs
+            `${this.webUrl}/email-change/complete#${emailChange.token}`,
+        );
+
+        await this.transporter.sendMail({ from: this.from, to: emailChange.email.toString(), subject, html });
+    };
+
+    sendEmailAlreadyInUse = async (user: User) => {
+        const { subject, html } = emailAlreadyInUseTemplate[LANGUAGES[user.preferences.locale]](`${this.webUrl}/login`);
+
+        await this.transporter.sendMail({ from: this.from, to: user.email.toString(), subject, html });
+    };
+
+    sendEmailChanged = async (user: User, previousEmail: Email) => {
+        const { subject, html } = emailChangedTemplate[LANGUAGES[user.preferences.locale]](user.email.toString());
+
+        await this.transporter.sendMail({ from: this.from, to: previousEmail.toString(), subject, html });
     };
 }

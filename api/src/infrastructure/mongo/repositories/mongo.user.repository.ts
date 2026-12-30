@@ -39,6 +39,15 @@ export class MongoUserRepository implements UserRepository {
     save = async (user: User) => {
         const { _id, ...rest } = MongoUserMapper.toInfrastructure(user);
 
-        await this.userCollection.updateOne({ _id }, { $set: rest });
+        try {
+            await this.userCollection.updateOne({ _id }, { $set: rest });
+            return null;
+        } catch (err) {
+            // Duplicate key on the unique email index: the new email is already in use
+            if (err instanceof MongoServerError && err.code === 11000 && err['keyPattern']?.email) {
+                return 'EMAIL_ALREADY_IN_USE' as const;
+            }
+            throw err;
+        }
     };
 }

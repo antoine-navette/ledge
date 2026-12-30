@@ -29,9 +29,13 @@ import { MongoMonthlySummariesReader } from './infrastructure/mongo/readers/mong
 import { UpdateTransactionCommand } from './application/use-cases/transaction/update-transaction.command.js';
 import { DeleteTransactionCommand } from './application/use-cases/transaction/delete-transaction.command.js';
 import { CompletePasswordResetCommand } from './application/use-cases/password-reset/complete-password-reset.command.js';
+import { RequestEmailChangeCommand } from './application/use-cases/email-change/request-email-change.command.js';
+import { GetCurrentEmailChangeQuery } from './application/use-cases/email-change/get-current-email-change.query.js';
+import { CompleteEmailChangeCommand } from './application/use-cases/email-change/complete-email-change.command.js';
 import { GetCurrentPasswordResetQuery } from './application/use-cases/password-reset/get-current-password-reset.query.js';
 import { RequestPasswordResetCommand } from './application/use-cases/password-reset/request-password-reset.command.js';
 import { MongoPasswordResetRepository } from './infrastructure/mongo/repositories/mongo.password-reset.repository.js';
+import { MongoEmailChangeRepository } from './infrastructure/mongo/repositories/mongo.email-change.repository.js';
 import { ChangePasswordCommand } from './application/use-cases/user/change-password.command.js';
 import { UpdatePreferencesCommand } from './application/use-cases/user/update-preferences.command.js';
 
@@ -57,6 +61,7 @@ try {
     const transactionRepository = new MongoTransactionRepository(mongo.db.collection('transactions'));
     const registrationRepository = new MongoRegistrationRepository(mongo.db.collection('registrations'));
     const passwordResetRepository = new MongoPasswordResetRepository(mongo.db.collection('passwordResets'));
+    const emailChangeRepository = new MongoEmailChangeRepository(mongo.db.collection('emailChanges'));
 
     const monthlySummariesReader = new MongoMonthlySummariesReader(mongo.db.collection('transactions'));
 
@@ -111,6 +116,22 @@ try {
         tokenGenerator,
         tokenHasher,
     );
+    const requestEmailChangeCommand = new RequestEmailChangeCommand(
+        emailChangeRepository,
+        userRepository,
+        passwordHasher,
+        emailSender,
+        idGenerator,
+        tokenGenerator,
+        tokenHasher,
+    );
+    const getCurrentEmailChangeQuery = new GetCurrentEmailChangeQuery(emailChangeRepository, tokenHasher);
+    const completeEmailChangeCommand = new CompleteEmailChangeCommand(
+        emailChangeRepository,
+        userRepository,
+        tokenHasher,
+        emailSender,
+    );
     const getUserSessionsQuery = new GetUserSessionsQuery(sessionRepository);
     const deleteSessionCommand = new DeleteSessionCommand(sessionRepository);
     const deleteOtherSessionsCommand = new DeleteOtherSessionsCommand(sessionRepository);
@@ -141,6 +162,9 @@ try {
         requestPasswordResetCommand,
         getCurrentPasswordResetQuery,
         completePasswordResetCommand,
+        requestEmailChangeCommand,
+        getCurrentEmailChangeQuery,
+        completeEmailChangeCommand,
         createTransactionCommand,
         getUserTransactionsQuery,
         getMonthlySummariesQuery,
