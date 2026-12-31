@@ -49,9 +49,7 @@ entrée terminée est retirée dans le commit qui la termine.
   des recommandés, ce qui demande d'activer le lint avec les types (`parserOptions.projectService`), et activer
   `@typescript-eslint/no-deprecated`, qui aurait signalé la forme dépréciée de `createIndex` dès la montée de `mongodb`
   en v7. Côté API, interdire aussi `z.object` (`no-restricted-properties`) : tout objet est un `z.strictObject`, sauf
-  les `headers` d'une route, qui gardent une désactivation commentée. Reste à décider pour
-  `infrastructure/config/env.ts`, qui construit lui-même l'objet qu'il valide : le passer en strict aussi, ou
-  l'exclure de la règle.
+  les `headers` d'une route, qui gardent une désactivation commentée.
 - **Passer les instants en `Temporal.Instant`** (`now`, `createdAt`, `updatedAt`, les expirations de session…), à la
   place de `Date` : immuable, sans heure locale implicite, et jamais invalide. Aucun changement de comportement
   aujourd'hui, puisque nos `Date` viennent toujours de `new Date()`. Les mappers Mongo convertiront, puisque Mongo stocke
