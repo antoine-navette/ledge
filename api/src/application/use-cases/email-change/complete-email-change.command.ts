@@ -37,6 +37,6 @@ export class CompleteEmailChangeCommand {
         // To the old email, so that its owner learns it if it wasn't them: a reset would go to the new one now
         await this.emailSender.sendEmailChanged(user, previous.email);
 
-        return [user, null] as const;
+        return [Object.assign(emailChange, { user }), null] as const;
     };
 }

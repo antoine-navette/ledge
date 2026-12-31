@@ -43,6 +43,6 @@ export class CompletePasswordResetCommand {
 
         await this.emailSender.sendPasswordChanged(user);
 
-        return [user, null] as const;
+        return [Object.assign(passwordReset, { user }), null] as const;
     };
 }

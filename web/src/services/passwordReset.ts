@@ -1,6 +1,7 @@
 import { http } from '../config/http.ts';
 import type { User } from '../entities/User.ts';
 import { PasswordResetMapper } from '../mappers/PasswordResetMapper.ts';
+import { UserMapper } from '../mappers/UserMapper.ts';
 import { request } from './helpers/request.ts';
 
 // The link's token is a credential: sent in the Authorization header, never in the URL nor in the body
@@ -20,8 +21,10 @@ export const getCurrentPasswordReset = async (token: string) => {
 };
 
 export const completePasswordReset = async (token: string, password: string) => {
-    const [, code] = await request(
+    const [data, code] = await request(
         http.POST('/password-resets/current/complete', { params: { header: bearer(token) }, body: { password } }),
     );
-    return code;
+    if (code) return [null, code] as const;
+
+    return [UserMapper.toEntity(data), null] as const;
 };

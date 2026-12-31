@@ -37,7 +37,7 @@ export class RequestPasswordResetCommand {
             previous,
             now,
         );
-        if (code) return code;
+        if (code) return [null, code] as const;
 
         if (previous) await this.passwordResetRepository.delete(previous);
         const createCode = await this.passwordResetRepository.create(passwordReset);
@@ -45,7 +45,10 @@ export class RequestPasswordResetCommand {
         // too soon. A table rather than a plain return, so that a new code from the repository fails to compile here
         // instead of passing for a cooldown
         if (createCode)
-            return ({ PASSWORD_RESET_ALREADY_EXISTS: 'PASSWORD_RESET_COOLDOWN_ACTIVE' } as const)[createCode];
+            return [
+                null,
+                ({ PASSWORD_RESET_ALREADY_EXISTS: 'PASSWORD_RESET_COOLDOWN_ACTIVE' } as const)[createCode],
+            ] as const;
 
         if (user) {
             await this.emailSender.sendPasswordReset(passwordReset, user);
@@ -53,6 +56,6 @@ export class RequestPasswordResetCommand {
             await this.emailSender.sendAccountNotFound(email, locale);
         }
 
-        return null;
+        return [passwordReset, null] as const;
     };
 }

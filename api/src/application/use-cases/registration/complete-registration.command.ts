@@ -56,6 +56,6 @@ export class CompleteRegistrationCommand {
         );
         await this.sessionRepository.create(session);
 
-        return [Object.assign(session, { user }), null] as const;
+        return [Object.assign(registration, { session: Object.assign(session, { user }) }), null] as const;
     };
 }

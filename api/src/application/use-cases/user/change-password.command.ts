@@ -19,10 +19,10 @@ export class ChangePasswordCommand {
 
         // Asked even though signed in: a session left open, or stolen, isn't enough to take the account
         const isPasswordCorrect = await this.passwordHasher.compare(currentPassword, session.user.passwordHash);
-        if (!isPasswordCorrect) return 'PASSWORD_INCORRECT' as const;
+        if (!isPasswordCorrect) return [null, 'PASSWORD_INCORRECT'] as const;
 
         const [user, userCode] = await session.user.changePassword(newPassword, this.passwordHasher, now);
-        if (userCode) return userCode;
+        if (userCode) return [null, userCode] as const;
         await this.userRepository.save(user);
 
         // Every other device is logged out: whoever was signed in with the old password is signed in no more
@@ -31,6 +31,6 @@ export class ChangePasswordCommand {
 
         await this.emailSender.sendPasswordChanged(user);
 
-        return null;
+        return [user, null] as const;
     };
 }

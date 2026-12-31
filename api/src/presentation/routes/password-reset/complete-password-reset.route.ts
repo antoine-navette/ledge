@@ -2,6 +2,7 @@ import type { FastifyPluginAsync } from 'fastify';
 import type { FastifyZodOpenApiSchema, FastifyZodOpenApiTypeProvider } from 'fastify-zod-openapi';
 import z from 'zod';
 import type { CompletePasswordResetCommand } from '../../../application/use-cases/password-reset/complete-password-reset.command.js';
+import { userSchema } from '../../schemas/resources/user.schema.js';
 import { bearerTokenSchema } from '../../schemas/values/bearer-token.schema.js';
 import { badRequestSchema } from '../../schemas/errors/bad-request.schema.js';
 import { passwordResetNotFoundSchema } from '../../schemas/errors/password-reset-not-found.schema.js';
@@ -12,6 +13,7 @@ import { unsupportedMediaTypeSchema } from '../../schemas/errors/unsupported-med
 import { unprocessableContentSchema } from '../../schemas/errors/unprocessable-content.schema.js';
 import { tooManyRequestsSchema } from '../../schemas/errors/too-many-requests.schema.js';
 import { internalServerErrorSchema } from '../../schemas/errors/internal-server-error.schema.js';
+import { UserPresenter } from '../../presenters/user.presenter.js';
 
 type Options = {
     completePasswordResetCommand: CompletePasswordResetCommand;
@@ -34,9 +36,9 @@ export const completePasswordResetRoute: FastifyPluginAsync<Options> = async (
             body: z.strictObject({
                 password: z.string(),
             }),
-            // No session is opened: the user signs in afterwards, like anyone else
+            // The account with its new password. No session is opened: the user signs in afterwards, like anyone else
             response: {
-                204: {},
+                200: userSchema,
                 400: badRequestSchema,
                 404: z.union([passwordResetNotFoundSchema, userNotFoundSchema]),
                 410: passwordResetExpiredSchema,
@@ -48,7 +50,7 @@ export const completePasswordResetRoute: FastifyPluginAsync<Options> = async (
             },
         } satisfies FastifyZodOpenApiSchema,
         handler: async (request, reply) => {
-            const [user, code] = await completePasswordResetCommand.execute(
+            const [passwordReset, code] = await completePasswordResetCommand.execute(
                 request.headers.authorization,
                 request.body.password,
             );
@@ -72,8 +74,11 @@ export const completePasswordResetRoute: FastifyPluginAsync<Options> = async (
                 return code satisfies never;
             }
 
-            request.log.info({ userId: user.id }, 'Password reset completed');
-            return reply.status(204).send();
+            request.log.info(
+                { passwordResetId: passwordReset.id, userId: passwordReset.user.id },
+                'Password reset completed',
+            );
+            return reply.status(200).send(UserPresenter.toSchema(passwordReset.user));
         },
     });
 };

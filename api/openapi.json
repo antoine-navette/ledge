@@ -1216,8 +1216,15 @@
                     }
                 ],
                 "responses": {
-                    "204": {
-                        "description": "Default Response"
+                    "200": {
+                        "description": "Default Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/User"
+                                }
+                            }
+                        }
                     },
                     "400": {
                         "description": "Default Response",
@@ -2266,8 +2273,15 @@
                     }
                 },
                 "responses": {
-                    "204": {
-                        "description": "Default Response"
+                    "200": {
+                        "description": "Default Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/User"
+                                }
+                            }
+                        }
                     },
                     "400": {
                         "description": "Default Response",

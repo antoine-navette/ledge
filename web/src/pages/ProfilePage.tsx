@@ -130,12 +130,14 @@ const ProfilePage = () => {
 
         setPasswordState({ status: 'loading' });
 
-        const code = await changePassword(passwordForm.currentPassword, passwordForm.newPassword);
+        const [user, code] = await changePassword(passwordForm.currentPassword, passwordForm.newPassword);
         if (code) {
             setPasswordState({ status: 'error', code });
             return;
         }
 
+        // Only the user changed (its updatedAt): the session stays as it is
+        if (auth.session) auth.setSession({ ...auth.session, user });
         // Emptied, so that the passwords don't stay on screen
         setPasswordForm({ currentPassword: '', newPassword: '' });
         // As for a new form: the emptied fields aren't refused

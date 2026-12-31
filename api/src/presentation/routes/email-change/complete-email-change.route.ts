@@ -41,7 +41,7 @@ export const completeEmailChangeRoute: FastifyPluginAsync<Options> = async (app,
             },
         } satisfies FastifyZodOpenApiSchema,
         handler: async (request, reply) => {
-            const [user, code] = await completeEmailChangeCommand.execute(request.headers.authorization);
+            const [emailChange, code] = await completeEmailChangeCommand.execute(request.headers.authorization);
             if (code) {
                 if (code === 'EMAIL_CHANGE_NOT_FOUND') {
                     request.log.warn({ code }, 'Not found');
@@ -62,8 +62,8 @@ export const completeEmailChangeRoute: FastifyPluginAsync<Options> = async (app,
                 return code satisfies never;
             }
 
-            request.log.info({ userId: user.id }, 'Email change completed');
-            return reply.status(200).send(UserPresenter.toSchema(user));
+            request.log.info({ emailChangeId: emailChange.id, userId: emailChange.user.id }, 'Email change completed');
+            return reply.status(200).send(UserPresenter.toSchema(emailChange.user));
         },
     });
 };

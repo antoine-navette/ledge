@@ -5,6 +5,7 @@ import type { AuthenticateCommand } from '../../../application/use-cases/session
 import type { ChangePasswordCommand } from '../../../application/use-cases/user/change-password.command.js';
 import { isAuthenticated } from '../../middlewares/is-authenticated.middleware.js';
 import { PASSWORD_CHECK_RATE_LIMIT } from '../../constants/rate-limits.js';
+import { userSchema } from '../../schemas/resources/user.schema.js';
 import { badRequestSchema } from '../../schemas/errors/bad-request.schema.js';
 import { unauthorizedSchema } from '../../schemas/errors/unauthorized.schema.js';
 import { passwordIncorrectSchema } from '../../schemas/errors/password-incorrect.schema.js';
@@ -13,6 +14,7 @@ import { unsupportedMediaTypeSchema } from '../../schemas/errors/unsupported-med
 import { unprocessableContentSchema } from '../../schemas/errors/unprocessable-content.schema.js';
 import { tooManyRequestsSchema } from '../../schemas/errors/too-many-requests.schema.js';
 import { internalServerErrorSchema } from '../../schemas/errors/internal-server-error.schema.js';
+import { UserPresenter } from '../../presenters/user.presenter.js';
 
 type Options = {
     changePasswordCommand: ChangePasswordCommand;
@@ -34,7 +36,7 @@ export const changePasswordRoute: FastifyPluginAsync<Options> = async (
                 newPassword: z.string(),
             }),
             response: {
-                204: {},
+                200: userSchema,
                 400: badRequestSchema,
                 // UNAUTHORIZED when the session is gone, PASSWORD_INCORRECT when the current password is wrong: the
                 // client tells them apart by the code, as for a login
@@ -48,7 +50,7 @@ export const changePasswordRoute: FastifyPluginAsync<Options> = async (
         } satisfies FastifyZodOpenApiSchema,
         preHandler: isAuthenticated(authenticateCommand),
         handler: async (request, reply) => {
-            const code = await changePasswordCommand.execute(
+            const [user, code] = await changePasswordCommand.execute(
                 request.session,
                 request.body.currentPassword,
                 request.body.newPassword,
@@ -66,7 +68,7 @@ export const changePasswordRoute: FastifyPluginAsync<Options> = async (
             }
 
             request.log.info('Password changed');
-            return reply.status(204).send();
+            return reply.status(200).send(UserPresenter.toSchema(user));
         },
     });
 };
