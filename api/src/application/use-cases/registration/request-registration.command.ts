@@ -27,15 +27,11 @@ export class RequestRegistrationCommand {
             this.userRepository.findByEmail(email),
         ]);
 
-        // Generated even when the email has an account, where it is never sent: the request is the same, so is its
-        // cooldown
-        const token = this.tokenGenerator.generate(Registration.TOKEN_LENGTH);
-
         const [registration, code] = Registration.create(
             this.idGenerator.generate() as Registration['id'],
             email,
             locale,
-            token,
+            this.tokenGenerator,
             this.tokenHasher,
             previous,
             now,
@@ -52,7 +48,7 @@ export class RequestRegistrationCommand {
         if (user) {
             await this.emailSender.sendAccountAlreadyExists(user);
         } else {
-            await this.emailSender.sendRegistration(Object.assign(registration, { token }));
+            await this.emailSender.sendRegistration(registration);
         }
 
         return null;

@@ -1,3 +1,4 @@
+import type { TokenGenerator } from '../ports/token-generator.js';
 import type { TokenHasher } from '../ports/token-hasher.js';
 import type { User } from './user.js';
 import type { Email } from '../value-objects/email.js';
@@ -11,7 +12,7 @@ export class EmailChange {
     // without going through its factories
     declare private readonly brand: 'EmailChange';
 
-    static readonly TOKEN_LENGTH = 64;
+    private static readonly TOKEN_LENGTH = 64;
     private static readonly DURATION = 60 * 60 * 1000;
     private static readonly COOLDOWN_DURATION = 5 * 60 * 1000;
 
@@ -35,19 +36,11 @@ export class EmailChange {
         id: EmailChange['id'],
         user: User,
         email: Email,
-        token: string,
+        tokenGenerator: TokenGenerator,
         tokenHasher: TokenHasher,
         previous: EmailChange | null,
         now: Date,
     ) => {
-        // Same reasoning as Session.create(): a token of the wrong length means the TokenGenerator wiring is broken, a
-        // programmer error rather than a 4xx
-        if (token.length !== EmailChange.TOKEN_LENGTH) {
-            throw new Error(
-                `EmailChange.create called with a token of length ${token.length}, expected ${EmailChange.TOKEN_LENGTH}`,
-            );
-        }
-
         // Tells nothing about other accounts: the account's own email is already known to whoever is signed in
         if (user.email.equals(email)) return [null, 'EMAIL_UNCHANGED'] as const;
 
@@ -55,14 +48,21 @@ export class EmailChange {
             return [null, 'EMAIL_CHANGE_COOLDOWN_ACTIVE'] as const;
         }
 
+        // Generated here, so that its length, a security property, stays the entity's own. It only comes out in clear
+        // from here, for the link: the request itself only keeps its hash
+        const token = tokenGenerator.generate(EmailChange.TOKEN_LENGTH);
+
         return [
-            new EmailChange(
-                id,
-                user.id,
-                email,
-                tokenHasher.hash(token),
-                new Date(now.getTime() + EmailChange.DURATION),
-                now,
+            Object.assign(
+                new EmailChange(
+                    id,
+                    user.id,
+                    email,
+                    tokenHasher.hash(token),
+                    new Date(now.getTime() + EmailChange.DURATION),
+                    now,
+                ),
+                { token },
             ),
             null,
         ] as const;

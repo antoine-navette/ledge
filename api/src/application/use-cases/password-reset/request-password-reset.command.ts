@@ -29,14 +29,10 @@ export class RequestPasswordResetCommand {
             this.userRepository.findByEmail(email),
         ]);
 
-        // Generated even when the email has no account, where it is never sent: the request is the same, so is its
-        // cooldown
-        const token = this.tokenGenerator.generate(PasswordReset.TOKEN_LENGTH);
-
         const [passwordReset, code] = PasswordReset.create(
             this.idGenerator.generate() as PasswordReset['id'],
             email,
-            token,
+            this.tokenGenerator,
             this.tokenHasher,
             previous,
             now,
@@ -52,7 +48,7 @@ export class RequestPasswordResetCommand {
             return ({ PASSWORD_RESET_ALREADY_EXISTS: 'PASSWORD_RESET_COOLDOWN_ACTIVE' } as const)[createCode];
 
         if (user) {
-            await this.emailSender.sendPasswordReset(Object.assign(passwordReset, { token }), user);
+            await this.emailSender.sendPasswordReset(passwordReset, user);
         } else {
             await this.emailSender.sendAccountNotFound(email, locale);
         }

@@ -1,3 +1,4 @@
+import type { TokenGenerator } from '../ports/token-generator.js';
 import type { TokenHasher } from '../ports/token-hasher.js';
 import type { PasswordHasher } from '../ports/password-hasher.js';
 import type { User } from './user.js';
@@ -12,7 +13,7 @@ export class PasswordReset {
     // without going through its factories
     declare private readonly brand: 'PasswordReset';
 
-    static readonly TOKEN_LENGTH = 64;
+    private static readonly TOKEN_LENGTH = 64;
     private static readonly DURATION = 60 * 60 * 1000;
     private static readonly COOLDOWN_DURATION = 5 * 60 * 1000;
 
@@ -32,30 +33,29 @@ export class PasswordReset {
     static create = (
         id: PasswordReset['id'],
         email: Email,
-        token: string,
+        tokenGenerator: TokenGenerator,
         tokenHasher: TokenHasher,
         previous: PasswordReset | null,
         now: Date,
     ) => {
-        // Same reasoning as Session.create(): a token of the wrong length means the TokenGenerator wiring is broken, a
-        // programmer error rather than a 4xx
-        if (token.length !== PasswordReset.TOKEN_LENGTH) {
-            throw new Error(
-                `PasswordReset.create called with a token of length ${token.length}, expected ${PasswordReset.TOKEN_LENGTH}`,
-            );
-        }
-
         if (previous && now.getTime() - previous.createdAt.getTime() < PasswordReset.COOLDOWN_DURATION) {
             return [null, 'PASSWORD_RESET_COOLDOWN_ACTIVE'] as const;
         }
 
+        // Generated here, so that its length, a security property, stays the entity's own. It only comes out in clear
+        // from here, for the link: the request itself only keeps its hash
+        const token = tokenGenerator.generate(PasswordReset.TOKEN_LENGTH);
+
         return [
-            new PasswordReset(
-                id,
-                email,
-                tokenHasher.hash(token),
-                new Date(now.getTime() + PasswordReset.DURATION),
-                now,
+            Object.assign(
+                new PasswordReset(
+                    id,
+                    email,
+                    tokenHasher.hash(token),
+                    new Date(now.getTime() + PasswordReset.DURATION),
+                    now,
+                ),
+                { token },
             ),
             null,
         ] as const;

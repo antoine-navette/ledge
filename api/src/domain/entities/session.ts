@@ -1,3 +1,4 @@
+import type { TokenGenerator } from '../ports/token-generator.js';
 import type { TokenHasher } from '../ports/token-hasher.js';
 import type { User } from './user.js';
 
@@ -6,7 +7,7 @@ export class Session {
     // going through its factories
     declare private readonly brand: 'Session';
 
-    static readonly TOKEN_LENGTH = 64;
+    private static readonly TOKEN_LENGTH = 64;
     // Remembered ("Remember me"), or for an hour of inactivity only, against a device left signed in, a shared one
     // above all. The cookie's lifetime can't do it alone: a browser restoring its tabs keeps it as long as it likes
     private static readonly PERSISTENT_DURATION = 30 * 24 * 60 * 60 * 1000;
@@ -36,34 +37,30 @@ export class Session {
     static create = (
         id: Session['id'],
         userId: User['id'],
-        token: string,
+        tokenGenerator: TokenGenerator,
         tokenHasher: TokenHasher,
         userAgent: string | null,
         persistent: boolean,
         now: Date,
     ) => {
-        // Token length is a security property, not an incidental format detail: a token of
-        // the wrong length means the caller's TokenGenerator wiring is broken, which could
-        // silently weaken every session lookup (sessions are found by their token's hash alone, with no
-        // other authentication). That's a programmer error, not a legitimate outcome to
-        // report as a 4xx — let it throw and surface as a 500.
-        if (token.length !== Session.TOKEN_LENGTH) {
-            throw new Error(
-                `Session.create called with a token of length ${token.length}, expected ${Session.TOKEN_LENGTH}`,
-            );
-        }
+        // Generated here, so that its length, a security property, stays the entity's own. It only comes out in clear
+        // from here, for the cookie: the session itself only keeps its hash
+        const token = tokenGenerator.generate(Session.TOKEN_LENGTH);
 
-        return new Session(
-            id,
-            userId,
-            tokenHasher.hash(token),
-            // Declared by the browser rather than typed by the user: cut rather than refused, as a login can't fail
-            // over it
-            userAgent ? userAgent.slice(0, Session.USER_AGENT_MAX_LENGTH) : null,
-            persistent,
-            new Date(now.getTime() + Session.durationOf(persistent)),
-            now,
-            now,
+        return Object.assign(
+            new Session(
+                id,
+                userId,
+                tokenHasher.hash(token),
+                // Declared by the browser rather than typed by the user: cut rather than refused, as a login can't fail
+                // over it
+                userAgent ? userAgent.slice(0, Session.USER_AGENT_MAX_LENGTH) : null,
+                persistent,
+                new Date(now.getTime() + Session.durationOf(persistent)),
+                now,
+                now,
+            ),
+            { token },
         );
     };
 

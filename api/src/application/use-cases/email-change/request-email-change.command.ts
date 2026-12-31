@@ -37,15 +37,11 @@ export class RequestEmailChangeCommand {
             this.userRepository.findByEmail(email),
         ]);
 
-        // Generated even when the email has an account, where it is never sent: the request is the same, so is its
-        // cooldown
-        const token = this.tokenGenerator.generate(EmailChange.TOKEN_LENGTH);
-
         const [emailChange, code] = EmailChange.create(
             this.idGenerator.generate() as EmailChange['id'],
             user,
             email,
-            token,
+            this.tokenGenerator,
             this.tokenHasher,
             previous,
             now,
@@ -62,7 +58,7 @@ export class RequestEmailChangeCommand {
         if (holder) {
             await this.emailSender.sendEmailAlreadyInUse(holder);
         } else {
-            await this.emailSender.sendEmailChange(Object.assign(emailChange, { token }), user);
+            await this.emailSender.sendEmailChange(emailChange, user);
         }
 
         return null;

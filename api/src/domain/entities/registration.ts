@@ -1,3 +1,4 @@
+import type { TokenGenerator } from '../ports/token-generator.js';
 import type { TokenHasher } from '../ports/token-hasher.js';
 import type { PasswordHasher } from '../ports/password-hasher.js';
 import { User } from './user.js';
@@ -11,7 +12,7 @@ export class Registration {
     // without going through its factories
     declare private readonly brand: 'Registration';
 
-    static readonly TOKEN_LENGTH = 64;
+    private static readonly TOKEN_LENGTH = 64;
     private static readonly DURATION = 60 * 60 * 1000;
     private static readonly COOLDOWN_DURATION = 5 * 60 * 1000;
 
@@ -34,31 +35,30 @@ export class Registration {
         id: Registration['id'],
         email: Email,
         locale: Registration['locale'],
-        token: string,
+        tokenGenerator: TokenGenerator,
         tokenHasher: TokenHasher,
         previous: Registration | null,
         now: Date,
     ) => {
-        // Same reasoning as Session.create(): a token of the wrong length means the TokenGenerator wiring is broken, a
-        // programmer error rather than a 4xx
-        if (token.length !== Registration.TOKEN_LENGTH) {
-            throw new Error(
-                `Registration.create called with a token of length ${token.length}, expected ${Registration.TOKEN_LENGTH}`,
-            );
-        }
-
         if (previous && now.getTime() - previous.createdAt.getTime() < Registration.COOLDOWN_DURATION) {
             return [null, 'REGISTRATION_COOLDOWN_ACTIVE'] as const;
         }
 
+        // Generated here, so that its length, a security property, stays the entity's own. It only comes out in clear
+        // from here, for the link: the request itself only keeps its hash
+        const token = tokenGenerator.generate(Registration.TOKEN_LENGTH);
+
         return [
-            new Registration(
-                id,
-                email,
-                tokenHasher.hash(token),
-                locale,
-                new Date(now.getTime() + Registration.DURATION),
-                now,
+            Object.assign(
+                new Registration(
+                    id,
+                    email,
+                    tokenHasher.hash(token),
+                    locale,
+                    new Date(now.getTime() + Registration.DURATION),
+                    now,
+                ),
+                { token },
             ),
             null,
         ] as const;
