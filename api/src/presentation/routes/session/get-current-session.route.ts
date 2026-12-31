@@ -30,6 +30,8 @@ export const getCurrentSessionRoute: FastifyPluginAsync<Options> = async (app, {
         preHandler: isAuthenticated(authenticateCommand),
         // No use case: isAuthenticated already found the session and its user
         handler: async (request, reply) => {
+            // Nothing more to say: the session is already in the log's context, set by isAuthenticated
+            request.log.debug('Session read');
             return reply.status(200).send({
                 ...SessionPresenter.toSchema(request.session),
                 user: UserPresenter.toSchema(request.session.user),

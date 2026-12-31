@@ -53,6 +53,7 @@ export const getCurrentRegistrationRoute: FastifyPluginAsync<Options> = async (
                 return code satisfies never;
             }
 
+            request.log.debug({ registrationId: registration.id }, 'Registration read');
             return reply.status(200).send(RegistrationPresenter.toSchema(registration));
         },
     });
