@@ -50,6 +50,7 @@ export const getCurrentEmailChangeRoute: FastifyPluginAsync<Options> = async (ap
                 return code satisfies never;
             }
 
+            request.log.debug({ emailChangeId: emailChange.id }, 'Email change read');
             return reply.status(200).send(EmailChangePresenter.toSchema(emailChange));
         },
     });

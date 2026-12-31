@@ -29,19 +29,15 @@ export class RequestPasswordResetCommand {
             this.userRepository.findByEmail(email),
         ]);
 
-        // Generated even when the email has no account, where it is never sent: the request is the same, so is its
-        // cooldown
-        const token = this.tokenGenerator.generate(PasswordReset.TOKEN_LENGTH);
-
         const [passwordReset, code] = PasswordReset.create(
             this.idGenerator.generate() as PasswordReset['id'],
             email,
-            token,
+            this.tokenGenerator,
             this.tokenHasher,
             previous,
             now,
         );
-        if (code) return code;
+        if (code) return [null, code] as const;
 
         if (previous) await this.passwordResetRepository.delete(previous);
         const createCode = await this.passwordResetRepository.create(passwordReset);
@@ -49,14 +45,17 @@ export class RequestPasswordResetCommand {
         // too soon. A table rather than a plain return, so that a new code from the repository fails to compile here
         // instead of passing for a cooldown
         if (createCode)
-            return ({ PASSWORD_RESET_ALREADY_EXISTS: 'PASSWORD_RESET_COOLDOWN_ACTIVE' } as const)[createCode];
+            return [
+                null,
+                ({ PASSWORD_RESET_ALREADY_EXISTS: 'PASSWORD_RESET_COOLDOWN_ACTIVE' } as const)[createCode],
+            ] as const;
 
         if (user) {
-            await this.emailSender.sendPasswordReset(Object.assign(passwordReset, { token }), user);
+            await this.emailSender.sendPasswordReset(passwordReset, user);
         } else {
             await this.emailSender.sendAccountNotFound(email, locale);
         }
 
-        return null;
+        return [passwordReset, null] as const;
     };
 }

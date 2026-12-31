@@ -52,7 +52,7 @@ export const requestEmailChangeRoute: FastifyPluginAsync<Options> = async (
         } satisfies FastifyZodOpenApiSchema,
         preHandler: isAuthenticated(authenticateCommand),
         handler: async (request, reply) => {
-            const code = await requestEmailChangeCommand.execute(
+            const [emailChange, code] = await requestEmailChangeCommand.execute(
                 request.session.user,
                 request.body.email,
                 request.body.currentPassword,
@@ -74,7 +74,7 @@ export const requestEmailChangeRoute: FastifyPluginAsync<Options> = async (
                 return code satisfies never;
             }
 
-            request.log.info('Email change requested');
+            request.log.info({ emailChangeId: emailChange.id }, 'Email change requested');
             return reply.status(204).send();
         },
     });

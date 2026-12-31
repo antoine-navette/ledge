@@ -30,41 +30,41 @@ export class RequestEmailChangeCommand {
         // Asked even though signed in, like for a password change: whoever controls the email controls the account, as
         // a password reset is sent there
         const isPasswordCorrect = await this.passwordHasher.compare(currentPassword, user.passwordHash);
-        if (!isPasswordCorrect) return 'PASSWORD_INCORRECT' as const;
+        if (!isPasswordCorrect) return [null, 'PASSWORD_INCORRECT'] as const;
 
         const [previous, holder] = await Promise.all([
             this.emailChangeRepository.findByUserId(user.id),
             this.userRepository.findByEmail(email),
         ]);
 
-        // Generated even when the email has an account, where it is never sent: the request is the same, so is its
-        // cooldown
-        const token = this.tokenGenerator.generate(EmailChange.TOKEN_LENGTH);
-
         const [emailChange, code] = EmailChange.create(
             this.idGenerator.generate() as EmailChange['id'],
             user,
             email,
-            token,
+            this.tokenGenerator,
             this.tokenHasher,
             previous,
             now,
         );
-        if (code) return code;
+        if (code) return [null, code] as const;
 
         if (previous) await this.emailChangeRepository.delete(previous);
         const createCode = await this.emailChangeRepository.create(emailChange);
         // The previous request was just deleted: only one made at the same time can hold its place, so this one came
         // too soon. A table rather than a plain return, so that a new code from the repository fails to compile here
         // instead of passing for a cooldown
-        if (createCode) return ({ EMAIL_CHANGE_ALREADY_EXISTS: 'EMAIL_CHANGE_COOLDOWN_ACTIVE' } as const)[createCode];
+        if (createCode)
+            return [
+                null,
+                ({ EMAIL_CHANGE_ALREADY_EXISTS: 'EMAIL_CHANGE_COOLDOWN_ACTIVE' } as const)[createCode],
+            ] as const;
 
         if (holder) {
             await this.emailSender.sendEmailAlreadyInUse(holder);
         } else {
-            await this.emailSender.sendEmailChange(Object.assign(emailChange, { token }), user);
+            await this.emailSender.sendEmailChange(emailChange, user);
         }
 
-        return null;
+        return [emailChange, null] as const;
     };
 }

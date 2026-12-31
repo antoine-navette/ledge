@@ -41,6 +41,8 @@ export const getUserTransactionsRoute: FastifyPluginAsync<Options> = async (
         handler: async (request, reply) => {
             const transactions = await getUserTransactionsQuery.execute(request.session.userId, request.query.month);
 
+            // The month asked is already in the access log's URL
+            request.log.debug({ count: transactions.length }, 'Transactions read');
             return reply.status(200).send(transactions.map(TransactionPresenter.toSchema));
         },
     });

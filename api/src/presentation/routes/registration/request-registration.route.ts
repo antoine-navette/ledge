@@ -39,7 +39,10 @@ export const requestRegistrationRoute: FastifyPluginAsync<Options> = async (app,
             },
         } satisfies FastifyZodOpenApiSchema,
         handler: async (request, reply) => {
-            const code = await requestRegistrationCommand.execute(request.body.email, request.body.locale);
+            const [registration, code] = await requestRegistrationCommand.execute(
+                request.body.email,
+                request.body.locale,
+            );
             if (code) {
                 if (code === 'REGISTRATION_COOLDOWN_ACTIVE') {
                     request.log.warn({ code }, 'Too many requests');
@@ -48,7 +51,7 @@ export const requestRegistrationRoute: FastifyPluginAsync<Options> = async (app,
                 return code satisfies never;
             }
 
-            request.log.info('Registration requested');
+            request.log.info({ registrationId: registration.id }, 'Registration requested');
             return reply.status(204).send();
         },
     });

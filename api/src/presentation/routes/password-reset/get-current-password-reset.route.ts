@@ -53,6 +53,7 @@ export const getCurrentPasswordResetRoute: FastifyPluginAsync<Options> = async (
                 return code satisfies never;
             }
 
+            request.log.debug({ passwordResetId: passwordReset.id }, 'Password reset read');
             return reply.status(200).send(PasswordResetPresenter.toSchema(passwordReset));
         },
     });

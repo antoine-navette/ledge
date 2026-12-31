@@ -50,7 +50,7 @@ export const completeRegistrationRoute: FastifyPluginAsync<Options> = async (app
             },
         } satisfies FastifyZodOpenApiSchema,
         handler: async (request, reply) => {
-            const [session, code] = await completeRegistrationCommand.execute(
+            const [registration, code] = await completeRegistrationCommand.execute(
                 request.headers.authorization,
                 request.body.password,
                 request.headers['user-agent'] ?? null,
@@ -75,9 +75,10 @@ export const completeRegistrationRoute: FastifyPluginAsync<Options> = async (app
                 return code satisfies never;
             }
 
+            const { session } = registration;
             // Like isAuthenticated: the access log also gets it
             request.log = request.log.child({ session: { id: session.id, userId: session.user.id } });
-            request.log.info('Registration completed');
+            request.log.info({ registrationId: registration.id }, 'Registration completed');
             reply.setSessionCookie(session);
             return reply
                 .status(201)

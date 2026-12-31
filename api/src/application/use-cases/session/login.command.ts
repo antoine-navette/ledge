@@ -26,11 +26,10 @@ export class LoginCommand {
         if (!user) return [null, 'USER_NOT_FOUND'] as const;
         if (!isPasswordCorrect) return [null, 'PASSWORD_WRONG'] as const;
 
-        const token = this.tokenGenerator.generate(Session.TOKEN_LENGTH);
         const session = Session.create(
             this.idGenerator.generate() as Session['id'],
             user.id,
-            token,
+            this.tokenGenerator,
             this.tokenHasher,
             userAgent,
             remember,
@@ -38,6 +37,6 @@ export class LoginCommand {
         );
         await this.sessionRepository.create(session);
 
-        return [Object.assign(session, { token, user }), null] as const;
+        return [Object.assign(session, { user }), null] as const;
     };
 }

@@ -58,6 +58,8 @@ export const getMonthlySummariesRoute: FastifyPluginAsync<Options> = async (
                 return code satisfies never;
             }
 
+            // The range asked is already in the access log's URL
+            request.log.debug({ count: summaries.length }, 'Monthly summaries read');
             return reply.status(200).send(summaries.map(MonthlySummaryPresenter.toSchema));
         },
     });

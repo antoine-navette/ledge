@@ -36,6 +36,7 @@ export const getUserSessionsRoute: FastifyPluginAsync<Options> = async (
         handler: async (request, reply) => {
             const sessions = await getUserSessionsQuery.execute(request.session.userId);
 
+            request.log.debug({ count: sessions.length }, 'Sessions read');
             return reply.status(200).send(sessions.map(SessionPresenter.toSchema));
         },
     });

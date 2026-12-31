@@ -39,7 +39,10 @@ export const requestPasswordResetRoute: FastifyPluginAsync<Options> = async (app
             },
         } satisfies FastifyZodOpenApiSchema,
         handler: async (request, reply) => {
-            const code = await requestPasswordResetCommand.execute(request.body.email, request.body.locale);
+            const [passwordReset, code] = await requestPasswordResetCommand.execute(
+                request.body.email,
+                request.body.locale,
+            );
             if (code) {
                 if (code === 'PASSWORD_RESET_COOLDOWN_ACTIVE') {
                     request.log.warn({ code }, 'Too many requests');
@@ -48,7 +51,7 @@ export const requestPasswordResetRoute: FastifyPluginAsync<Options> = async (app
                 return code satisfies never;
             }
 
-            request.log.info('Password reset requested');
+            request.log.info({ passwordResetId: passwordReset.id }, 'Password reset requested');
             return reply.status(204).send();
         },
     });

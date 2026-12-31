@@ -71,7 +71,8 @@ const ResetPasswordPage = () => {
 
         setSubmitState({ status: 'loading' });
 
-        const code = await completePasswordReset(token, form.password);
+        // The account is sent back, but not kept: every session of it was just deleted
+        const [, code] = await completePasswordReset(token, form.password);
         if (code) {
             setSubmitState({ status: 'error', code });
             return;

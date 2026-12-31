@@ -43,11 +43,10 @@ export class CompleteRegistrationCommand {
         // Used once: the account now exists
         await this.registrationRepository.delete(registration);
 
-        const sessionToken = this.tokenGenerator.generate(Session.TOKEN_LENGTH);
         const session = Session.create(
             this.idGenerator.generate() as Session['id'],
             user.id,
-            sessionToken,
+            this.tokenGenerator,
             this.tokenHasher,
             userAgent,
             // Remembered without asking: an account is almost always created from one's own device, which can still log
@@ -57,6 +56,6 @@ export class CompleteRegistrationCommand {
         );
         await this.sessionRepository.create(session);
 
-        return [Object.assign(session, { token: sessionToken, user }), null] as const;
+        return [Object.assign(registration, { session: Object.assign(session, { user }) }), null] as const;
     };
 }

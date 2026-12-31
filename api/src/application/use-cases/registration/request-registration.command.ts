@@ -27,34 +27,34 @@ export class RequestRegistrationCommand {
             this.userRepository.findByEmail(email),
         ]);
 
-        // Generated even when the email has an account, where it is never sent: the request is the same, so is its
-        // cooldown
-        const token = this.tokenGenerator.generate(Registration.TOKEN_LENGTH);
-
         const [registration, code] = Registration.create(
             this.idGenerator.generate() as Registration['id'],
             email,
             locale,
-            token,
+            this.tokenGenerator,
             this.tokenHasher,
             previous,
             now,
         );
-        if (code) return code;
+        if (code) return [null, code] as const;
 
         if (previous) await this.registrationRepository.delete(previous);
         const createCode = await this.registrationRepository.create(registration);
         // The previous request was just deleted: only one made at the same time can hold its place, so this one came
         // too soon. A table rather than a plain return, so that a new code from the repository fails to compile here
         // instead of passing for a cooldown
-        if (createCode) return ({ REGISTRATION_ALREADY_EXISTS: 'REGISTRATION_COOLDOWN_ACTIVE' } as const)[createCode];
+        if (createCode)
+            return [
+                null,
+                ({ REGISTRATION_ALREADY_EXISTS: 'REGISTRATION_COOLDOWN_ACTIVE' } as const)[createCode],
+            ] as const;
 
         if (user) {
             await this.emailSender.sendAccountAlreadyExists(user);
         } else {
-            await this.emailSender.sendRegistration(Object.assign(registration, { token }));
+            await this.emailSender.sendRegistration(registration);
         }
 
-        return null;
+        return [registration, null] as const;
     };
 }
